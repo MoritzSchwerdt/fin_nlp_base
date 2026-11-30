@@ -1,0 +1,56 @@
+# Everything that is a choice lives here. Add a label by adding a block below; nothing else needs to change.
+# role: entity  -> identity information; masked / made generic / replaced in counterfactuals
+# role: content -> the financial facts; kept in entity counterfactuals, ablated or swapped to measure their influence
+labels:
+  ORG:       {prompt: company or organization, role: entity,  generic: the company}
+  PER:       {prompt: person,                  role: entity,  generic: the person}
+  LOC:       {prompt: location or country,     role: entity,  generic: the place}
+  DATE:      {prompt: date or time period,     role: entity,  generic: that time}
+  RIC:       {prompt: stock ticker symbol,     role: entity,  generic: the stock}
+  FIN_TERM:  {prompt: financial metric,        role: content, generic: the metric}
+  FIN_VALUE: {prompt: monetary amount or percentage, role: content, generic: the amount}
+
+patterns:   # regex layer applied before the lexicon, for labels defined by their format (extend freely)
+  RIC:
+    - '(?<![\w$])\$[A-Za-z]{1,6}(?:\.[A-Za-z]{1,3})?\b'                                    # cashtag $AAPL
+    - '\b(?:NYSE|NASDAQ|Nasdaq|LSE|LON|TSE|TSX|HEL|STO|OMX Helsinki|OMX|ETR|EPA|ELI|OSL|AMS)\s?:\s?[A-Z0-9][A-Z0-9.]{0,9}\b'
+    - '\b[A-Z0-9]{1,6}\.(?:N|O|OQ|L|HE|ST|OL|CO|DE|PA|AS|TO|HK|T)\b'                       # RIC NOK1V.HE
+  FIN_VALUE:
+    - '(?:EUR|USD|US\$|\$|€|£|GBP|SEK|CAD|Rs)\s?-?\d[\d,]*(?:\.\d+)?(?:\s?(?:mn|mln|m|million|bn|billion|k|M|B|BN)\b)?'
+    - '\b\d[\d,]*(?:\.\d+)?\s?(?:mn|mln|million|bn|billion)?\s?(?:euros?|eur|dollars?|kroons?|crore)\b'
+    - '[-+]?\d+(?:\.\d+)?\s?(?:%|pct\b|percent\b|per cent\b)'
+
+paths:                       # relative to this folder
+  articles: data/articles.csv  # .csv or .parquet; columns: id, text; optional: permid, date, label (negative|neutral|positive)
+  labels: data/labels.jsonl    # validated annotations, append-only (latest record per id counts)
+  lexicon: data/lexicon.json   # derived from labels.jsonl on every save; the counterfactual substitute pool
+  results: data/results
+
+articles:
+  columns: {}           # pipeline name: your column, e.g. {id: story_id, text: body, permid: perm_id, date: published_at}
+  max_words: 80         # longer texts are split at sentence ends into chunks <id>#<k> (0 = never split)
+
+ner:
+  layers: [patterns, gliner]          # proposal sources, most precise first; add `lexicon` to force known surfaces
+  gliner: urchade/gliner_large-v2.1   # base model (zero-shot; always used for evaluation)
+  gliner_finetuned: models/gliner-ft  # written by `python run.py finetune`; used for proposals once it exists
+  threshold: 0.4
+  spacy: en_core_web_sm
+  spacy_map: {ORG: [ORG], PER: [PERSON], LOC: [GPE, LOC, NORP], DATE: [DATE], FIN_VALUE: [MONEY, PERCENT]}
+
+lexicon:
+  min_count: 1          # validated occurrences needed before a surface is auto-assigned
+  min_precision: 0.8    # share of the surface's occurrences in validated texts that carry the label
+
+sampling:
+  per_permid_cap: 3     # validated documents per firm before the queue moves on to other firms
+  seed: 0
+
+counterfactuals:
+  k: 10                 # samples per stochastic variant (close, far, content_swap)
+  max_donors: 1000      # documents searched for a `close` donor set (random subset beyond that)
+  seed: 0
+
+sentiment_models:       # HF ids; outputs are mapped to (negative, neutral, positive) by label name
+  - ProsusAI/finbert
+  - yiyanghkust/finbert-tone

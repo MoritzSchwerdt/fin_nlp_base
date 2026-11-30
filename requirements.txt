@@ -1,0 +1,10 @@
+pandas
+numpy
+pyyaml
+scikit-learn
+streamlit>=1.37
+torch
+transformers
+gliner
+spacy
+accelerate

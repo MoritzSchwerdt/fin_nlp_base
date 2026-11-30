@@ -1,0 +1,8654 @@
+{
+ "$0.02": {
+  "label": "FIN_VALUE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "$0.04": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$0.05": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$0.2925": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$0.90": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$1.1 mln": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$1.4 billion": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$1.60": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$1.67 billion": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$1.9 billion": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$10.14": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$105.6 mln": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$11.33": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$11.4 mln": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$124": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$127": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$135": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$14.8 mln": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$16.2": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$167": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$16BN": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$18.9BN": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$19 million": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$192": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$2.0 mln": {
+  "label": "FIN_VALUE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "$2.50": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$2.7 mln": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$20": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$220,000": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$235": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$245": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$260": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$290": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$3.3 mln": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$3.75": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$3.8 mln": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$310": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$322": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$33": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$335": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$361": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$380m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$4.25": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$40": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$41": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$421,000": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$50": {
+  "label": "FIN_VALUE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "$50 trillion": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$6.06-7.12": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$664,000": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$750M": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$9.6BN": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$AAXN": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$AMBA": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$AMTD": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$AQST": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$ATGFF": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$BA": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$BAC": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$BAH": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$BR": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$C": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$CMD": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$CMI": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$ECONX": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$ELY": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$EWW": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$FRT": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$GPS": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$HCHC": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$INFY": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$JPM": {
+  "label": "RIC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "$LK": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$MTH": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$MXE": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$MXF": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$NVCR": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$ONVO": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$OPGN": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$RF": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$RLGT": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$SCANX": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$SINT": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$SPY": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$SRAX": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$TIF": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$TOT": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$UBER": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$WDAY": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$XLF": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$XOM": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "$ZUO": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "(26)%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "+0.2%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "+5.7%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "-0.4%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "-0.6%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "-0.7%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "-3%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "-6%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "0.1 pct": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "0.2%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "0.38": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "0.9%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "0.91 pct": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "0.92 pct": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "01 Communique Laboratory": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "01/31/2011": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "02/07/2020": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1 March 2011": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1 million barrels": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1,097,000 readers": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1,629,000 readers": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1,800": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1-6/2007": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1.0 euro": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1.13": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1.24": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1.3 million": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1.4 mln euro": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1.450%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1.5 billion euros": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1.5%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1.6 mln euro": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1.6%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1.632%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "10 December 2010": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "10%": {
+  "label": "FIN_VALUE",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "10,000 employees": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "10-year yield": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "100 e-invoice customers": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "100 jobs": {
+  "label": "FIN_VALUE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "100,000 m3": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "11%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "11.3 mln euro": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "11.4 percent": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "11.6 percent": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "11.8%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "112 million units": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "118,000 m2": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "118.0 million units": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "119 850 shares": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "12.1%": {
+  "label": "FIN_VALUE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "12/30/2010": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "120 employees": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "13%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "13.6%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "130 new substations": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "134 mln eur": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "14": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "14%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "140 tenants": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "15 August": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "15 December 2010": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "15 July": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "15 November 2010": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "15.4%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "16 February 2011": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "16%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "16.4 million liters": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "160.7": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1649": {
+  "label": "DATE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "17": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "17,000 TEUs": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "17,000 units": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "18 January 2010": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "18%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "18-Nov-19": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "18.3%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "18.7": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1858": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "19 December 2008": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "19 May": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "19 persons": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1994": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1995-2009": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1998": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1998-2006": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "1Q20": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "2%": {
+  "label": "FIN_VALUE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "2,300": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "2,518.67": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "2-year yield": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "2.088%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "2.16 mln euro": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "2.20": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "2.36": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "2.4%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "2.6 mln euro": {
+  "label": "FIN_VALUE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "2.6%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "2.7%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "20 July 2006": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "20%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "2003": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "2005": {
+  "label": "DATE",
+  "n": 4,
+  "occurrences": 4,
+  "permids": []
+ },
+ "2006": {
+  "label": "DATE",
+  "n": 5,
+  "occurrences": 5,
+  "permids": []
+ },
+ "2007": {
+  "label": "DATE",
+  "n": 7,
+  "occurrences": 7,
+  "permids": []
+ },
+ "2009": {
+  "label": "DATE",
+  "n": 9,
+  "occurrences": 10,
+  "permids": []
+ },
+ "200k shares": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "201": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "2010": {
+  "label": "DATE",
+  "n": 4,
+  "occurrences": 4,
+  "permids": []
+ },
+ "2011": {
+  "label": "DATE",
+  "n": 5,
+  "occurrences": 5,
+  "permids": []
+ },
+ "2016": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "2019 Q4": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "2020": {
+  "label": "DATE",
+  "n": 8,
+  "occurrences": 8,
+  "permids": []
+ },
+ "21 million": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "21.3 percent": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "217.4 million units": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "22 January 2010": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "22 employees": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "22 million tonnes": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "23 September": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "23%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "23.2": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "23.4.2007": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "23.91 percent": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "24.51 pct": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "24.57%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "25.1": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "25.2 percent": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "25.4": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "256.88 million liters": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "26 June": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "26 June 2006": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "26 percent": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "26.03.2010": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "26.9": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "260,000-square-foot": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "27 October 2010": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "270.21 million liters": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "28 April": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "28 mln eur": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "29 October 2009": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "29 September 2006": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "29%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "2982 587 shares": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "3 November": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "3,200 people": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "3,687.15 pts": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "3.5 percent": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "3.5%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "3.8%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "30 December 2009": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "30 pct": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "30-year yield": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "31 March 2003": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "31.4%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "328.6": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "33 mln eur": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "33.6": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "331,000 euro": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "34%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "35.8": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "36 percent": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "38.0 TWh": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "386": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "39 percent": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "39.3 TWh": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "3M Company": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "4 February": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "4 February 2011": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "4 million tires": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "4 per cent": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "4%": {
+  "label": "FIN_VALUE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "4,711.19": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "4.0": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "4.14%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "4.5 percent": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "4.5%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "4.8 million": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "40 cents": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "40 shareholders": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "40%": {
+  "label": "FIN_VALUE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "41 cents": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "46.3": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "462,000 euro": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "48 jobs": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "48%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "49%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "5 August 2010": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "5%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "5.1": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "5.2 percent": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "5.2%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "5.68%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "50 million euros": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "50%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "500 points": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "500,000": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "50c": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "51%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "51.5 points": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "52.99 million liters": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "6 November": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "6 million kroons": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "6 percent": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "6.2%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "6.4%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "6.88M": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "60,000 tonnes": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "63 792 new shares": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "65,003.34 pts": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "666,104 new shares": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "69.2%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "6x": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "7 percent": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "7%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "7.0%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "7.8 mln euro": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "71": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "74.5 pct": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "750 people": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "76%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "77.4 pct": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "8%": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "8,000 employees": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "8.3%": {
+  "label": "FIN_VALUE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "8.5 million passengers": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "8.8 million passengers": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "800dwt": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "84.1 mln euro": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "849,000 euro": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "89 million euros": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "9%": {
+  "label": "FIN_VALUE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "9-mo '09": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "9.5": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "90,211,860": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "90,211,860 shares": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "90.2 pct": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "90.9 pct": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "94.4 pct": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "94.9 points": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "97.472": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "97.630": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "ADP News": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "ADR: MARUY": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "AFX": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "AIA": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "ALEXANDRIA": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "AMS: INGA": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "AT&T": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Aaron Moss": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "AbbVie": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Adhera Therapeutics": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Ahlstrom Corporation": {
+  "label": "ORG",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "Air Liquide": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Airbus": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Aker Yards Cruise & Ferries": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Aktia": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Alaris Royalty": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Albertans": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Allianz SE": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Alma Media": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Alpro": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "AltaGas": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Aluminij dd Mostar": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Amazon": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Ambarella": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Amer": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "American": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Ameritrade": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Anjalankoski": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Annual Earnings": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Anthem": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Apple": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "April": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "April - June": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "April to June 2010": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "April-October": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Aquestive": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "ArcelorMittal": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Arrow Electronics": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Arts Midwest": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Ascendiant Capital": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Ascension": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Ashok Bhatia": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Asia": {
+  "label": "LOC",
+  "n": 4,
+  "occurrences": 4,
+  "permids": []
+ },
+ "Asian": {
+  "label": "LOC",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "Aspo Plc": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Aspocomp": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Aspocomp Group": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Aspocomp Group Oyj": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Aspocomp Oulu": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "August 26, 2008": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "August 5": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Australia": {
+  "label": "LOC",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "Austria": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Avery Dennison Corporation": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Azeri": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Azure Healthcare": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "BAH": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "BASWARE": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "BHP": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "BJ's Wholesale": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "BNamericas": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "BOE": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "BP": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "BPH Energy": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "BR": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Babcock Africa": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Balance Point": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Balance Sheet": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Baltic": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Bangalore": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Bank of America": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Bank of Åland": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Barrick": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "BasWare": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Basware Corporation": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Beaumont": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Becton Dickinson": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Beijing": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Belgian": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Berkshire": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Beta": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Biden": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Biohit Oyj": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Biotie Therapies Corp.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Blackstone": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Blackstone Group LP": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Bloomberg Markets": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Bochum": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Boeing": {
+  "label": "ORG",
+  "n": 4,
+  "occurrences": 4,
+  "permids": []
+ },
+ "BofA Merrill Lynch": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Booz Allen Hamilton Holding Corporation": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Bosnia-Herzegovina": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Brazil": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Broadcom": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Broadridge Financial Solutions, Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Bunge Ltd": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "CAD 0.08": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "CAD 0.1375": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "CEO Salary": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "CH Robinson": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "CLSA": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "CMD": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "CMI": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "CN Rail": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "CNBC": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "CTT": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "CVI Investments, Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Calif.": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "California": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Callaway Golf Company": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Campbell Morgan": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Canada": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Canadian": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Cantel Medical Corp.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "CapMan": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "CapMan Plc": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Cardinal Health": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Cargotec": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Cargotec Corporation": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Carl Icahn": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Cash Distribution": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Cash flow after investments": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Cash flow from operations": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Catalyst": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Catchmark Timber Trust Inc": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Caterpillar Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Cathay Forest": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Cencorp Corporation": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Charles Schwab": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "China": {
+  "label": "LOC",
+  "n": 15,
+  "occurrences": 15,
+  "permids": []
+ },
+ "China XD Plastics Company Limited": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Ciena Corp.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Cineplex Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Citigroup": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "City CU": {
+  "label": "ORG",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "Commerzbank AG": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Componenta": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Componenta Corporation": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Comptel": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Congress": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Conservatives": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Consolidated net sales": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Consolidated pretax profit": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Consumer credit": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Continental Insurance": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Cook County": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Core Operating Profit": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Cramo": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Cramo Plc": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Cree": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Crocs": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Cronos": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Crown Holdings, Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Cummins": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "CyberOptics": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "DALLAS": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "DART": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "DART FCU": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "DINH Telecom": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "DOJ": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "DX": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Dagens Industri": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Daimler": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Danish": {
+  "label": "LOC",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "Danske Bank": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Danske Bank A-S": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Daseke, Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "David Fizdale": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "December": {
+  "label": "DATE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "December 2008": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Democratic Party": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Denmark": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Deutsche Bank": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Deutsche Beteiligungs": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Digia": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Digital Realty Trust, Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Diluted earnings per share": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Discover Financial": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Disney": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Dividend Yield": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Doktas": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Domino’s": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Donald Trump": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Dopplr": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Dow": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Dutch": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "EB": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EGAN": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "ELI:GALP": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EMT": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EPA:RBT": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EPD": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EPS": {
+  "label": "FIN_TERM",
+  "n": 7,
+  "occurrences": 7,
+  "permids": []
+ },
+ "ETF assets": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "ETR:ALV": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EU COMMISSION": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR -0.7 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 0.10": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 0.2": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 0.27": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 0.3 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 0.78": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 0.86": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 1 million": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 1.76": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 10.8 million": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 100mn-150mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 11.8 million": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 133.1 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 14.0 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 14.5 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 14.9 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 15.2 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 15.6 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 152.3 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 16.5 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 2 million": {
+  "label": "FIN_VALUE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "EUR 2.8 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 20mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 21.9 million": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 22 million": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 22.6 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 26.7 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 3.3 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 3.6 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 30.8 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 31.6 million": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 32.7 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 36.6 million": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 37.5 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 383,000": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 4.9 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 41.0 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 43.9 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 5.5 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 5.6 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 51.3 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 52.7 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 57": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 5mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 673.4 million": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 7,8 million": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 8.3 million": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 879.7 million": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 93.9 million": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR 96.3 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR0.01 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR0.7 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR0.9 m": {
+  "label": "FIN_VALUE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "EUR1.00": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR1.08 billion": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR1.3 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR10.1 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR108.7 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR11.9 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR150m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR2.8 m": {
+  "label": "FIN_VALUE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "EUR21m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR259m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR3.3 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR3.4 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR342.9 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR35.6 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR386.0 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR4.8 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR416,000": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR436.9 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR438m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR45m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR46.2 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR46m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR5.6 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR50m": {
+  "label": "FIN_VALUE",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "EUR582.3 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR598.3 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR5m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR6.8 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR647m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR65.0 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR655m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR683.6 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR74.8 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EUR80m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EVI": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EY": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EZCORP, Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "EZPW": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Earnings Expectations": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Eastman Chemical Company": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Edgewell Personal Care": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Eero Mertano": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Efore": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Eidos": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Elcoteq": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Elektrobit Oyj": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Elisa": {
+  "label": "ORG",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "Elisa Corporation": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Elisa Oyj": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Elmhurst Hospital": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Emirates": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Enterprise Products Partners L.P.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Envision Solar International, Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Ericsson": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Espoo": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Espoon kaupunki": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Estonia": {
+  "label": "LOC",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "Estonian": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Euronext:7327": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Europe": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "European": {
+  "label": "LOC",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "Export": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Exxon": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "FFO": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "FIM Bank": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "FTSE 100": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Facebook": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "FactSet": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Fannie": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "February": {
+  "label": "DATE",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "February 06, 2020": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "February 19": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Fed": {
+  "label": "ORG",
+  "n": 9,
+  "occurrences": 9,
+  "permids": []
+ },
+ "FedEx": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Federal REIT": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Federal Reserve System": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Fennia": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Fiat": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Fiat Chrysler": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Fimentor Oy": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Finland": {
+  "label": "LOC",
+  "n": 23,
+  "occurrences": 23,
+  "permids": []
+ },
+ "Finnair": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Finnair PLC": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Finnish": {
+  "label": "LOC",
+  "n": 53,
+  "occurrences": 53,
+  "permids": []
+ },
+ "First Quarter": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "FirstEnergy": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Fiscal 2020 Second Quarter": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Fiskars Corp.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Fiskars Corporation": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Ford": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Foroohar": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Fortinet, Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Fortum": {
+  "label": "ORG",
+  "n": 4,
+  "occurrences": 4,
+  "permids": []
+ },
+ "Fortum Oyj": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Fourth Quarter 2019": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Fourth-Quarter": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Franklin Berger": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Freight One Scandinavia": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Friday": {
+  "label": "DATE",
+  "n": 5,
+  "occurrences": 5,
+  "permids": []
+ },
+ "Friday, 20 July, 2007": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Friday, 26 October, 2007": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Friday, 27 April, 2007": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Friday, April 27, 2007": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Frost": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Full-Year": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Furusund Channel": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "G. Willi-Food": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "GAAP Operating Profit": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "GBP/USD": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "GCI": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "GE": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "GNK": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Ga.": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Gallerix": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Galp Energia, SGPS, S.A.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Gannett": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Gannett Co., Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Gap": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Genco Shipping & Trading Limited": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "General Moly": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "George Fotiades": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "German": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Germany": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Glaston Oyj Abp": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Global Research & Data Services": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "GlobalData": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Goldman": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Goldman Sachs": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Google": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Grazitti Interactive": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Great Britain": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Grimaldi": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "GrubHub": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Grubhub": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "H1 '07": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "H1 '08": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "HC2 Holdings": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "HCHC": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "HEL: AKTAV": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "HEL: EBG1V": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "HEL: ELI1V": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "HEL: FUM1V": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "HEL: MEO1V": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "HEL: RAIVV": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "HEL: TIK1V": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "HEL: TLT1V": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "HEL: TRH1V": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "HELSINKI": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "HKScan": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "HKScan Finland": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "HPR": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "HSBC": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Hamburg": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Hampshire": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Harry's": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Hasbro": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Hayward": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Heikki Westerlund": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Helsingin Sanomat": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Helsinki": {
+  "label": "LOC",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "Helsinki CAP": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Helsinki metropolitan area": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "HighPoint Resources Corporation": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Hinrichs": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Hollola": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Home Depot": {
+  "label": "ORG",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "Hong Kong": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Horacio Rozanski": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Hudson": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Hugoton": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Huhtamaki Oyj": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "IBM": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "IFA": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "ING": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "ISMS": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Ian McCafferty": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Ignatius": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Illinois": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Ilmarinen Mutual Pension Insurance Company": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Incap": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Incap Contract Manufacturing Services Pvt Ltd": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Incap Corporation": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "India": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Indian": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Infosys": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Inha Works": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Institute of Museum and Library Services": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Intel": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Intellibis": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "International Bancshares Corporation": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Iran": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Ireland": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Irish": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Irish Farmers Association": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Iso Omena": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Istanbul": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "JMP Securities": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "JOLTS Job Openings": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "JP Morgan": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "JPMorgan Chase": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Jacobs": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Jair Bolsonaro": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Jamie Dimon": {
+  "label": "PER",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Jan. 4": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Jan. 9": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "January - March": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "January to September 2008": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "January-June 2008": {
+  "label": "DATE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Japan": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Jarvenpaa": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Jasper B. Sanfilippo, Sr.": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Jefferies": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Jim Farley": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Job Growth": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "John B. Sanfilippo & Son, Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "John Hussman": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Johnson": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Johnson & Johnson": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Jorma J. Takanen": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "July - September": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Jun 2007": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "June 9, 2010": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Just Eat PLC": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Jyvaeskylae": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Jyvaskyla": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "K3 Capital Group PLC": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "KCI Konecranes": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Kai Telanne": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Kai Tulonen": {
+  "label": "PER",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Kalmar Espana": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Kalnapilio-Tauro Grupe": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Kalnapilis-Tauras Group": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Karhula": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Kaupthing Sweden": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Kemira Chemicals Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Kemira Group": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Kerry": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Kesko Group": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Kezar Life Sciences, Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Kim Gran": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Kinross Gold Corporation": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Knoll": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Kohl's": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Kyro": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Kyro Corporation": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Kyroskoski": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "LON:K3C": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "LSE: TALV": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "LVMH": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "LVMUY": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "LVS": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Labour Party": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Lam": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Lankapaja": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Las Vegas Sands Corp.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Lasse Kurkilahti": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Last Week": {
+  "label": "DATE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Latin America": {
+  "label": "LOC",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "Latvia": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Leningrad Region": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Lewa": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Loan Portfolio": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Locatrix Communications": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "London": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Luckin Coffee": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Lumber futures": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "M-real": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "M-real Corporation": {
+  "label": "ORG",
+  "n": 4,
+  "occurrences": 4,
+  "permids": []
+ },
+ "M2 COMMUNICATIONS LTD": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "MKM Partners": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "MMH Holdings Inc": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "MacGREGOR": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Macy's": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Major League Baseball": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Malaysia": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "March 25, 2010": {
+  "label": "DATE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Marcus": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Marietta": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Mark White": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Marubeni": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Marubeni Corporation": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Marubeni Group": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Marvell": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "MasterCard": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Matinkyla": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Maurice Lévy": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "May": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "May 2009": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Merck": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Meritage Homes": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Merrill Lynch": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Metsaliitto Group": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Metso Corporation": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Metso Oyj": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Mexican": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Mexico": {
+  "label": "LOC",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "Microshare Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Microsoft": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Mistras Group, Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Mobile phone shipments": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Mohammed bin Salman": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Monday 16 June": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Monica Lewinsky": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Morgan Stanley": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Morris Materials Handling": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Moscow": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Motel 6": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Motorola Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Motorola Solutions": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NASDAQ OMX Helsinki": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "NASDAQ:CXDC": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NASDAQ:DSKE": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NASDAQ:EVSI": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NASDAQ:FTNT": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NASDAQ:IBOC": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NASDAQ:KZR": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NASDAQ:LK": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NASDAQ:NVEC": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NORDIC BUSINESS REPORT": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NVE Corporation": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NYC Department of Health": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NYSE": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "NYSE: BG": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NYSE: JPM": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NYSE: TEO": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NYSE:AVY": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NYSE:EMN": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NYSE:KNL": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NYSE:MG": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NYSE:MMM": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NYSE:OXY": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NYSE:PHM": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NYSE:VIPS": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Naspers": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Nastola": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "National Endowment for the Arts": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Net income from life insurance": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Net profit": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Net sales": {
+  "label": "FIN_TERM",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Netflix": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Netherlands": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Neuberger Bergman": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "New Media": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "New York": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "New York Knicks": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "New York Mortgage Trust": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "New York Times": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "NewPage": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Next Year": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Nike": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Nokia": {
+  "label": "ORG",
+  "n": 5,
+  "occurrences": 6,
+  "permids": []
+ },
+ "Nokia Corporation": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Nokia OYJ": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Nokia Siemens Networks": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Nokian Tyres": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Nomura": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Nordic Capital": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "North America": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Northeast Community Bancorp": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Northland Resources": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Norway": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Norwegian": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Nov 13, 2008": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Novotel": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Novus Therapeutics": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "OMX Helsinki 25": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "OMX Helsinki BAS1V": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "OMX Helsinki: BIOBV": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "OMX Helsinki: CNC1V": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "OMX Helsinki: CTH1V": {
+  "label": "RIC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "OMX Helsinki: RMR1V": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "OMX Helsinki: SAL1V": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "OMX Helsinki: TLT1V": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "OMX: ACG1V": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "OP-Pohjola": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "OP-Pohjola Group": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "OP-Pohjola Group Central Cooperative": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "OPEC": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "OPEC+": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "OPK": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "OSL: NAUR": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "OTH": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Occidental Petroleum Corporation": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Oct 14": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Oct. 15": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "October": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "October 2006": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Operating profit": {
+  "label": "FIN_TERM",
+  "n": 6,
+  "occurrences": 6,
+  "permids": []
+ },
+ "Operating profit margin": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Oppenheimer": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Oral Hammaslaakarit Oyj": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Orange County": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Orascom Telecom": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Order": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Organovo": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Oriola-KD": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Orion Oyj": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Oscar": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Oslo": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Osram Licht": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Otto Henrik Bernhard Nyberg": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Oulu": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Outlook": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Outokumpu": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Outotec": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "P/E Ratio": {
+  "label": "FIN_TERM",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "PKC": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "POYRY PLC": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "PRIME-TASS": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "PSA": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "PagSeguro": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Pakistan": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "PaperlinX": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Past 2 Years": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Paulig": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Peab": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Peak Positioning Technologies": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Peloton": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Pemex": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Peter Thorwoste": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Philippines": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Pictet Asset Management": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Pinterest": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Poland": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Ponsse": {
+  "label": "ORG",
+  "n": 4,
+  "occurrences": 4,
+  "permids": []
+ },
+ "Post - och Inrikes Tidningar": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Powell": {
+  "label": "PER",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Poyry": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Poyry PLC": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Pre-tax profit": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Profit after taxes": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Proha Plc": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Puljonki": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "PulteGroup, Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Q1": {
+  "label": "DATE",
+  "n": 4,
+  "occurrences": 4,
+  "permids": []
+ },
+ "Q1 2020": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Q1 of 2008": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Q1 of 2009": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Q2": {
+  "label": "DATE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Q2 '07": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Q2 '08": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Q2 2020": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Q3": {
+  "label": "DATE",
+  "n": 9,
+  "occurrences": 9,
+  "permids": []
+ },
+ "Q3 2020": {
+  "label": "DATE",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "Q4": {
+  "label": "DATE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Q4 2019": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "QD.N": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "RAO UES": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "ROE": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Raahe": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Radiant Logistics": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Raisio Oyj": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Ramirent Plc": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Rates": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Regions Financial": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Repsol SA": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Result before taxes": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Retail sales": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Return On Equity": {
+  "label": "FIN_TERM",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "Return on equity": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Returns": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Reuters": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Revenue": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Revenues": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Riviera Resources": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Robertet": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Roger Talermo": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Royal Unibrew": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Rs40 crore": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Russia": {
+  "label": "LOC",
+  "n": 4,
+  "occurrences": 4,
+  "permids": []
+ },
+ "Russian": {
+  "label": "LOC",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "Ruukki": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "S Group": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "S&P 500": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "SHARE CAPITAL": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "SHB": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "SNA Holding AS": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "ST. PETERSBURG": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "STO: SHB A": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Safran North America LLC": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Safran Software Solutions AS": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Sakari Tamminen": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Salcomp": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Salcomp Plc": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Sales": {
+  "label": "FIN_TERM",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Sally Beauty Holdings, Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Same-Store Sales": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Sami Seppanen": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Samp;P500": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Sampo Bank": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Samsung Electronics Co.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "SandRidge": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Sanoma": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Sanoma Corporation": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Satama": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Satama Interactive Oyj": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Saturday": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Saudi": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Saudi Arabia": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Saunalahti": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Savcor ART": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Savcor Group Ltd": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Scandic Feed": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Scanfil": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Scarborough": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Schick": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Seazen": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Seeking Alpha": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Seinajoki": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Senate Banking Committee": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Sentera": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Seppala": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Seppälä": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "September": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "September Quarter": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Shah Deniz": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Shanghai": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Share Price": {
+  "label": "FIN_TERM",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "Siemens": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Sievi": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Silicon Valley": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Simon Property": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Simon Property Group, Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Simplus": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Singapore": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Sinn": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Sinn Fein": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Slack": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Sorrento Therapeutics, Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "South Africa": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "South America": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "South Korea": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Southaven": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Splunk": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Sponda Plc": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Sports Direct International": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "St Petersburg": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Stifel Nicolaus": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Stock Price": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Stockholm": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Stockholm archipelago": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Stockmann": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Stockmann Group": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Stocks": {
+  "label": "FIN_TERM",
+  "n": 8,
+  "occurrences": 9,
+  "permids": []
+ },
+ "Stonesoft": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Stora Enso": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Storengy": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Suburban Propane Partners": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "SunTrust RH": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "SunTrust Robinson Humphrey": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Suominen Corporation": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Suominen Flexible Packaging": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Super Pit": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Svenska Handelsbanken": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Sweden": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Swedish": {
+  "label": "LOC",
+  "n": 5,
+  "occurrences": 5,
+  "permids": []
+ },
+ "Swedish Maritime Administration": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "SysOpen Digia": {
+  "label": "ORG",
+  "n": 4,
+  "occurrences": 4,
+  "permids": []
+ },
+ "System Sales": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "TD Ameritrade": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "TGK-10": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "TSE: 8002": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "TSE: NAU": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "TSE:K": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "TVS Electronic Ltd": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "TVS Electronics": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Taiwan": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Talentum": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Talvivaara": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Talvivaara Mining": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Talvivaara Mining Company PLC": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Tampere": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Tapestry, Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Target Hospitality Corp.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Tarveda": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Taylor Riggs": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "TechnipFMC": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "TechnoRecorder": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Tecnotree": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Telecom Argentina": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Telenor ASA": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Teleste": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Teleste Corporation": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Teleste Oyj": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Tesla": {
+  "label": "ORG",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "Thursday": {
+  "label": "DATE",
+  "n": 4,
+  "occurrences": 4,
+  "permids": []
+ },
+ "Thursday, 8 February 2007": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Tien Tzuo": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Tier 1 ratio": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Tieto Corporation": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "TietoEnator Oyj": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Tiffany": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Tiffany & Co": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Tiimari": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Tiimari Plc": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Tikkurila Oyj": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Tim Gokey": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Today": {
+  "label": "DATE",
+  "n": 4,
+  "occurrences": 4,
+  "permids": []
+ },
+ "Tornio Works": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Tosno": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Total": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Trainers' House Oyj": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Transport for London": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Troy Income & Growth Trust": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Truck Capacity": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Trump": {
+  "label": "PER",
+  "n": 6,
+  "occurrences": 6,
+  "permids": []
+ },
+ "Tuesday": {
+  "label": "DATE",
+  "n": 4,
+  "occurrences": 4,
+  "permids": []
+ },
+ "Tuesday 3 June": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Tulikivi": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Tumkur": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Turkey": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Turkish": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Turku": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Turku region": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Tver": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Twitter": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Two weeks later": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "U.K.": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "U.S.": {
+  "label": "LOC",
+  "n": 9,
+  "occurrences": 9,
+  "permids": []
+ },
+ "U.S. Congress": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "U.S. Dollar Index": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "U.S. Federal Government": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "U.S. Patent & Trademark Office": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "UAE": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "UK": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "UPM": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "US": {
+  "label": "LOC",
+  "n": 9,
+  "occurrences": 9,
+  "permids": []
+ },
+ "US$314k": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "US$7.3 mn": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "USA": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "USD 137.3 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "USD 2.5 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "USD119.2 m": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Uber": {
+  "label": "ORG",
+  "n": 4,
+  "occurrences": 4,
+  "permids": []
+ },
+ "Ukraine": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "United Airlines": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "United States": {
+  "label": "LOC",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "UnitedHealth": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Usa": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "VKTX": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "VR": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Va.": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Vaahto Group": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Vaahto Pulp & Paper Machinery": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Vaisala Oyj": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Valkeakoski": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Valuation": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Vantaa": {
+  "label": "LOC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Varonis": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Vauramo": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Vertex Pharmaceuticals": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Viking Line": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Viking Therapeutics, Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Vipshop Holdings Limited": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Volatility": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Volvo": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Vsevolozhsk": {
+  "label": "LOC",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "WIG": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "WIG20": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "WIT": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "WSJ": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "WWD": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Walden": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Wall Street": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Walmart": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Warren": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Warren Buffett": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Warsaw Stock Exchange": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Wayfair": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "WeWork": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Wedbush": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Wednesday": {
+  "label": "DATE",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "Wednesday 12 March": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Wednesday 19 November": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Westpac Banking Corp": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "White House": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "Wholesale Inventories": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Wipro Limited": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Woodside": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Workday": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Xi": {
+  "label": "PER",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Yahoo Finance": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Year End": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Yhteishyvä": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "YouTube": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Yum! Brands": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "ZFGN": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "ZUO": {
+  "label": "RIC",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Zafgen Inc": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "Zuora, Inc.": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "a quarter of a million": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "a year earlier": {
+  "label": "DATE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "acquisition price": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "ad revenue": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "adj. EPS": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "amount of shares": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "annual growth": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "annual production capacity": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "annual transactions": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "average volume": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "beer sales": {
+  "label": "FIN_TERM",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "business result": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "capital adequacy ratio": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "cash flow": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "comparable net sales": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "comparable-store sales": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "comps": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "container capacity": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "corresponding period in 2006": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "corresponding period in 2007": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "corresponding period in 2009": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "delivery volumes": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "diluted loss per share": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "dividend": {
+  "label": "FIN_TERM",
+  "n": 9,
+  "occurrences": 9,
+  "permids": []
+ },
+ "eGain Communications Corporation": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "early 2009": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "earnings": {
+  "label": "FIN_TERM",
+  "n": 5,
+  "occurrences": 6,
+  "permids": []
+ },
+ "economic growth": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "economic growth outlook": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "end of 2007": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "end of 2008": {
+  "label": "DATE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "end of 2009": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "end of the year": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "end of this year": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "equipment order": {
+  "label": "FIN_TERM",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "exchange rates": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "expansion orders": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "expectation": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "expectations": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "fair value estimate": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "financial year 2008": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "first nine months of 2006": {
+  "label": "DATE",
+  "n": 4,
+  "occurrences": 4,
+  "permids": []
+ },
+ "first nine months of 2007": {
+  "label": "DATE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "first nine months of 2008": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "first nine months of 2009": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "first nine months of 2010": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "first quarter": {
+  "label": "DATE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "first quarter of 2007": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "first quarter of 2010": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "first-quarter": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "forecasts": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "fourth quarter": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "fourth quarter of 2008": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "fourth-quarter": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "full-year": {
+  "label": "DATE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "gold imports": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "headcount": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "holiday quarter": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "interest rates": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "job growth": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "jobs number": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "jobs report": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "last Friday": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "last fall": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "last quarter": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "last week": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "last year": {
+  "label": "DATE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "late in 2006": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "leasable space": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "loss": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "loss forecast": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "lumber prices": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "market price": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "market prices": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "market share": {
+  "label": "FIN_TERM",
+  "n": 5,
+  "occurrences": 5,
+  "permids": []
+ },
+ "market shares": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "mid-2009": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "mobile subscriptions": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "net income from non-life insurance": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "net loss": {
+  "label": "FIN_TERM",
+  "n": 8,
+  "occurrences": 8,
+  "permids": []
+ },
+ "net profit": {
+  "label": "FIN_TERM",
+  "n": 5,
+  "occurrences": 5,
+  "permids": []
+ },
+ "net revenue": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "net sales": {
+  "label": "FIN_TERM",
+  "n": 13,
+  "occurrences": 13,
+  "permids": []
+ },
+ "net sales estimate": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "next few years": {
+  "label": "DATE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "next week": {
+  "label": "DATE",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "next year": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "nine months": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "oil and gas prices": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "oil output": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "oil output forecast": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "oil price": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "oil prices": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "one million": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "operating loss": {
+  "label": "FIN_TERM",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "operating margin": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "operating profit": {
+  "label": "FIN_TERM",
+  "n": 8,
+  "occurrences": 8,
+  "permids": []
+ },
+ "outlook": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "output": {
+  "label": "FIN_TERM",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "output rate": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "ownership": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "permanent reductions": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "power generation": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "pretax capital gain": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "previous accounting period": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "previous year": {
+  "label": "DATE",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "price": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "prices": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "prior year period": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "production capacity": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "production volumes": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "profit before interest": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "profit before taxes": {
+  "label": "FIN_TERM",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "profit outlook": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "pt": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "rates": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "raw material need": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "raw material prices": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "real GDP outlook": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "recommendation": {
+  "label": "FIN_TERM",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "relative price change": {
+  "label": "FIN_TERM",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "reporting period": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "retail sales": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "revenue": {
+  "label": "FIN_TERM",
+  "n": 7,
+  "occurrences": 7,
+  "permids": []
+ },
+ "sales": {
+  "label": "FIN_TERM",
+  "n": 8,
+  "occurrences": 10,
+  "permids": []
+ },
+ "sales demand": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "same period a year ago": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "same period in 2005": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "same period of 2005": {
+  "label": "DATE",
+  "n": 3,
+  "occurrences": 3,
+  "permids": []
+ },
+ "same period of 2006": {
+  "label": "DATE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "same period of 2009": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "same-store sales": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "savings": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "second quarter of the current financial year": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "second-quarter": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "selling prices": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "share capital": {
+  "label": "FIN_TERM",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "share of electricity consumption": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "shipments": {
+  "label": "FIN_TERM",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "six million new shares": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "six-month period": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "snap": {
+  "label": "ORG",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "spring of 2007": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "stock price target": {
+  "label": "FIN_TERM",
+  "n": 8,
+  "occurrences": 8,
+  "permids": []
+ },
+ "stocks": {
+  "label": "FIN_TERM",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "summer of 2010": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "summer of 2011": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "synergies": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "third quarter": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "third quarter of 2005": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "third quarter of 2006": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "third quarter of 2007": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "third-quarter": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "this month": {
+  "label": "DATE",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
+ "this morning": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "this year": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "three million liters": {
+  "label": "FIN_VALUE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "today": {
+  "label": "DATE",
+  "n": 11,
+  "occurrences": 11,
+  "permids": []
+ },
+ "tolling price": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "tomorrow": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "trade data": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "traffic volumes": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "unemployment": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "vacancy rate": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "value of the contracts": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "volume": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "year 2008": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "year-ago": {
+  "label": "DATE",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ },
+ "yearly savings": {
+  "label": "FIN_TERM",
+  "n": 1,
+  "occurrences": 1,
+  "permids": []
+ }
+}
