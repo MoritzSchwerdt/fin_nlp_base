@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinCF labeler</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<!-- Streamlit custom component (plain HTML/CSS/JS, no build step), declared in app.py. Span editing happens here;
+     Python receives one event per save / skip / previous and decides which document comes next. -->
+<body tabindex="-1">
+<main>
+  <section>
+    <div class="top small">
+      <b id="docinfo"></b><span class="grow"></span>
+      <label title="Expand selections to whole words (hold Alt while selecting for exact characters)">
+        <input type="checkbox" id="snap"> snap to words</label>
+      <span id="timer" class="muted" title="Active labelling time (pauses when idle or the tab is hidden)"></span>
+    </div>
+    <div id="banner" hidden></div>
+    <div id="text" class="doc" aria-label="document text"></div>
+    <div id="meta" class="muted small"></div>
+    <div class="actions">
+      <button id="prev" title="Previous document (P)">← Prev</button>
+      <button id="skip" title="Skip without saving (N)">Skip</button>
+      <button id="flag" title="Mark as unsure, saved with the record (F)">⚑ Flag</button>
+      <button id="clear" title="Remove all spans (Shift+Backspace)">Clear spans</button>
+      <span class="grow"></span>
+      <button id="save" class="primary" title="Save and go to the next document (Enter)">Save &amp; next ⏎</button>
+    </div>
+    <textarea id="note" rows="2" placeholder="Note on this document (optional, saved with the record)"></textarea>
+    <div id="status" class="small" role="status"></div>
+  </section>
+
+  <aside>
+    <div id="legend"></div>
+    <h3>Spans <span id="spancount" class="muted"></span></h3>
+    <ol id="spans"></ol>
+    <details id="help">
+      <summary class="small">Keys</summary>
+      <table class="keys small">
+        <tr><td><kbd>select</kbd> + <kbd>1</kbd>–<kbd>9</kbd></td><td>label the selection</td></tr>
+        <tr><td><kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>9</kbd></td><td>… and every identical text in the document</td></tr>
+        <tr><td>click span, <kbd>1</kbd>–<kbd>9</kbd></td><td>change its label</td></tr>
+        <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>next / previous span</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>confirm span, jump to next unconfirmed</td></tr>
+        <tr><td><kbd>⌫</kbd> / <kbd>Del</kbd></td><td>delete span (<kbd>Shift</kbd>: all)</td></tr>
+        <tr><td><kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd></td><td>move span end by a word</td></tr>
+        <tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd></td><td>move span start by a word</td></tr>
+        <tr><td><kbd>T</kbd></td><td>toggle target (the article's own firm)</td></tr>
+        <tr><td><kbd>A</kbd></td><td>apply span's label to all identical text</td></tr>
+        <tr><td><kbd>⌘/Ctrl</kbd>+<kbd>Z</kbd>, +<kbd>Shift</kbd></td><td>undo, redo</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>save &amp; next</td></tr>
+        <tr><td><kbd>N</kbd> / <kbd>P</kbd></td><td>skip / previous document</td></tr>
+        <tr><td><kbd>F</kbd></td><td>flag as unsure</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>clear selection</td></tr>
+      </table>
+      <p class="small muted">Dashed = model proposal not yet confirmed; <b>?</b> = low model confidence.
+        Everything shown is saved on Enter, confirmed or not. Click into this panel once so it receives the keys.</p>
+    </details>
+  </aside>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

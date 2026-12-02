@@ -1,11 +1,12 @@
 # FinCF: label entities, generate auditable counterfactuals, compare sentiment models
 
-**Labelling helper** (`streamlit run app.py`), with two tabs:
+**Labelling helper** (`streamlit run app.py`), with three tabs:
 
-1. **Label.** Regex patterns and GLiNER propose spans. GLiNER is fine-tuned on the validated labels once you run
-   `run.py finetune`. An expert validates the spans, and every validated span feeds the counterfactual
-   substitute pool (the lexicon).
-2. **Counterfactuals.** Each validated article gets masked, generic, *close* and *far* entity counterfactuals,
+1. **Label.** Proposal layers (regex patterns, spaCy, GLiNER, the lexicon or your own) pre-fill each document, and
+   the annotator corrects them with the keyboard (below). GLiNER is fine-tuned on the validated labels once you run
+   `run.py finetune`. Every validated span feeds the counterfactual substitute pool (the lexicon).
+2. **Progress.** Annotator throughput, lexicon saturation, proposal quality and inter-annotator agreement.
+3. **Counterfactuals.** Each validated article gets masked, generic, *close* and *far* entity counterfactuals,
    plus ablations of the financial content. Every substitution is shown with its source.
 
 **Analysis** (`analysis.ipynb`): a minimal replication of the paper's tests. It covers
@@ -15,26 +16,72 @@
 - fine-tuning with counterfactuals vs masking, with bootstrap CIs and cross-corpus scores;
 - the per-article content vs identity sentiment export.
 
+**New datasets** (`prepare_dataset.ipynb`): map, clean, split, validate and register a corpus with its own config.
+It also shows how to import existing span annotations (character offsets or CoNLL/BIO).
+
 Code:
 
 | File | Content |
 |---|---|
-| `ner.py` | labels, lexicon, proposals, queue, NER evaluation |
+| `ner.py` | labels, lexicon, proposers, queue, labelling session (records, proposal cache), NER evaluation, agreement, proposal quality |
+| `labeler/` | the labelling panel of the Label tab: a Streamlit component in plain HTML/CSS/JS (no build step) |
+| `dataset.py` | preparing a corpus, importing annotations |
 | `cf.py` | variants, sentiment inference |
 | `analysis.py` | one function per measurement |
-| `app.py` | UI |
+| `app.py` | UI (Label, Progress, Counterfactuals) |
 | `run.py` | batch steps |
 
-Every choice is set in `config.yaml` or in the notebook's first cell.
+Every choice is set in `config.yaml` or in the notebook's first cell. Every entry point reads `$FINCF_CONFIG`
+(default `config.yaml`), so each dataset gets its own config, labels, lexicon and results.
 
 ```bash
 pip install -r requirements.txt && python -m spacy download en_core_web_sm
-streamlit run app.py
+streamlit run app.py         # label, progress, agreement, counterfactuals
 python run.py finetune       # GLiNER fine-tuned on the validated labels -> models/gliner-ft (repeat as labels grow)
 python run.py propose        # spans for all articles (needed for training sets in the notebook)
 python run.py decompose      # raw / mask / generic / close / far / identity sentiment for every article
 jupyter lab analysis.ipynb   # set QUICK = True first to check everything runs in a few minutes
+FINCF_CONFIG=configs/other.yaml streamlit run app.py   # another dataset (see prepare_dataset.ipynb)
 ```
+
+## Labelling
+
+Span editing runs in the browser, so keys respond instantly. Streamlit reruns only on save, skip or previous, and
+keyboard focus stays in the panel. Click into the panel once at the start. Documents are opened by id or text search
+above the panel.
+
+| Keys | Action |
+|---|---|
+| select text, then `1`–`9` | label the selection (the selection snaps to whole words; hold Alt for exact characters) |
+| `Shift`+`1`–`9` | label the selection and every identical text in the document |
+| click a span (or `Tab` / `Shift`+`Tab`), then `1`–`9` | change its label |
+| `Space` | confirm the span, jump to the next unconfirmed proposal |
+| `⌫` / `Del` | delete the span (`Shift`+`⌫`: delete all) |
+| `Shift`+`←`/`→`, `Alt`+`Shift`+`←`/`→` | move the span's end / start by a word |
+| `T` | toggle *target* (the article's own firm; all mentions with the same text follow) |
+| `A` | give every identical text the span's label |
+| `⌘/Ctrl`+`Z`, `⌘/Ctrl`+`Shift`+`Z` | undo, redo |
+| `Enter` | save and go to the next document |
+| `N` / `P` | skip / go to the previous document |
+| `F` | flag as unsure (saved, with an optional note) |
+
+What else speeds labelling up and keeps it measurable:
+- **Proposals are marked.** Unconfirmed proposals are dashed, and those below `labeler.low_confidence` get a `?`.
+  Attention goes to the uncertain ones, and everything shown is saved on Enter.
+- **The lexicon suggests.** When the selected text is in the lexicon, its usual label is outlined in the legend.
+- **No waiting.** Proposals for the next `labeler.prefetch` documents are computed in the background while you
+  label.
+- **No lost work.** Unsaved edits are kept as a draft in the browser and restored on reload.
+- **Every record is auditable.** It stores the proposals that were shown, `start_from`
+  (proposals / blank / record / import), the active labelling time (paused when idle), and the flag and note.
+  - `ner.proposal_quality` measures how many proposals annotators kept. Compare it with blind documents to
+    quantify anchoring.
+  - `sampling.overlap` serves a share of validated documents to every other annotator, blind to the first labels.
+    `ner.agreement` then reports span F1 between annotators.
+- **Labels are checked at save time.** The server rejects spans that are outside the text, overlapping, or carry
+  unknown labels (`ner.clean_spans`). The gold sentiment label is never sent to the page.
+- **Proposers are pluggable.** Add a source with `@ner.proposer("name")` (a function `(texts, cfg, lex) -> spans
+  per text`) and list it in `ner.layers`.
 
 ## Data
 
@@ -53,7 +100,7 @@ Validated documents are the test set.
 
 | File | Content |
 |---|---|
-| `data/labels.jsonl` | validated annotations, append-only; the latest record per id counts, so every edit stays auditable. Each record keeps `user`, `ts` and `proposals_shown`. |
+| `data/labels.jsonl` | validated annotations, append-only; the latest record per id counts, so every edit stays auditable. Each record keeps `user`, `ts`, `start_from`, the `proposals` shown, `seconds`, `flag` and `note` (schema in `ner.py`). |
 | `data/lexicon.json` | surface → label, rebuilt from `labels.jsonl` on every save (never edited by hand); the counterfactual substitute pool |
 | `models/gliner-ft/` | GLiNER fine-tuned on all validated labels (git-ignored; 1.8 GB, rebuild with `run.py finetune`) |
 | `data/results/` | `proposals.jsonl`, `variants.jsonl`, and every table the notebook writes (`ner_*`, `drift`, `offshelf_*`, `training_*`, `sentiment_decomposition`), plus `gliner-ft/` |
@@ -70,8 +117,9 @@ Validated documents are the test set.
 
 Labels defined by their format (tickers, amounts) can also get regexes under `patterns:`.
 
-**Proposals.** `ner.layers` (default `[patterns, gliner]`) sets which sources propose spans, in order. A token
-gets one label, and an earlier layer wins on overlap. Once `models/gliner-ft` exists, GLiNER means the fine-tuned
+**Proposals.** `ner.layers` (default `[patterns, gliner]`) sets which sources propose spans, in order: `patterns`,
+`lexicon`, `spacy` (types mapped by `ner.spacy_map`), `gliner`, or any registered proposer. A token gets one label,
+and an earlier layer wins on overlap. Once `models/gliner-ft` exists, GLiNER means the fine-tuned
 model. Evaluations always use the base model, so the fine-tuned model is never scored on its own training data.
 
 **Lexicon or fine-tuned GLiNER: what makes "the same word in a similar context" get the same label?** Measured on
@@ -157,7 +205,10 @@ What was measured and kept simple:
 ## Results on the example data (`analysis.ipynb`, one seed)
 
 **Distribution shift (P2).** A probe tells edited from original texts (0.5 = indistinguishable); context NLL Δ is
-the GPT-2 surprisal of the unchanged words:
+the GPT-2 surprisal of the unchanged words. The probe runs once per frozen encoder in `drift.encoders`
+(config.yaml): a Hugging Face id, or a dict for custom kinds. ChronoGPT (`kind: chronogpt`) is included, and a new
+kind is one function registered with `@analysis.encoder_kind`. The table below is FinBERT only (run before ChronoGPT
+was added):
 
 | | mask | generic | close | far | content_mask | content_swap |
 |---|---|---|---|---|---|---|

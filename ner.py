@@ -1,8 +1,17 @@
-"""Config, validated labels, lexicon, proposals (lexicon first, then GLiNER), labelling queue, NER evaluation."""
+"""Config, validated labels, lexicon, span proposers, labelling queue, NER evaluation and annotation quality.
+
+Record schema of `labels.jsonl` (one JSON object per line, append-only; the latest record per id counts):
+  id, permid, text, spans=[{start, end, text, label, target}], user, ts
+  optional: proposals_shown, start_from (proposals | blank | record), proposals (spans shown, with source/score),
+            seconds (active labelling time), flag (annotator unsure), note
+"""
+import hashlib
 import json
 import os
 import re
+import threading
 import time
+import traceback
 from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
@@ -21,8 +30,10 @@ def device():
     return "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"
 
 
-def load_config(path=ROOT / "config.yaml"):
-    cfg = yaml.safe_load(open(path))
+def load_config(path=None):
+    """`path`, else $FINCF_CONFIG, else config.yaml. One config per dataset keeps corpora and their labels apart."""
+    path = Path(path or os.environ.get("FINCF_CONFIG") or ROOT / "config.yaml")
+    cfg = yaml.safe_load(open(path if path.is_absolute() else ROOT / path))
     cfg["paths"] = {k: ROOT / v for k, v in cfg["paths"].items()}
     cfg["paths"]["results"].mkdir(parents=True, exist_ok=True)
     return cfg
@@ -57,13 +68,38 @@ def _chunks(text, max_words):
     return out + [" ".join(cur)] if cur else out or [text]
 
 
+def load_records(cfg):
+    """Every record ever saved, in order (several per id when a document was re-opened or double-annotated)."""
+    p = cfg["paths"]["labels"]
+    return [json.loads(line) for line in open(p) if line.strip()] if p.exists() else []
+
+
 def load_labels(cfg):
     """id -> latest validated record. The file is append-only, so every earlier version stays auditable."""
-    out, p = {}, cfg["paths"]["labels"]
-    if p.exists():
-        for line in open(p):
-            r = json.loads(line)
-            out[r["id"]] = r
+    return {r["id"]: r for r in load_records(cfg)}
+
+
+def clean_spans(text, spans, labels):
+    """Validated span list: offsets inside the text, surrounding whitespace trimmed, `text` re-read from the
+    document, known labels, no overlaps. Raises ValueError instead of silently dropping a span."""
+    out = []
+    for s in spans:
+        a, b = int(s["start"]), int(s["end"])
+        while a < b and text[a].isspace():
+            a += 1
+        while b > a and text[b - 1].isspace():
+            b -= 1
+        if not 0 <= a < b <= len(text):
+            raise ValueError(f"span {s} lies outside the text or is empty")
+        if s["label"] not in labels:
+            raise ValueError(f"unknown label {s['label']!r} (known: {', '.join(labels)})")
+        if "text" in s and s["text"].strip() != text[a:b]:
+            raise ValueError(f"span text {s['text']!r} does not match the document at {a}:{b} ({text[a:b]!r})")
+        out.append(dict(start=a, end=b, text=text[a:b], label=s["label"], target=bool(s.get("target"))))
+    out.sort(key=lambda s: s["start"])
+    for x, y in zip(out, out[1:]):
+        if y["start"] < x["end"]:
+            raise ValueError(f"overlapping spans {x['text']!r} and {y['text']!r}")
     return out
 
 
@@ -142,13 +178,29 @@ def gliner_spans(texts, cfg, model=None):
 @lru_cache(maxsize=1)
 def _spacy(name):
     import spacy
-    return spacy.load(name)
+    try:
+        return spacy.load(name, exclude=["lemmatizer"])
+    except OSError as e:
+        raise OSError(f"spaCy model {name!r} is not installed: python -m spacy download {name}") from e
 
 
 def spacy_spans(texts, cfg):
+    """spaCy entities mapped to the project labels by `ner.spacy_map` (unmapped spaCy types are dropped).
+    A leading determiner is cut off ('the European Union' -> 'European Union'), as in the labelling guideline."""
     inv = {s: lab for lab, ss in cfg["ner"]["spacy_map"].items() if lab in cfg["labels"] for s in ss}
-    return [[dict(start=e.start_char, end=e.end_char, text=e.text, label=inv[e.label_], source="spacy")
-             for e in d.ents if e.label_ in inv] for d in _spacy(cfg["ner"]["spacy"]).pipe(list(texts))]
+    out = []
+    for d in _spacy(cfg["ner"]["spacy"]).pipe(list(texts)):
+        spans = []
+        for e in d.ents:
+            if e.label_ not in inv:
+                continue
+            a = e.start_char + (len(m.group()) if (m := _DET.match(e.text)) and len(m.group()) < len(e.text) else 0)
+            spans.append(dict(start=a, end=e.end_char, text=d.text[a:e.end_char], label=inv[e.label_], source="spacy"))
+        out.append(spans)
+    return out
+
+
+_DET = re.compile(r"(?:the|The|THE|a|an)\s+")
 
 
 def merge(*layers):
@@ -159,12 +211,84 @@ def merge(*layers):
     return sorted(out, key=lambda s: s["start"])
 
 
-def propose(texts, cfg, lex):
+# ---------- proposers: name -> fn(texts, cfg, lex) -> one span list per text. `ner.layers` picks them, in order.
+PROPOSERS = {}
+
+
+def proposer(name):
+    """Register a span source, usable in `ner.layers` (e.g. a dictionary of company names or another NER model).
+    Each span needs start, end, text, label (a key of `labels`) and source; a `score` in [0, 1] is optional."""
+    def register(fn):
+        PROPOSERS[name] = fn
+        return fn
+    return register
+
+
+proposer("patterns")(lambda texts, cfg, lex: [match_patterns(t, cfg) for t in texts])
+proposer("lexicon")(lambda texts, cfg, lex: [match_lexicon(t, lex) for t in texts])
+proposer("spacy")(lambda texts, cfg, lex: spacy_spans(texts, cfg))
+proposer("gliner")(lambda texts, cfg, lex: gliner_spans(texts, cfg))
+
+
+def propose(texts, cfg, lex, layers=None):
     """Spans from the configured layers in order (an earlier layer wins on overlap)."""
-    g = gliner_spans(texts, cfg) if "gliner" in cfg["ner"]["layers"] else [[]] * len(texts)
-    layer = {"patterns": lambda t, i: match_patterns(t, cfg), "lexicon": lambda t, i: match_lexicon(t, lex),
-             "gliner": lambda t, i: g[i]}
-    return [merge(*(layer[n](t, i) for n in cfg["ner"]["layers"])) for i, t in enumerate(texts)]
+    texts, layers = list(texts), layers or cfg["ner"]["layers"]
+    if unknown := [n for n in layers if n not in PROPOSERS]:
+        raise ValueError(f"unknown proposal layer(s) {unknown}; available: {sorted(PROPOSERS)}")
+    out = [PROPOSERS[n](texts, cfg, lex) for n in layers]
+    return [merge(*(o[i] for o in out)) for i in range(len(texts))]
+
+
+# ---------- labelling session (used by the Label tab of app.py; no Streamlit code here)
+PALETTE = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948", "#00a3b4"]
+
+
+def label_spec(cfg):
+    """Labels for the labelling page: name, shortcut key (config `key`, default 1-9 in config order), colour, role,
+    prompt and guideline `hint`."""
+    return [dict(name=name, key=str(v.get("key", n + 1 if n < 9 else "")), color=v.get("color", PALETTE[n % len(PALETTE)]),
+                 role=v.get("role"), prompt=v.get("prompt", ""), hint=v.get("hint", ""))
+            for n, (name, v) in enumerate(cfg["labels"].items())]
+
+
+def make_record(cfg, article, event, user):
+    """A labels.jsonl record from a save event of the labelling page. Spans are re-validated against the article
+    text (`clean_spans` raises ValueError); the proposals shown are kept, so their quality can be measured."""
+    if not user:
+        raise ValueError("annotator name missing")
+    return dict(id=article["id"], permid=article.get("permid", ""), text=article["text"],
+                spans=clean_spans(article["text"], event.get("spans", []), cfg["labels"]), user=user,
+                proposals_shown=event.get("start_from") == "proposals", start_from=event.get("start_from", "blank"),
+                proposals=event.get("proposals", []), seconds=round(float(event.get("seconds", 0)), 1),
+                flag=bool(event.get("flag")), note=str(event.get("note", ""))[:2000])
+
+
+class ProposalCache:
+    """Proposals per document id, computed once and in batches, with the next documents prefetched in a background
+    thread while the annotator works. One computation at a time (GLiNER and spaCy are not thread-safe). A failing
+    proposer (e.g. a model that is not installed) yields no proposals plus an error message, never a crash."""
+
+    def __init__(self, cfg):
+        self.cfg, self.lock, self.spans, self.errors = cfg, threading.Lock(), {}, {}
+
+    def get(self, texts, lex):
+        """texts: {id: text} -> {id: spans}."""
+        with self.lock:
+            key = lambda i: (i, len(lex)) if "lexicon" in self.cfg["ner"]["layers"] else i  # lexicon grows with saves
+            todo = [i for i in texts if key(i) not in self.spans]
+            if todo:
+                try:
+                    for i, sp in zip(todo, propose([texts[i] for i in todo], self.cfg, lex)):
+                        self.spans[key(i)] = sp
+                except Exception as e:
+                    traceback.print_exc()
+                    for i in todo:
+                        self.spans[key(i)], self.errors[i] = [], f"{type(e).__name__}: {e}"
+            return {i: self.spans[key(i)] for i in texts}
+
+    def prefetch(self, texts, lex):
+        if texts:
+            threading.Thread(target=self.get, args=(texts, lex), daemon=True).start()
 
 
 def queue(articles, labelled, cap, seed):
@@ -184,6 +308,22 @@ def queue(articles, labelled, cap, seed):
                 done[g] += 1
             else:
                 groups.pop(g)
+    return order
+
+
+def queue_for(articles, cfg, user="", records=None):
+    """The labelling order for one annotator. With `sampling.overlap` = q > 0, a fixed share q of the documents
+    validated by others (chosen by a hash of the id, so independent of who labels first) is served to every other
+    annotator before new documents, for inter-annotator agreement (`agreement`)."""
+    records = load_records(cfg) if records is None else records
+    labelled = {r["id"]: r for r in records}
+    s = cfg["sampling"]
+    order = queue(articles, labelled, s["per_permid_cap"], s["seed"])
+    q = s.get("overlap", 0)
+    if q and user:
+        mine = {r["id"] for r in records if r.get("user") == user}
+        u01 = lambda i: int(hashlib.sha1(f"{s['seed']}:{i}".encode()).hexdigest()[:8], 16) / 16 ** 8
+        order = [i for i in sorted(labelled) if i not in mine and u01(i) < q] + order
     return order
 
 
@@ -235,3 +375,44 @@ def compare_ner(cfg, records, folds=5, seed=0, extra=None, lexicon_from=None):
     systems = {"lexicon": lexp, "gliner": gl, "spacy": sp, "patterns+gliner": {i: merge(match_patterns(r["text"], cfg), gl[r["id"]]) for i, r in zip(ids, recs)},
                "patterns+lexicon+gliner": full, **(extra or {})}
     return pd.concat({n: prf(p, gold, cfg["labels"]) for n, p in systems.items()}, names=["system"])
+
+
+def agreement(records, labels):
+    """Inter-annotator agreement on documents labelled by two or more annotators (each annotator's latest record):
+    exact span + label F1 pooled over all annotator pairs (symmetric, so neither side is treated as gold)."""
+    latest = {}
+    for r in records:
+        latest[r["id"], r.get("user", "")] = r
+    by_doc = defaultdict(list)
+    for (i, u), r in latest.items():
+        by_doc[i].append(r)
+    a, b = {}, {}
+    for i, rs in by_doc.items():
+        for x in range(len(rs)):
+            for y in range(x + 1, len(rs)):
+                a[i, x, y], b[i, x, y] = rs[x]["spans"], rs[y]["spans"]
+    if not a:
+        return pd.DataFrame(columns=["f1", "support"]).rename_axis("label")
+    t, used = prf(a, b, labels), prf(b, a, labels).support + prf(a, b, labels).support
+    t = t[used > 0]   # labels that neither annotator used have no agreement to report
+    return t.assign(documents=len({k[0] for k in a}), pairs=len(a))[["f1", "support", "documents", "pairs"]]
+
+
+def proposal_quality(records, cfg):
+    """How good the shown proposals were, per source, against what the annotator saved (records saved by the
+    Label tab keep `proposals`). precision = share of proposals kept unchanged, recall = share of final spans
+    that were proposed. Compare with blind records (`start_from` = blank) to measure anchoring on proposals."""
+    shown = [r for r in records if r.get("proposals_shown") and "proposals" in r]
+    if not shown:
+        return pd.DataFrame()
+    gold = {r["id"] + "@" + str(r["ts"]): r["spans"] for r in shown}
+    rows = {}
+    for src in sorted({p.get("source", "?") for r in shown for p in r["proposals"]}) + ["all"]:
+        pred = {r["id"] + "@" + str(r["ts"]): [p for p in r["proposals"] if src == "all" or p.get("source") == src]
+                for r in shown}
+        t = prf(pred, gold, cfg["labels"]).loc["all"]
+        rows[src] = dict(precision=t.precision, recall=t.recall, f1=t.f1,
+                         proposals=sum(len(v) for v in pred.values()))
+    out = pd.DataFrame(rows).T
+    out.index.name = "source"
+    return out

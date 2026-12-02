@@ -1,0 +1,68 @@
+:root {
+  --bg: #ffffff; --fg: #1d1d1f; --muted: #6b6b70; --line: #e3e3e6; --panel: #f6f6f8; --accent: #2a78d6;
+  --danger: #c8372d; --sel: #ffe58a;
+  color-scheme: light;
+}
+body.dark { --bg: #0e1117; --fg: #fafafa; --muted: #9b9ba3; --line: #31333f; --panel: #1a1c24; --sel: #6b5a12; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 "Source Sans Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg); color: var(--fg); outline: none; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+section { padding: 2px 0 8px; min-width: 0; }
+aside { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--panel); }
+.top { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+.top label { display: flex; gap: 4px; align-items: center; cursor: pointer; }
+body.unfocused .doc { border-style: dashed; }
+h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 0 6px; }
+.grow { flex: 1; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+input, textarea, button { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line);
+  border-radius: 6px; padding: 4px 8px; }
+textarea { width: 100%; margin-top: 10px; resize: vertical; }
+button { cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button.on { background: var(--danger); border-color: var(--danger); color: #fff; }
+kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px;
+  padding: 0 4px; background: var(--bg); }
+
+/* document text */
+.doc { font-size: 19px; line-height: 2.35; white-space: pre-wrap; word-wrap: break-word; max-width: 62em;
+  padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; min-height: 120px; cursor: text; }
+.doc .pending { background: var(--sel); border-radius: 3px; }
+mark.ent { color: inherit; background: color-mix(in srgb, var(--c) 20%, transparent);
+  border-bottom: 3px solid var(--c); border-radius: 3px; padding: 2px 1px; cursor: pointer; position: relative; }
+mark.ent::after { content: attr(data-tag); font: 600 10px/1 ui-monospace, monospace; color: var(--c);
+  vertical-align: super; margin-left: 2px; user-select: none; -webkit-user-select: none; }
+mark.ent.proposed { border-bottom-style: dashed; background: color-mix(in srgb, var(--c) 10%, transparent); }
+mark.ent.unsure::after { content: attr(data-tag) " ?"; }
+mark.ent.active { outline: 2px solid var(--c); outline-offset: 2px; }
+mark.ent.target { box-shadow: inset 0 -7px 0 color-mix(in srgb, var(--c) 35%, transparent); }
+mark.ent.target::before { content: "★"; font-size: 11px; color: var(--c); vertical-align: super; user-select: none; }
+
+#banner { padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; background: color-mix(in srgb, #eda100 22%, var(--bg)); }
+#meta { margin-top: 8px; }
+.actions { display: flex; gap: 8px; align-items: center; margin-top: 14px; }
+#status { min-height: 1.4em; margin-top: 6px; }
+#status.err { color: var(--danger); }
+
+/* legend */
+#legend { display: flex; flex-direction: column; gap: 4px; }
+#legend button { display: flex; gap: 8px; align-items: center; text-align: left; border-left: 5px solid var(--c); }
+#legend button .k { font: 600 12px ui-monospace, monospace; min-width: 1.2em; }
+#legend button .n { margin-left: auto; color: var(--muted); font-size: 12px; }
+#legend button .p { color: var(--muted); font-size: 12px; }
+#legend button.suggest { outline: 2px dashed var(--c); }
+
+/* span list */
+#spans { list-style: none; padding: 0; margin: 0; max-height: 260px; overflow-y: auto; }
+#spans li { display: flex; gap: 6px; align-items: baseline; padding: 3px 6px; border-radius: 5px; cursor: pointer; font-size: 13px; }
+#spans li:hover, #spans li.active { background: var(--bg); }
+#spans .chip { font: 600 10px ui-monospace, monospace; color: #fff; background: var(--c); border-radius: 3px; padding: 1px 4px; }
+#spans .src { margin-left: auto; color: var(--muted); font-size: 11px; white-space: nowrap; }
+#spans li.proposed .t { font-style: italic; }
+
+.keys td { padding: 1px 4px; vertical-align: top; }
+.keys td:first-child { white-space: nowrap; }
+

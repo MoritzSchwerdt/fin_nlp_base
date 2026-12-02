@@ -1,6 +1,8 @@
 """Measurements used by analysis.ipynb. Each function is one measurement; the notebook decides what to run."""
+import json
 import re
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -112,28 +114,138 @@ def context_delta(rows, name="gpt2"):
     return pd.Series(new - old, index=e.index)
 
 
-def embed(texts, name, batch_size=64):
-    """Mean-pooled last hidden states of a frozen encoder."""
-    import torch
-    tok, enc = _encoder(name)
-    out = []
-    with torch.no_grad():
-        for i in range(0, len(texts), batch_size):
-            b = tok(list(texts[i:i + batch_size]), return_tensors="pt", padding=True, truncation=True, max_length=128,
-                    pad_to_multiple_of=16).to(enc.device)  # MPS sdpa is wrong on unpadded batches <= 8 tokens
-            a = b.attention_mask.unsqueeze(-1).float()
-            out.append(((enc(**b).last_hidden_state * a).sum(1) / a.sum(1)).cpu().numpy())
-    return np.concatenate(out)
+# ---------- frozen encoders for the drift probe
+# An encoder spec is a Hugging Face id (kind `hf`) or a dict, as listed under `drift.encoders` in config.yaml:
+#   model       HF id or local directory              kind        hf (default) | chronogpt | any registered kind
+#   layer       hidden layer to pool (default -1)     pooling     mean (default) | last | first
+#   max_length  tokens per text                       batch_size  texts per forward pass
+#   revision    HF commit / tag (pin for replication) device      override, e.g. cpu
+# A new kind is one function: @encoder_kind("name") def load(spec) -> fn(texts, batch_size) -> (n, d) float array.
+ENCODERS = {}
+
+
+def encoder_kind(kind):
+    def register(fn):
+        ENCODERS[kind] = fn
+        return fn
+    return register
+
+
+def as_spec(spec):
+    spec = {"model": spec} if isinstance(spec, str) else dict(spec)
+    if spec.setdefault("kind", "hf") not in ENCODERS:
+        raise ValueError(f"unknown encoder kind {spec['kind']!r}; available: {sorted(ENCODERS)}")
+    return spec
+
+
+def embed(texts, spec, batch_size=None):
+    """(n, d) embeddings of `texts` from a frozen encoder (spec: HF id or dict, see above)."""
+    spec = as_spec(spec)
+    return _encoder(json.dumps(spec, sort_keys=True))(list(texts), batch_size or spec.get("batch_size", 64))
 
 
 @lru_cache(maxsize=1)
-def _encoder(name):
+def _encoder(key):
+    spec = json.loads(key)
+    return ENCODERS[spec["kind"]](spec)
+
+
+def _pool(h, mask, pooling):
+    """h (B, T, d), mask (B, T) -> (B, d) float32 numpy; pads never enter the pooled vector."""
+    h, mask = h.float(), mask.to(h.device).float()
+    if pooling == "mean":
+        v = (h * mask[..., None]).sum(1) / mask.sum(1, keepdim=True).clamp(min=1)
+    elif pooling == "last":
+        v = h[range(len(h)), mask.sum(1).long() - 1]
+    elif pooling == "first":
+        v = h[:, 0]
+    else:
+        raise ValueError(f"pooling must be mean, last or first, not {pooling!r}")
+    return v.cpu().numpy()
+
+
+@encoder_kind("hf")
+def _hf_encoder(spec):
+    """Any transformers encoder or decoder (BERT, RoBERTa, GPT-2, chrono-bert, ...)."""
+    import torch
     from transformers import AutoModel, AutoTokenizer, BertModel, BertTokenizer
+    name, rev = spec["model"], spec.get("revision")
     try:
-        tok, m = AutoTokenizer.from_pretrained(name), AutoModel.from_pretrained(name)
-    except ValueError:
-        tok, m = BertTokenizer.from_pretrained(name), BertModel.from_pretrained(name)
-    return tok, _contiguous(m).to(device()).eval()
+        tok, m = AutoTokenizer.from_pretrained(name, revision=rev), AutoModel.from_pretrained(name, revision=rev)
+    except ValueError:  # older checkpoints without model_type
+        tok, m = BertTokenizer.from_pretrained(name, revision=rev), BertModel.from_pretrained(name, revision=rev)
+    if tok.pad_token is None:  # decoder-only models: pads are masked out, so any token works
+        tok.pad_token = tok.eos_token
+    m = _contiguous(m).to(spec.get("device") or device()).eval()
+    layer, pooling, max_len = spec.get("layer", -1), spec.get("pooling", "mean"), spec.get("max_length", 128)
+
+    def run(texts, bs):
+        out = []
+        with torch.no_grad():
+            for i in range(0, len(texts), bs):
+                b = tok(texts[i:i + bs], return_tensors="pt", padding=True, truncation=True, max_length=max_len,
+                        pad_to_multiple_of=16).to(m.device)  # MPS sdpa is wrong on unpadded batches <= 8 tokens
+                o = m(**b, output_hidden_states=layer != -1)
+                out.append(_pool(o.last_hidden_state if layer == -1 else o.hidden_states[layer], b.attention_mask, pooling))
+        return np.concatenate(out)
+    return run
+
+
+@encoder_kind("chronogpt")
+def _chronogpt_encoder(spec):
+    """ChronoGPT (He, Lv, Manela & Wu 2025, "Chronologically Consistent Large Language Models"): 1.55B-parameter GPT
+    models, one per knowledge cutoff (manelalab/chrono-gpt-v1-YYYYMMDD), so a vintage before the article date has no
+    lookahead. The architecture (modded-NanoGPT) is not in transformers: its code ships with the weights and is
+    downloaded at the pinned `revision` and imported. It is built directly in bf16 from the memory-mapped fp32 file
+    (3 GB instead of 15 GB peak); it computes in bf16 anyway, and its scalar mixing weights stay fp32 as in the
+    original, so the hidden states are the original ones. Tokens: GPT-2 BPE (= tiktoken 'gpt2'). There is no attention
+    mask, but attention is causal, so right padding cannot change the states of the real tokens and pooling skips it."""
+    import importlib.util
+
+    import torch
+    from transformers import AutoTokenizer
+    src, rev = spec["model"], spec.get("revision")
+    if Path(src).is_dir():
+        get = lambda f: str(Path(src) / f)
+    else:
+        from huggingface_hub import hf_hub_download
+        get = lambda f: hf_hub_download(src, f, revision=rev)
+    ms = importlib.util.spec_from_file_location(f"chronogpt_{abs(hash((src, rev)))}", get("ChronoGPT_inference.py"))
+    mod = importlib.util.module_from_spec(ms)
+    ms.loader.exec_module(mod)
+    conf = {k: v for k, v in json.load(open(get("config.json"))).items() if k != "model_type"}
+    torch.set_default_dtype(torch.bfloat16)
+    try:
+        model = mod.ChronoGPT(**conf)
+    finally:
+        torch.set_default_dtype(torch.float32)
+    try:
+        sd = torch.load(get("pytorch_model.bin"), map_location="cpu", weights_only=True, mmap=True)
+    except RuntimeError:  # not a zip checkpoint: cannot be memory-mapped
+        sd = torch.load(get("pytorch_model.bin"), map_location="cpu", weights_only=True)
+    model.load_state_dict(sd)
+    for n, p in model.named_parameters():
+        if p.ndim < 2:
+            p.data = sd[n].float()
+    del sd
+    dev = spec.get("device") or device()
+    model = model.to(dev).eval()
+    tok = AutoTokenizer.from_pretrained(spec.get("tokenizer", "gpt2"))
+    layer, pooling, max_len = spec.get("layer", -1), spec.get("pooling", "mean"), spec.get("max_length", 512)
+
+    def run(texts, bs):
+        out = []
+        for i in range(0, len(texts), bs):
+            ids = [tok.encode(t)[:max_len] or [tok.eos_token_id] for t in texts[i:i + bs]]
+            T = -(-max(map(len, ids)) // 16) * 16  # MPS sdpa is wrong on short unpadded sequences
+            x, mask = torch.full((len(ids), T), tok.eos_token_id), torch.zeros(len(ids), T)
+            for r, s in enumerate(ids):
+                x[r, :len(s)], mask[r, :len(s)] = torch.tensor(s), 1
+            with torch.inference_mode():
+                _, hidden = model(x.to(dev))
+            out.append(_pool(hidden[layer], mask, pooling))
+        return np.concatenate(out)
+    return run
 
 
 def domain_auc(x_orig, x_edit, folds=5):

@@ -2075,6 +2075,12 @@
   "occurrences": 1,
   "permids": []
  },
+ "AirAsia": {
+  "label": "ORG",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
  "Airbus": {
   "label": "ORG",
   "n": 1,
@@ -5135,6 +5141,12 @@
   "occurrences": 1,
   "permids": []
  },
+ "Mahathir": {
+  "label": "PER",
+  "n": 2,
+  "occurrences": 2,
+  "permids": []
+ },
  "Major League Baseball": {
   "label": "ORG",
   "n": 1,
@@ -7207,8 +7219,8 @@
  },
  "U.S.": {
   "label": "LOC",
-  "n": 9,
-  "occurrences": 9,
+  "n": 10,
+  "occurrences": 10,
   "permids": []
  },
  "U.S. Congress": {
