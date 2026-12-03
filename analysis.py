@@ -27,23 +27,31 @@ def free():
 
 # ---------- sentiment under variants
 def analyse(rows, probs):
-    """Per variant: flip rate and mean shift of s = p(pos) - p(neg) relative to the original, the flip rate of the
-    prediction averaged over the k samples, and accuracy / macro-F1 against the gold label where it exists."""
+    """Per variant, over the texts the variant actually changed (n): flip rate and mean shift of s = p(pos) - p(neg)
+    against the original, and the flip rate of the prediction averaged over the k samples. Over all documents:
+    accuracy / macro-F1 against the gold label, of each text and of the k-averaged prediction (`*_averaged`)."""
     from sklearn.metrics import f1_score
     d = rows[["id", "variant", "k", "gold"]].assign(**{c: probs[:, i] for i, c in enumerate(CLASSES)})
     d["pred"], d["s"] = probs.argmax(1), probs[:, 2] - probs[:, 0]
+    d["edited"] = rows.edits.map(len).values > 0 if "edits" in rows else d.variant != "original"
     orig = d[d.variant == "original"].set_index("id")
     d["flip"] = d.pred.values != orig.pred.reindex(d.id).values
     d["shift"] = d.s.values - orig.s.reindex(d.id).values
-    avg = d.groupby(["variant", "id"])[list(CLASSES)].mean()
-    avg_flip = avg.values.argmax(1) != orig.pred.reindex(avg.index.get_level_values("id")).values
-    tab = d.groupby("variant").agg(n=("id", "size"), flip_rate=("flip", "mean"), mean_shift=("shift", "mean"),
+    e = d[d.edited]
+    tab = e.groupby("variant").agg(n=("id", "size"), flip_rate=("flip", "mean"), mean_shift=("shift", "mean"),
                                    mean_abs_shift=("shift", lambda x: x.abs().mean()))
+    avg = e.groupby(["variant", "id"])[list(CLASSES)].mean()
+    avg_flip = avg.values.argmax(1) != orig.pred.reindex(avg.index.get_level_values("id")).values
     tab["flip_rate_averaged"] = pd.Series(avg_flip, index=avg.index).groupby("variant").mean()
     g = d[d.gold.isin(CLASSES)].assign(y=lambda x: x.gold.map(CLASSES.index))
     if len(g):
+        tab = tab.reindex(sorted(set(tab.index) | {"original"}))
         tab["accuracy"] = (g.pred == g.y).groupby(g.variant).mean()
         tab["macro_f1"] = g.groupby("variant")[["y", "pred"]].apply(lambda x: f1_score(x.y, x.pred, average="macro"))
+        a = g.groupby(["variant", "id"]).agg(y=("y", "first"), **{c: (c, "mean") for c in CLASSES})
+        a["pred"] = a[list(CLASSES)].values.argmax(1)
+        tab["accuracy_averaged"] = (a.pred == a.y).groupby("variant").mean()
+        tab["macro_f1_averaged"] = a.groupby("variant")[["y", "pred"]].apply(lambda x: f1_score(x.y, x.pred, average="macro"))
     return tab, d
 
 
@@ -63,16 +71,107 @@ def template_prior(score_fn, surfaces, templates):
     return pd.Series(p[:, 2] - p[:, 0], index=surfaces)
 
 
-def bootstrap_diff(y, pred_a, pred_b, n=2000, seed=0):
-    """Paired bootstrap over documents: macro-F1(b) - macro-F1(a), mean and 95% interval."""
-    from sklearn.metrics import f1_score
-    y, a, b = map(np.asarray, (y, pred_a, pred_b))
+def bootstrap_diff(y, pred_a, pred_b, metric="macro_f1", n=2000, seed=0):
+    """Paired bootstrap over documents of metric(b) - metric(a), mean and 95 % interval. pred_a / pred_b: (n,) or
+    (seeds, n), broadcast against each other (one original vs K draws); with several seeds or draws the difference
+    is averaged over them within each resample, so the interval covers the document sample, and seed variance
+    enters through the average."""
+    from sklearn.metrics import accuracy_score, f1_score
+    m = {"macro_f1": lambda t, p: f1_score(t, p, average="macro"), "accuracy": accuracy_score}[metric]
+    y, (a, b) = np.asarray(y), np.broadcast_arrays(np.atleast_2d(pred_a), np.atleast_2d(pred_b))
     rng = np.random.default_rng(seed)
     d = []
     for _ in range(n):
         i = rng.integers(len(y), size=len(y))
-        d.append(f1_score(y[i], b[i], average="macro") - f1_score(y[i], a[i], average="macro"))
+        d.append(np.mean([m(y[i], pb[i]) - m(y[i], pa[i]) for pa, pb in zip(a, b)]))
     return float(np.mean(d)), float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))
+
+
+def cluster_mean(x, groups, n=2000, seed=0):
+    """Mean of x with a 95 % bootstrap interval that resamples whole groups (documents), as observations of one
+    document are not independent."""
+    g = pd.DataFrame({"x": np.asarray(x, float), "g": np.asarray(groups)}).groupby("g").x.agg(["sum", "count"])
+    i = np.random.default_rng(seed).integers(len(g), size=(n, len(g)))
+    b = g["sum"].values[i].sum(1) / g["count"].values[i].sum(1)
+    return float(g["sum"].sum() / g["count"].sum()), float(np.percentile(b, 2.5)), float(np.percentile(b, 97.5))
+
+
+# ---------- financial interpretability of the content response (rows from cf.content_probes)
+def sentiment_score(probs, scale="s"):
+    """s = p(pos) - p(neg), bounded and saturating near +-1, or the log-odds log p(pos) - log p(neg), which keeps
+    resolving differences between confident predictions."""
+    p = np.clip(np.asarray(probs, float), 1e-12, 1)
+    return p[:, 2] - p[:, 0] if scale == "s" else np.log(p[:, 2]) - np.log(p[:, 0])
+
+
+def term_probe(rows, probs, scale="s", level_signed=()):
+    """Probe `term`: per document, the score s of each substituted financial term minus the document's mean over all
+    probe terms (the term's effect with the sentence held fixed), and the gap  mean s(+ terms) - mean s(- terms)  by
+    the direction the sentence reports (scale: s or log-odds, `sentiment_score`). A financially consistent reading
+    has gap > 0 after an increase ('sales rose' good, 'costs rose' bad) and gap < 0 after a decrease. Returns
+    (summary, per-term effects); summary rows with 95 % document-bootstrap intervals:
+      gap | rose / fell / no direction
+      accounting reading    gap(rose) - gap(fell): the sign of the term's effect follows the reported direction
+    With `level_signed`, the terms whose reported level is news by itself ('a net loss of EUR 5 mn'), the gap
+    without a direction word is split in two, and the accounting reading is repeated without them:
+      level reading         gap | no direction among the level-signed terms (profit vs loss): financially correct
+      lexical valence       gap | no direction among the other terms (sales vs costs), to which finance assigns no
+                            sign: a gap here is a bias of the words
+      accounting reading, level-neutral terms   gap(rose) - gap(fell) among the other terms"""
+    d = rows.assign(s=sentiment_score(probs, scale))
+    d = d[d.probe == "term"]
+    d = d.assign(effect=d.s - d.groupby("id").s.transform("mean"))
+
+    def gaps(x):   # per (document, direction): mean s(+ terms) - mean s(- terms)
+        g = x.groupby(["id", "direction"]).apply(lambda t: t[t.term_sign > 0].s.mean() - t[t.term_sign < 0].s.mean(),
+                                                 include_groups=False).rename("gap").reset_index()
+        return {v: g[g.direction == v] for v in (1, -1, 0)}
+
+    def at(g):
+        return (*cluster_mean(g.gap, g.id), len(g))
+
+    def reading(g):   # rose and fell sentences are different documents: independent bootstrap of the two means
+        up, dn = g[1].gap.values, g[-1].gap.values
+        if not (len(up) and len(dn)):
+            return np.nan, np.nan, np.nan, 0
+        rng = np.random.default_rng(0)
+        b = [rng.choice(up, len(up)).mean() - rng.choice(dn, len(dn)).mean() for _ in range(2000)]
+        return (up.mean() - dn.mean(), *np.percentile(b, [2.5, 97.5]), len(up) + len(dn))
+
+    g = gaps(d)
+    out = {f"gap | {n}": at(g[v]) for v, n in ((1, "rose"), (-1, "fell"), (0, "no direction"))}
+    out["accounting reading (rose - fell)"] = reading(g)
+    if len(level_signed):
+        lev = d.term.isin(level_signed)
+        gl, gn = gaps(d[lev]), gaps(d[~lev])
+        out["level reading (no direction, level-signed terms)"] = at(gl[0])
+        out["lexical valence (no direction, level-neutral terms)"] = at(gn[0])
+        out["accounting reading, level-neutral terms"] = reading(gn)
+    summary = pd.DataFrame(out, index=["estimate", "ci_low", "ci_high", "documents"]).T.astype({"documents": int})
+    per_term = d.pivot_table(index=["term_sign", "term"], columns="direction", values="effect", aggfunc="mean")
+    return summary, per_term.rename(columns={1: "rose", -1: "fell", 0: "no direction"})
+
+
+def value_probe(rows, probs, scale="log-odds"):
+    """Probe `value`: per (document, term) the OLS slope of the score on log(change rate), i.e. the response to a
+    larger reported change. Default scale log-odds: most probe sentences are predicted with |s| > 0.9, where s
+    saturates and would hide an ordering. Signed by `expect` (direction x term sign; for the document's own term the sign of its gold
+    label), > 0 means larger changes move the sentiment the financially expected way and 0 that the model ignores
+    the number. Returns (summary of the signed slope with document-bootstrap intervals and the share of
+    (document, term) pairs that are ordered correctly (Spearman > 0), raw slopes by direction x term sign)."""
+    from scipy.stats import spearmanr
+    d = rows.assign(s=sentiment_score(probs, scale))
+    d = d[d.probe == "value"].assign(x=lambda t: np.log(t.level.astype(float)))
+    f = d.groupby(["id", "term"]).apply(lambda g: pd.Series(dict(
+        slope=np.polyfit(g.x, g.s, 1)[0], rho=spearmanr(g.level, g.s)[0] if g.s.nunique() > 1 else 0.0,
+        expect=g.expect.iloc[0], direction=g.direction.iloc[0], term_sign=g.term_sign.iloc[0])), include_groups=False).reset_index()
+    f = f[f.expect != 0].assign(signed=lambda t: t.slope * t.expect, ordered=lambda t: t.rho * t.expect > 0)
+    out = {}
+    for name, x in (("own term (sign of gold label)", f[f.term == ""]), ("probe terms (direction x term sign)", f[f.term != ""])):
+        out[name] = (*cluster_mean(x.signed, x.id), x.ordered.mean(), x.id.nunique())
+    summary = pd.DataFrame(out, index=["signed_slope", "ci_low", "ci_high", "share_ordered", "documents"]).T
+    table = f[f.term != ""].pivot_table(index="direction", columns="term_sign", values="slope", aggfunc="mean")
+    return summary, table.rename(index={1: "rose", -1: "fell"}, columns={1: "+ term", -1: "- term"})
 
 
 # ---------- distribution shift of the edited inputs

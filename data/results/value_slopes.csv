@@ -1,0 +1,17 @@
+model,documents_from,scale,direction,- term,+ term
+ProsusAI/finbert,validated,s,fell,0.002599669457889489,7.404018658030073e-05
+ProsusAI/finbert,validated,s,rose,0.0029857581164218203,0.001060869033313885
+ProsusAI/finbert,validated,log-odds,fell,0.013550440484221273,-0.0031745963940360577
+ProsusAI/finbert,validated,log-odds,rose,0.020525261957837194,0.013297763601557652
+ProsusAI/finbert,all articles,s,fell,0.004406693161848586,0.00018952749044083046
+ProsusAI/finbert,all articles,s,rose,0.004519873253775518,0.002030873125119605
+ProsusAI/finbert,all articles,log-odds,fell,0.017539265580184697,-0.005201764520780057
+ProsusAI/finbert,all articles,log-odds,rose,0.03436288730956927,0.025422094640300565
+yiyanghkust/finbert-tone,validated,s,fell,0.01819035936991135,2.5119679787233093e-06
+yiyanghkust/finbert-tone,validated,s,rose,0.019716959433900255,0.0023473133666875247
+yiyanghkust/finbert-tone,validated,log-odds,fell,0.1685351480101225,-0.002773204474636214
+yiyanghkust/finbert-tone,validated,log-odds,rose,0.28322906631649,0.27991453626204
+yiyanghkust/finbert-tone,all articles,s,fell,0.01241737008532639,0.0006477530057856143
+yiyanghkust/finbert-tone,all articles,s,rose,0.01812329164324516,0.003955631418438363
+yiyanghkust/finbert-tone,all articles,log-odds,fell,0.12652046502797518,0.03269605673853447
+yiyanghkust/finbert-tone,all articles,log-odds,rose,0.3326361667851885,0.3335798893065092

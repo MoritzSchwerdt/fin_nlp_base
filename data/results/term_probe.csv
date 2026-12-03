@@ -1,0 +1,57 @@
+model,documents_from,scale,,estimate,ci_low,ci_high,documents
+ProsusAI/finbert,validated,s,gap | rose,0.2708223344924786,0.20686621952222148,0.3425898918425196,68
+ProsusAI/finbert,validated,s,gap | fell,-0.18135834290041475,-0.29745239523385464,-0.07205629175418601,38
+ProsusAI/finbert,validated,s,gap | no direction,0.18662825722327298,0.13200756626801066,0.24245163365300912,167
+ProsusAI/finbert,validated,s,accounting reading (rose - fell),0.45218067739289336,0.33146533852923243,0.5905444916454713,106
+ProsusAI/finbert,validated,s,"level reading (no direction, level-signed terms)",0.33378427149727946,0.25696509227903924,0.41137038020460304,167
+ProsusAI/finbert,validated,s,"lexical valence (no direction, level-neutral terms)",0.03947224294926652,-0.00026768738415071776,0.07801890224162598,167
+ProsusAI/finbert,validated,s,"accounting reading, level-neutral terms",0.27954165932700287,0.18728394587757305,0.38799464725554067,106
+ProsusAI/finbert,validated,log-odds,gap | rose,1.2165348907614257,0.9614610615906649,1.510019385333249,68
+ProsusAI/finbert,validated,log-odds,gap | fell,-1.0380540950491584,-1.522840208499939,-0.5532842610575209,38
+ProsusAI/finbert,validated,log-odds,gap | no direction,1.093904013335627,0.8489425884008915,1.3431781199366926,167
+ProsusAI/finbert,validated,log-odds,accounting reading (rose - fell),2.2545889858105843,1.709980396288918,2.819908393170823,106
+ProsusAI/finbert,validated,log-odds,"level reading (no direction, level-signed terms)",1.872465976599139,1.52995900696791,2.2155629946645856,167
+ProsusAI/finbert,validated,log-odds,"lexical valence (no direction, level-neutral terms)",0.3153420500721151,0.1583072404733149,0.4780079410269419,167
+ProsusAI/finbert,validated,log-odds,"accounting reading, level-neutral terms",1.5568787288886563,1.1550822439126378,1.9890714891090637,106
+ProsusAI/finbert,all articles,s,gap | rose,0.24427622663236623,0.22721185583898149,0.26238084635096287,1516
+ProsusAI/finbert,all articles,s,gap | fell,-0.12014693127932757,-0.1501180394252977,-0.08970840791206658,908
+ProsusAI/finbert,all articles,s,gap | no direction,0.2281266708814575,0.21885777477875773,0.23807222589728974,5107
+ProsusAI/finbert,all articles,s,accounting reading (rose - fell),0.3644231579116938,0.33207908781903156,0.39752358607785376,2424
+ProsusAI/finbert,all articles,s,"level reading (no direction, level-signed terms)",0.40622996459066774,0.39309033988237635,0.4201525565957,5107
+ProsusAI/finbert,all articles,s,"lexical valence (no direction, level-neutral terms)",0.05002337717224722,0.04292097949169048,0.05706523873058381,5107
+ProsusAI/finbert,all articles,s,"accounting reading, level-neutral terms",0.23861683438455733,0.2116102638805441,0.2641486599218442,2424
+ProsusAI/finbert,all articles,log-odds,gap | rose,1.103794937190879,1.0372031943306839,1.172753543764433,1516
+ProsusAI/finbert,all articles,log-odds,gap | fell,-0.7106954049649654,-0.8422061749204259,-0.5775034114169264,908
+ProsusAI/finbert,all articles,log-odds,gap | no direction,1.2467362156229993,1.2040784478221567,1.2924558286786265,5107
+ProsusAI/finbert,all articles,log-odds,accounting reading (rose - fell),1.8144903421558445,1.671076033720098,1.9554963064301976,2424
+ProsusAI/finbert,all articles,log-odds,"level reading (no direction, level-signed terms)",2.1486439684221734,2.0872949259420452,2.213873391447083,5107
+ProsusAI/finbert,all articles,log-odds,"lexical valence (no direction, level-neutral terms)",0.34482846282382534,0.3141533576686978,0.3756056432713395,5107
+ProsusAI/finbert,all articles,log-odds,"accounting reading, level-neutral terms",1.268498474650688,1.152976125845609,1.3810569083582755,2424
+yiyanghkust/finbert-tone,validated,s,gap | rose,0.36492646068941337,0.2644720165558367,0.4671142049422219,68
+yiyanghkust/finbert-tone,validated,s,gap | fell,-0.27374867615625226,-0.3880083318617427,-0.16813559327765637,38
+yiyanghkust/finbert-tone,validated,s,gap | no direction,0.1534487460938819,0.08916967289193002,0.21889371096711974,167
+yiyanghkust/finbert-tone,validated,s,accounting reading (rose - fell),0.6386751368456656,0.49003764507785896,0.7908720372389874,106
+yiyanghkust/finbert-tone,validated,s,"level reading (no direction, level-signed terms)",0.3140437618103709,0.23808520961699733,0.39372528971728316,167
+yiyanghkust/finbert-tone,validated,s,"lexical valence (no direction, level-neutral terms)",-0.0071462696226071,-0.0757269244386525,0.058722153242824274,167
+yiyanghkust/finbert-tone,validated,s,"accounting reading, level-neutral terms",0.7487432115107608,0.5475770096644146,0.9542043761600302,106
+yiyanghkust/finbert-tone,validated,log-odds,gap | rose,7.3430026094761365,6.083424451372181,8.45051344456451,68
+yiyanghkust/finbert-tone,validated,log-odds,gap | fell,-5.278113005970756,-6.664841303491267,-3.9434580457313904,38
+yiyanghkust/finbert-tone,validated,log-odds,gap | no direction,2.650195654414503,1.9303496218828933,3.367012848780358,167
+yiyanghkust/finbert-tone,validated,log-odds,accounting reading (rose - fell),12.621115615446893,10.940437514044017,14.298145869608108,106
+yiyanghkust/finbert-tone,validated,log-odds,"level reading (no direction, level-signed terms)",5.1216302695317575,4.275404569568751,5.9868361366506315,167
+yiyanghkust/finbert-tone,validated,log-odds,"lexical valence (no direction, level-neutral terms)",0.1787610392972481,-0.4552284973718063,0.7971209510752473,167
+yiyanghkust/finbert-tone,validated,log-odds,"accounting reading, level-neutral terms",12.601652605684016,10.724984420873088,14.433686437414229,106
+yiyanghkust/finbert-tone,all articles,s,gap | rose,0.3362502071559775,0.3135981386413093,0.35902563248641783,1516
+yiyanghkust/finbert-tone,all articles,s,gap | fell,-0.24994737011634413,-0.2822405660342091,-0.2187387364398252,908
+yiyanghkust/finbert-tone,all articles,s,gap | no direction,0.1821190533613705,0.1726090264794147,0.1916251524246252,5107
+yiyanghkust/finbert-tone,all articles,s,accounting reading (rose - fell),0.5861975772723216,0.5464208982988278,0.6243899966088661,2424
+yiyanghkust/finbert-tone,all articles,s,"level reading (no direction, level-signed terms)",0.36780654309045374,0.3550613483257624,0.38053343752419566,5107
+yiyanghkust/finbert-tone,all articles,s,"lexical valence (no direction, level-neutral terms)",-0.0035684363677126823,-0.012619442133501314,0.0053024252431158455,5107
+yiyanghkust/finbert-tone,all articles,s,"accounting reading, level-neutral terms",0.6747189484334868,0.6308201718982449,0.7189126504825859,2424
+yiyanghkust/finbert-tone,all articles,log-odds,gap | rose,6.466618089076352,6.203349958912932,6.723592983135841,1516
+yiyanghkust/finbert-tone,all articles,log-odds,gap | fell,-4.223628315170315,-4.579324392023469,-3.8581259310934026,908
+yiyanghkust/finbert-tone,all articles,log-odds,gap | no direction,2.6753148555515547,2.5565887557883697,2.788234954850734,5107
+yiyanghkust/finbert-tone,all articles,log-odds,accounting reading (rose - fell),10.690246404246668,10.243930746017238,11.116130912051258,2424
+yiyanghkust/finbert-tone,all articles,log-odds,"level reading (no direction, level-signed terms)",5.095705093512717,4.9548050551374825,5.239754567766933,5107
+yiyanghkust/finbert-tone,all articles,log-odds,"lexical valence (no direction, level-neutral terms)",0.2549246175903918,0.15190818438000372,0.3539446212501251,5107
+yiyanghkust/finbert-tone,all articles,log-odds,"accounting reading, level-neutral terms",10.618695709946918,10.1716178522088,11.056339923974283,2424

@@ -103,7 +103,7 @@ Validated documents are the test set.
 | `data/labels.jsonl` | validated annotations, append-only; the latest record per id counts, so every edit stays auditable. Each record keeps `user`, `ts`, `start_from`, the `proposals` shown, `seconds`, `flag` and `note` (schema in `ner.py`). |
 | `data/lexicon.json` | surface → label, rebuilt from `labels.jsonl` on every save (never edited by hand); the counterfactual substitute pool |
 | `models/gliner-ft/` | GLiNER fine-tuned on all validated labels (git-ignored; 1.8 GB, rebuild with `run.py finetune`) |
-| `data/results/` | `proposals.jsonl`, `variants.jsonl`, and every table the notebook writes (`ner_*`, `drift`, `offshelf_*`, `training_*`, `sentiment_decomposition`), plus `gliner-ft/` |
+| `data/results/` | `proposals.jsonl`, `variants.jsonl`, and every table the notebook writes (`ner_*`, `drift`, `offshelf_*`, `entity_type_sensitivity`, `qualitative_swaps`, `term_probe`, `term_effects`, `value_probe`, `value_slopes`, `training_*`, `robustness_zero_shot_spans`, `sentiment_decomposition`), plus `gliner-ft/` and `runs/` (cached fine-tuning predictions) |
 
 ## How it works
 
@@ -127,11 +127,11 @@ a held-out 20 % of the validated documents (`analysis.ipynb`, section 2), with b
 
 | F1 (exact span + label) | all labels | ORG | DATE | FIN_TERM |
 |---|---|---|---|---|
-| lexicon only | 0.40 | 0.29 | 0.46 | 0.34 |
-| GLiNER zero-shot | 0.59 | 0.73 | 0.64 | 0.53 |
-| patterns + lexicon + GLiNER | 0.69 | 0.72 | 0.51 | 0.52 |
-| **GLiNER fine-tuned (480 docs)** | **0.86** | **0.91** | **0.94** | **0.58** |
-| fine-tuned + lexicon on top | 0.76 | 0.86 | 0.54 | 0.48 |
+| lexicon only | 0.46 | 0.37 | 0.53 | 0.55 |
+| GLiNER zero-shot | 0.58 | 0.69 | 0.65 | 0.49 |
+| patterns + lexicon + GLiNER | 0.74 | 0.72 | 0.62 | 0.64 |
+| **GLiNER fine-tuned (602 docs)** | **0.83** | **0.83** | **0.92** | **0.67** |
+| fine-tuned + lexicon on top | 0.80 | 0.80 | 0.73 | 0.68 |
 
 A lexicon assigns a word regardless of context, while the fine-tuned model learns the context. On top of the
 fine-tuned model the lexicon hurts, for example by turning "2009" inside "first nine months of 2009" into a
@@ -156,13 +156,35 @@ separate DATE. So the lexicon is no longer a default proposal layer. It remains 
 | Variant | What changes | What it measures |
 |---|---|---|
 | `mask` | entities → `[LABEL]` | masking baseline |
+| `mask_token` | entities → the encoder's pre-training mask (`counterfactuals.mask_token`, `[MASK]`) | the most in-distribution mask; `[ORG]` is split into `[`, `or`, `##g`, `]` |
 | `generic` | entities → generic phrase | generic fill-in baseline |
 | `close` | entities → the entity set of **one other validated article** | identity effect with plausible relations: firm, city, country and person really co-occurred |
 | `far` | entities → independent random draws from the lexicon per label | identity effect, any permutation |
 | `content_mask` | FIN_TERM / FIN_VALUE → `[LABEL]` | influence of the financial content |
 | `content_swap` | FIN_TERM / FIN_VALUE → random lexicon draws | sensitivity to which metric / value is reported (direction words such as *rose* are kept) |
+| `far_<L>` | only label(s) L → random lexicon draws (`counterfactuals.swap_labels`, e.g. `far_PER`, `far_ORG+PER+LOC`) | which entity type moves the sentiment |
 
-Mentions with the same surface, or the same firm, get one substitute. `close` and `far` are sampled `k` times.
+Mentions with the same surface, or the same firm, get one substitute. `close`, `far` and `far_<L>` are sampled `k`
+times; `far_<L>` draws from its own random stream, so adding swap labels leaves the other variants unchanged.
+
+**Content probes** (`cf.content_probes`, config `probes`, `analysis.term_probe` / `value_probe`). These are
+controlled counterfactuals over the financial content; every other word stays unchanged.
+
+- **Term probe.** The sentence's financial term is replaced by each of 12 terms with an a-priori sign: + if an
+  increase is good news for the firm (net sales, operating profit, …), − if it is bad news (costs, net loss, debt,
+  …). Quantities:
+  - **accounting reading:** the gap between + and − terms after "rose" minus the gap after "fell". It is > 0 if
+    "costs fell" reads as good news and "sales fell" as bad news.
+  - **gap without a direction word,** split by `probes.level_signed`:
+    - **level reading:** the gap among terms whose level alone is news (profit vs loss, impairment charges). It
+      is financially correct, because a reported loss is bad news.
+    - **lexical valence:** the gap among the other terms (sales, order intake vs costs, expenses, debt), which carry
+      no sign without a direction. A gap here is a bias of the words.
+- **Value probe.** The reported change rate ("rose 5.2 %") is set to 1–50 %. The slope of the score on log(rate),
+  times the expected sign (direction × term sign), measures numeracy: it is 0 for a model that ignores the number.
+
+The term lists, levels and direction regexes were fixed in the config before any result was seen.
+`level_signed` was added afterwards, once the per-term effects were in, and is reported as post hoc.
 
 **Why averaging makes counterfactuals meaningful.** For a document x and substitutes z₁…z_K:
 
@@ -179,12 +201,33 @@ grows. The model comparison then shows how much a model reacts to entities versu
 
 ## Example data in this folder
 
-The 600 holdout documents of the parent project: 300 Financial PhraseBank, 300 Twitter Financial News.
+Three sentiment corpora, each with a train split for fine-tuning and a validated test split:
 
-- **Labels** were validated *blind* (no proposals) by Claude Opus 5.5 in an interactive session
-  (`user: llm-session:claude-opus-5-5:blind (imported)`). They are LLM labels, not human gold.
+| source | corpus | train | test (validated) |
+|---|---|---|---|
+| `fpb` | Financial PhraseBank (news sentences) | 3,868 | 300 |
+| `tfns` | Twitter Financial News Sentiment | 9,543 (9,532 used: 11 near-duplicates of test sentences dropped) | 300 (+ 3 validated training sentences) |
+| `fiqa` | FiQA 2018 Task 1 (headlines and microblog posts), added by `python prepare_fiqa.py` | 956 | 149 (46 neg / 11 neu / 92 pos) |
+
+- **FiQA preparation.** Everything is documented in the docstring of `prepare_fiqa.py`:
+  - source: the ungated mirror `pauri32/fiqa-2018` at a pinned revision;
+  - labels: score < −0.1 / > 0.1, the FinBen convention;
+  - one row per sentence after ignoring links, case and punctuation, so no near-duplicate sits in both train and test;
+  - mojibake repaired.
+  
+  The test split is a label-stratified random sample with the corpus's own class shares, as for FPB and TFNS, and
+  not the mirror's class-balanced test split. With only 11 neutral test sentences, FiQA macro-F1 is noisy.
+- **Sentiment labels** are the corpora's own human labels.
+- **Entity and content spans** of the test sentences were validated *blind* (no proposals) by Claude Opus 5.5 in an
+  interactive session (`user: llm-session:claude-opus-5-5:blind (imported)`). They are LLM span labels, not human
+  gold. Section 8 of the notebook repeats the drift and flip measurements with zero-shot spans.
 - **`permid` is empty**, because these corpora have none. Replace `data/articles.csv` with your articles.
-- **Licences.** Financial PhraseBank is CC BY-NC-SA 3.0, so check before publishing it in a public repository.
+- **Licences.**
+  - Financial PhraseBank is CC BY-NC-SA 3.0.
+  - FiQA's licence is stated inconsistently: "research purposes" by the challenge, CC BY 3.0 in FLUE, MIT on
+    TheFinAI's copy.
+  
+  Check both before publishing the data in a public repository.
 
 ## Running on an Apple-silicon Mac (18 GB)
 
@@ -200,58 +243,100 @@ What was measured and kept simple:
 - **Rejected speed-ups.** bf16 autocast, one fused forward pass for original + counterfactual, and fixed-length
   padding gave no speed-up; fixed-length padding was slower (702 vs 463 ms/step).
 - **Throughput.** Classifier training takes about 0.3 s/step (base) and 0.46 s/step (with a counterfactual).
-- **The whole notebook,** 12 fine-tuning runs included, takes **72 minutes** on this machine.
+- **The whole notebook,** with 63 fine-tuning runs (3 corpora × 7 conditions × 3 seeds), takes **4.2 hours** on this
+  machine. Each run is cached in `data/results/runs/full/`, so a rerun with unchanged training takes about 25 minutes.
 
-## Results on the example data (`analysis.ipynb`, one seed)
+## Results on the example data (`analysis.ipynb`, 3 seeds)
 
-**Distribution shift (P2).** A probe tells edited from original texts (0.5 = indistinguishable); context NLL Δ is
-the GPT-2 surprisal of the unchanged words. The probe runs once per frozen encoder in `drift.encoders`
-(config.yaml): a Hugging Face id, or a dict for custom kinds. ChronoGPT (`kind: chronogpt`) is included, and a new
-kind is one function registered with `@analysis.encoder_kind`. The table below is FinBERT only (run before ChronoGPT
-was added):
+The full write-up, with every table, the ten largest name swaps and the limitations, is in [PAPER.md](PAPER.md).
+The headline numbers:
 
-| | mask | generic | close | far | content_mask | content_swap |
-|---|---|---|---|---|---|---|
-| probe AUC | 1.000 | 0.983 | **0.622** | 0.642 | 1.000 | 0.755 |
-| context NLL Δ (nats/token) | 0.64 | 0.49 | **0.26** | 0.29 | 0.87 | 0.31 |
+**Distribution shift (P2).** A probe on frozen finbert-pretrain embeddings tells edited from original texts (0.5 =
+indistinguishable). Context NLL Δ is the GPT-2 surprisal of the unchanged words. The table covers 653 edited
+documents; the probe runs once per encoder in `drift.encoders`, and ChronoGPT is configured but was not run.
 
-**Off-the-shelf models (P1).** Flip rates (FinBERT / finbert-tone):
+| | `[LABEL]` mask | `[MASK]` | generic | close | far | content_mask | content_swap |
+|---|---|---|---|---|---|---|---|
+| probe AUC | 1.000 | 0.987 | 0.986 | **0.617** | 0.642 | 1.000 | 0.755 |
+| context NLL Δ (nats/token) | 0.59 | 0.51 | 0.43 | **0.23** | 0.23 | 0.82 | 0.32 |
+
+**Off-the-shelf models (P1).** Flip rates over the edited texts of the 752 validated documents; in parentheses, the
+prediction averaged over the K = 10 draws.
 
 | Variant | FinBERT | finbert-tone |
 |---|---|---|
-| mask | 5.3 % | 6.7 % |
-| close | 3.2 % (2.0 % after averaging the k samples) | 4.2 % (3.8 %) |
-| content_mask | 6.7 % | 13.3 % |
+| `[LABEL]` mask | 7.0 % | 10.1 % |
+| `[MASK]` | 5.4 % | 8.6 % |
+| generic | 7.2 % | 7.5 % |
+| close | 4.4 % (2.6 %) | 6.4 % (5.7 %) |
+| far | 4.9 % (3.1 %) | 6.5 % (5.2 %) |
+| content_mask | 13.3 % | 28.5 % |
 
-The mean identity effect is ≈ 0 (|Δs| ≤ 0.003, standard error ≈ 0.013 at K = 10).
+- **Per corpus, real names preserve accuracy.** Swapping names never changes accuracy (|Δ| ≤ 1.3 points, every
+  95 % CI includes 0). `[ORG]` costs finbert-tone 12.1 points on FiQA [−18.1, −6.7].
+- **By entity type**, organisations move FinBERT most (mean |Δs| 0.054, against 0.032–0.035 for people and places).
 
-**Fine-tuning finbert-pretrain (P3).** Train split of each corpus, 300 validated test documents each:
+**Content probes (P4)**, 7,531 sentences with a financial term, log-odds:
 
-| corpus | condition | macro-F1 | Δ vs base [95 % CI] | flip (close / far) | entity prior sd | cross-corpus F1 |
+| | FinBERT | finbert-tone |
+|---|---|---|
+| accounting reading (gap after rose − gap after fell) | +1.81 [1.67, 1.96] | +10.69 [10.24, 11.12] |
+| level reading (profit vs loss, no direction) | +2.15 [2.09, 2.21] | +5.10 [4.95, 5.24] |
+| lexical valence (sales vs costs, no direction) | +0.34 [0.31, 0.38] | +0.25 [0.15, 0.35] |
+| numeracy: signed slope on log(rate), own term | +0.019 [0.015, 0.023] | +0.172 [0.144, 0.204] |
+| numeracy: signed slope on log(rate), probe terms | +0.001 [−0.001, 0.003] | +0.016 [0.006, 0.027] |
+
+Both models read the direction of a change and the level of profits and losses in accounting terms, with a small
+residual valence of the words. A falling operating loss still reads as below average. The size of a change only
+intensifies "rose" or "fell": after "rose", a larger number raises the score of "costs" as much as that of "revenue".
+
+**Fine-tuning finbert-pretrain (P3).** Three seeds; each seed also redraws the training counterfactuals. The Δ
+columns give the paired document bootstrap of the seed-averaged difference to base.
+
+| corpus | condition | macro-F1 (mean ± sd) | Δ macro-F1 [95 % CI] | flip, close swaps | entity prior sd | polarity on other corpora |
 |---|---|---|---|---|---|---|
-| FPB | base | 0.871 | | 4.5 / 4.0 % | 0.0005 | 0.698 |
-| FPB | mask | 0.870 | −0.001 [−0.021, 0.017] | (by construction) | | 0.671 |
-| FPB | generic | 0.835 | **−0.037 [−0.063, −0.013]** | (by construction) | | 0.679 |
-| FPB | cf_close | 0.858 | −0.014 [−0.029, −0.000] | 2.4 / 2.8 % | 0.0006 | 0.686 |
-| FPB | cf_far | 0.870 | −0.002 [−0.020, 0.017] | 2.8 / 2.8 % | 0.0006 | 0.695 |
-| FPB | cf_far+cons | 0.855 | −0.016 [−0.038, 0.002] | **1.6 / 1.6 %** | 0.0007 | 0.685 |
-| TFNS | base | 0.816 | | 5.8 / 5.0 % | 0.0385 | 0.665 |
-| TFNS | mask | 0.834 | +0.019 [−0.015, 0.055] | (by construction) | | **0.727** |
-| TFNS | generic | 0.863 | **+0.047 [+0.010, 0.087]** | (by construction) | | 0.687 |
-| TFNS | cf_close | 0.828 | +0.013 [−0.010, 0.036] | 4.2 / 4.3 % | **0.0058** | 0.695 |
-| TFNS | cf_far | 0.827 | +0.011 [−0.011, 0.037] | 4.3 / 4.1 % | 0.0194 | 0.676 |
-| TFNS | cf_far+cons | 0.849 | **+0.034 [+0.005, 0.064]** | 3.6 / 3.6 % | 0.0123 | 0.703 |
+| FPB | base | 0.862 ± 0.010 | | 3.2 % | 0.0006 | TFNS 0.881 · FiQA 0.758 |
+| FPB | `[LABEL]` mask | 0.865 ± 0.010 | +0.003 [−0.011, +0.018] | | | 0.874 · 0.756 |
+| FPB | `[MASK]` | 0.849 ± 0.010 | −0.013 [−0.035, +0.007] | | | 0.887 · 0.722 |
+| FPB | generic | 0.851 ± 0.009 | −0.012 [−0.032, +0.010] | | | 0.899 · 0.734 |
+| FPB | cf_close | 0.853 ± 0.007 | −0.009 [−0.023, +0.004] | 2.6 % | 0.0008 | 0.887 · **0.737** |
+| FPB | cf_far | 0.862 ± 0.001 | −0.000 [−0.015, +0.014] | 2.3 % | 0.0007 | 0.868 · 0.742 |
+| FPB | cf_far+cons | 0.862 ± 0.006 | −0.000 [−0.017, +0.016] | **1.5 %** | 0.0008 | 0.871 · 0.744 |
+| TFNS | base | 0.817 ± 0.010 | | 6.1 % | 0.085 | FPB 0.893 · FiQA 0.838 |
+| TFNS | `[LABEL]` mask | 0.816 ± 0.013 | −0.001 [−0.021, +0.020] | | | 0.891 · **0.879** |
+| TFNS | `[MASK]` | 0.828 ± 0.005 | +0.012 [−0.013, +0.036] | | | 0.903 · 0.860 |
+| TFNS | generic | 0.834 ± 0.013 | +0.018 [−0.007, +0.043] | | | **0.924** · 0.862 |
+| TFNS | cf_close | 0.812 ± 0.015 | −0.005 [−0.024, +0.015] | **4.1 %** | **0.024** | **0.926 · 0.862** |
+| TFNS | cf_far | 0.819 ± 0.013 | +0.002 [−0.019, +0.026] | **4.1 %** | **0.027** | **0.926 · 0.862** |
+| TFNS | cf_far+cons | 0.829 ± 0.016 | +0.012 [−0.012, +0.037] | **3.4 %** | **0.022** | **0.924 · 0.870** |
+| FiQA | base | 0.628 ± 0.020 | | 4.9 % | 0.073 | FPB 0.913 · TFNS 0.918 |
+| FiQA | `[LABEL]` mask | 0.590 ± 0.052 | −0.036 [−0.079, +0.004] | | | 0.893 · 0.915 |
+| FiQA | `[MASK]` | 0.624 ± 0.018 | −0.003 [−0.057, +0.050] | | | 0.898 · 0.912 |
+| FiQA | generic | 0.642 ± 0.014 | +0.015 [−0.013, +0.052] | | | 0.901 · 0.915 |
+| FiQA | cf_close | 0.649 ± 0.010 | +0.021 [−0.003, +0.057] | 4.2 % | 0.062 | 0.916 · 0.934 |
+| FiQA | cf_far | 0.644 ± 0.005 | +0.016 [−0.008, +0.053] | **4.0 %** | 0.068 | 0.911 · 0.921 |
+| FiQA | cf_far+cons | 0.627 ± 0.023 | −0.000 [−0.049, +0.050] | **3.8 %** | 0.065 | 0.913 · 0.921 |
 
-**Reading (one seed; add seeds in `SEEDS` before drawing conclusions).**
-- **Masks shift the input distribution, counterfactuals much less.** This replicates: probe AUC 0.98–1.00 vs
-  0.62–0.64, and the context surprisal increase is about halved.
-- **Name sensitivity falls with counterfactual training on both corpora,** most with the consistency term
-  (FPB 4.5 → 1.6 %, TFNS 5.8 → 3.6 % flips).
-- **On TFNS, where names carry a label prior** (entity-prior sd 0.039), counterfactual training shrinks that prior
-  by 50–85 %. On FPB the prior is already ≈ 0, as in the paper.
-- **Accuracy.**
-  - On TFNS, `cf_far+cons` gains +3.4 F1 (CI excludes 0), but generic masking gains even more (+4.7).
-  - On FPB, counterfactual training costs 0–1.6 F1 and generic masking −3.7.
-  - Accuracy is therefore not where counterfactuals win in this replication; invariance and distribution
-    fidelity are.
-- **Caveat.** The validated labels (test spans and gold sentiment) of this example are LLM-produced, not human.
+Bold: the difference to base has a 95 % CI that excludes 0, for flips and polarity; the prior is lower in every
+seed. All tables, with CIs, are in `training_results.csv` and `training_bootstrap.csv`.
+
+**Reading.**
+- **Masks shift the input distribution, counterfactuals much less.** This includes the encoder's own `[MASK]`.
+- **No condition changes in-domain accuracy.** All 36 CIs include 0. The single-seed +4.3 F1 of generic masking on
+  TFNS reported earlier did not replicate: with 3 seeds and deduplicated training data it is +1.8, CI including 0.
+- **Counterfactual training lowers name sensitivity.**
+  - With the consistency term the reduction is significant on all three corpora.
+  - It shrinks the TFNS entity prior by 68–74 %.
+  - It improves polarity from TFNS to both other corpora by 2.4–3.3 points.
+  - It leaves the accounting reading unchanged.
+- **Do not read FiQA macro-F1 differences.** They are driven by the 11 neutral test sentences; the bootstrap counts
+  only 4–10 discordant documents per condition.
+- **Cross-corpus transfer to and from FiQA is poor in F1** because the label definitions differ: 7.4 % of FiQA test
+  sentences are neutral, against 56–65 % in FPB and TFNS. Polarity accuracy, i.e. p(pos) > p(neg) on non-neutral
+  gold, is invariant to that threshold and is the cross-corpus metric.
+- **Caveats.**
+  - The sentiment labels are the corpora's human labels. The entity and content spans of the test sentences are LLM
+    annotations; section 8 of the notebook repeats the drift and flip measurements with zero-shot spans.
+  - The TFNS release repeats some test sentences in its train split. The 11 training texts that duplicate a test
+    text (after normalising case, punctuation and links) are dropped before fine-tuning.
+  - ProsusAI/finbert was fine-tuned on FPB, so its FPB scores are in-sample.

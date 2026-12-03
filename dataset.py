@@ -36,6 +36,12 @@ def normalize_text(text, keep_paragraphs=True):
     return t.strip()
 
 
+def text_key(text):
+    """Near-duplicate key: lower case, links dropped, punctuation and whitespace collapsed. Reposts that differ only
+    in a link or punctuation share a key; keep such texts out of train when one of them is in test."""
+    return re.sub(r"\W+", " ", re.sub(r"https?://\S+", "", str(text).lower())).strip()
+
+
 def map_sentiment(values, mapping=None, thresholds=None):
     """Sentiment labels -> negative / neutral / positive (anything unmapped -> '').
     mapping: {raw value: class}, e.g. {0: 'negative', 1: 'neutral', 2: 'positive'} or {'bearish': 'negative', ...}.
