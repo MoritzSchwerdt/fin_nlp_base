@@ -1,4 +1,11 @@
-# Everything that is a choice lives here. Add a label by adding a block below; nothing else needs to change.
+# Every choice of the study lives here (README.md: what each block does; docs/STUDY.md: why).
+#   data         the inputs, each behind an interface (fincf/interfaces): swap a dataset by changing its entry
+#   labels ... probes, drift, matching   method choices (span labels, counterfactuals, content probes, matching)
+#   models       the sentiment models compared (fincf/interfaces/models/: encoders, decoders, API)
+#   experiments  the design of each study (experiments/), fixed before its results were seen
+#   smoke        what `python run.py smoke` checks on a new machine
+#   runtime      hardware only (batch sizes, memory budgets); results do not depend on it
+# Span labels: add a label by adding a block below; nothing else needs to change.
 # role: entity  -> identity information; masked / made generic / replaced in counterfactuals
 # role: content -> the financial facts; kept in entity counterfactuals, ablated or swapped to measure their influence
 # optional per label: key (labelling-tool shortcut; default 1-9 in this order), color, hint (guideline shown on hover)
@@ -21,21 +28,50 @@ patterns:   # regex layer applied before the lexicon, for labels defined by thei
     - '\b\d[\d,]*(?:\.\d+)?\s?(?:mn|mln|million|bn|billion)?\s?(?:euros?|eur|dollars?|kroons?|crore)\b'
     - '[-+]?\d+(?:\.\d+)?\s?(?:%|pct\b|percent\b|per cent\b)'
 
-paths:                       # relative to this folder
-  articles: data/articles.csv  # .csv or .parquet; columns: id, text; optional: permid, date, label (negative|neutral|positive)
-  labels: data/labels.jsonl    # validated annotations, append-only (latest record per id counts)
-  lexicon: data/lexicon.json   # derived from labels.jsonl on every save; the counterfactual substitute pool
-  results: data/results
+data:                   # every input behind an interface (fincf/interfaces/__init__.py). `kind`: a registered name,
+                        # `file` (csv / parquet / jsonl with the interface's columns; `columns` renames {ours: yours}),
+                        # or `package.module:Class`. Other keys go to the class. Paths are relative to this folder.
+  corpus:               # labelled sentiment corpora (FPB, TFNS, FiQA) and the span labels made in labeler/
+    kind: file
+    articles: data/articles.csv      # columns: id, text; optional: permid, label (negative|neutral|positive), source, split
+    labels: data/labels.jsonl        # validated span labels, append-only (latest record per id counts)
+    lexicon: data/lexicon.json       # derived from labels on every save; the counterfactual substitute pool
+    proposals: data/proposals.jsonl  # spans for every article (`python run.py propose`); training sets use them
+    columns: {}                      # e.g. {id: story_id, text: body}
+    max_words: 80                    # longer texts are split at sentence ends into chunks <id>#<k> (0 = never)
+  news:                 # dated, firm-tagged headlines (return study; name surfaces). Reuters MRN: kind: mrn (news.py)
+    kind: file
+    path: data/external/fnspid_headlines.parquet   # `python run.py prepare fnspid` (CC BY-NC 4.0)
+    columns: {text: title, firm: symbol}
+  firms:                # firm universe: permno, ticker, name, siccd, exchange
+    kind: tidyfinance   # the free tidyfinance panel (survivors only) or a WRDS export with the same columns
+    panel: ../tidyfinance/data/free
+    names: ../tidyfinance/data/raw/universe.parquet
+  characteristics:      # June percentile ranks per firm-year: size, bm, op, inv, beta (Fama-French 2015 timing)
+    kind: crsp_compustat
+    panel: ../tidyfinance/data/free
+    factors: ../tidyfinance/data/factors_ff5_monthly.parquet
+  returns:              # daily excess returns: permno, date, ret_excess
+    kind: file
+    path: ../tidyfinance/data/free/crsp_daily
+  factors:              # daily FF5 + short-term reversal + momentum (Ken French data library)
+    kind: french
+    path: data/external
+  countries:            # iso3, name, region, World Bank income group, log GDP per capita, population
+    kind: world_bank
+    path: data/external
 
-articles:
-  columns: {}           # pipeline name: your column, e.g. {id: story_id, text: body, permid: perm_id, date: published_at}
-  max_words: 80         # longer texts are split at sentence ends into chunks <id>#<k> (0 = never split)
+paths:
+  results: data/results       # data/results/<study>/raw (experiments), tables and figures (notebooks)
+  cache: data/cache           # recomputable: predictions, attributions, embeddings, fine-tuned GLiNER (delete to recompute)
+  recorded: data/recorded     # answers of API models recorded in a session: cannot be recomputed, keep them
 
 ner:
   layers: [patterns, gliner]          # proposal sources, earlier wins on overlap. Available: patterns, lexicon, spacy, gliner
-                                      # (+ any registered with @ner.proposer), e.g. [patterns, spacy] without a GPU
+                                      # (+ any registered with @fincf.spans.proposer), e.g. [patterns, spacy] without a GPU
   gliner: urchade/gliner_large-v2.1   # base model (zero-shot; always used for evaluation)
-  gliner_finetuned: models/gliner-ft  # written by `python run.py finetune`; used for proposals once it exists
+  gliner_revision: abd49a1f1ebc12af1be84d06f6848221cf96dcad
+  gliner_finetuned: data/cache/gliner-ft   # written by `python run.py finetune`; used for proposals once it exists
   threshold: 0.4
   spacy: en_core_web_sm               # used by the `spacy` layer and compare_ner; install: python -m spacy download en_core_web_sm
   spacy_map: {ORG: [ORG], PER: [PERSON], LOC: [GPE, LOC, NORP], DATE: [DATE], FIN_VALUE: [MONEY, PERCENT]}
@@ -49,7 +85,7 @@ sampling:
   seed: 0
   overlap: 0.0          # share of validated documents served to every other annotator too (inter-annotator agreement)
 
-labeler:                # Label tab of app.py
+labeler:                # Label tab of labeler/app.py
   snap_to_words: true   # selections expand to whole words (hold Alt for exact characters)
   low_confidence: 0.6   # proposals with a model score below this are marked '?'
   prefetch: 3           # documents whose proposals are computed ahead of time
@@ -61,7 +97,7 @@ counterfactuals:
   mask_token: '[MASK]'  # variant mask_token: the pre-training mask of the encoders compared (BERT: [MASK], RoBERTa: <mask>)
   swap_labels: [ORG, PER, LOC, ORG+PER+LOC]   # variants far_<L>: swap only these entity types (+ = together)
 
-probes:                 # controlled content counterfactuals (cf.content_probes, analysis section 5b). Fixed a priori.
+probes:                 # controlled content counterfactuals (counterfactuals.content_probes; study 1, P4). Fixed a priori.
   term_label: FIN_TERM
   value_label: FIN_VALUE
   terms:                # substitutes for the document's financial term, by what an increase means for the firm
@@ -75,12 +111,12 @@ probes:                 # controlled content counterfactuals (cf.content_probes,
   increase: '\b(?:ros[ea]|rising|rises|risen|increas\w*|gr[eo]w\w*|climb\w*|jump\w*|gain\w*|higher|improv\w*|surg\w*|soar\w*|rall\w*|advanc\w*|expand\w*|boost\w*|up)\b'
   decrease: '\b(?:f[ae]ll\w*|decreas\w*|declin\w*|dropp?\w*|lower\w*|slipp?\w*|slump\w*|plung\w*|shr[ai]nk\w*|shrunk|narrow\w*|contract\w*|tumbl\w*|sank|sink\w*|weaken\w*|reduc\w*|cut|down)\b'
 
-drift:                  # analysis section 4: can a linear probe on frozen embeddings tell an edited text from its original?
-  lm: gpt2              # causal LM for the context surprisal of the unchanged words
+drift:                  # studies 1-2 (P2, M1): can a linear probe on frozen embeddings tell an edited text from its original?
+  lm: {model: gpt2, revision: 607a30d783dfa663caf39e06633721c8d4cfcd7e}   # causal LM: surprisal of the unchanged words
   encoders:             # one probe AUC column each. Value: a Hugging Face id, or a dict with
-                        #   model, kind (hf | chronogpt | any registered with @analysis.encoder_kind), layer (-1),
+                        #   model, kind (hf | chronogpt | any registered in fincf/interfaces/embeddings.py), layer (-1),
                         #   pooling (mean | last | first), max_length, batch_size, revision (pin it), device
-    finbert-pretrain: yiyanghkust/finbert-pretrain
+    finbert-pretrain: {model: yiyanghkust/finbert-pretrain, revision: 88ab954a39ea6d3ce2b62cff086dd5ad1172c664}
     # chronogpt-2024:   # He, Lv, Manela & Wu (2025); 7.4 GB download, ~3 GB in memory (bf16); other vintages: -v1-YYYY1231
     #   model: manelalab/chrono-gpt-v1-20241231
     #   kind: chronogpt
@@ -89,6 +125,252 @@ drift:                  # analysis section 4: can a linear probe on frozen embed
     #   max_length: 512
     # chronobert-2024: {model: manelalab/chrono-bert-v1-20241231}   # e.g. a plain transformers encoder: id only
 
-sentiment_models:       # HF ids; outputs are mapped to (negative, neutral, positive) by label name
-  - ProsusAI/finbert
-  - yiyanghkust/finbert-tone
+runtime:                # hardware only: results do not depend on it (tests/test_models.py checks batch invariance).
+                        # Device: cuda > mps > cpu, or the environment variable FINCF_DEVICE (e.g. cpu)
+  batch_size:           # texts per forward pass, by device and model kind
+    cuda: {hf-classifier: 512, hf-zero-shot: 64}
+    mps: {hf-classifier: 64, hf-zero-shot: 16}
+    default: {hf-classifier: 32, hf-zero-shot: 8}
+  attr_budget:          # attributions: interpolated inputs per backward pass x billions of parameters (GPU memory,
+                        # ~0.5 GB per row-billion at ~100 tokens; mps 6: 55 rows for a 0.11B BERT, 17 for RoBERTa-large;
+                        # cuda 24 on a 40 GB A100: 6 rows for Qwen3-4B next to its 16 GB of float32 weights; ~60 on 80 GB)
+    cuda: 24
+    mps: 6
+    default: 2
+
+models:                 # every sentiment model (fincf/interfaces/models/), one entry each. Fields:
+  #   model     Hugging Face id or API model id; also the name in every table
+  #   kind      hf-classifier (default; encoder or decoder with a classification head) | hf-zero-shot (decoder) |
+  #             anthropic | any class registered with @models.kind
+  #   revision  Hugging Face commit: the weights that produced the results (update deliberately)
+  #   family, params   family and parameter count (scaling analysis; `--max-params` skips larger models)
+  #   tags      which studies use it: offshelf (1 labelled corpora), matched (2, M1-M7 as registered),
+  #             scaling (3), returns (4, R5), debias (5: calibration), neutering (6), pit (point-in-time models; smoke)
+  #   cutoff    knowledge cutoff of a point-in-time model (metadata; a vintage is used only after its cutoff)
+  #   classifiers  labels: class names in output order when id2label is uninformative; contamination audit:
+  #                train_data = published training set (checked for test-text overlap), in_sample = corpora the
+  #                model card names when the data is not published
+  #   decoders     prompt: default models.PROMPT; format: chat (default with a chat template) | completion (default
+  #                otherwise) | fewshot (base models) | chronogpt-instruct | pit-instruct | '...{prompt}...'; chat_kwargs:
+  #                passed to the chat template; dtype: float32 (default) | bfloat16 (half the memory, but scores then
+  #                move by up to 0.02 with batch padding); trust_remote_code: true for custom architectures (PIT)
+  #   anthropic    protocol: api | session (answers recorded in a Claude Code session); effort, max_tokens
+  # fine-tuned financial classifiers
+  - {model: ProsusAI/finbert, revision: 0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031, family: classifier, params: 1.09e+8,
+     tags: [offshelf, matched, scaling, returns], in_sample: [fpb]}            # Araci (2019); FPB; CC BY-NC-SA 4.0
+  - {model: yiyanghkust/finbert-tone, revision: 4921590d3c0c3832c0efea24c8381ce0bda7844b, family: classifier,
+     params: 1.10e+8, tags: [offshelf, matched, scaling]}                      # Huang, Wang & Yang (2023, CAR); analyst reports
+  - {model: tabularisai/ModernFinBERT, revision: b9b7b7b219a40fa4ed1b7161c812437df4bfc7a8, family: classifier,
+     params: 1.50e+8, tags: [offshelf, matched, scaling]}                      # ModernBERT (2025); real + synthetic, undisclosed
+  - {model: neoyipeng/ModernFinBERT-base, revision: 71404b76e6148b499b89d59d251e64fea52d8760, family: classifier,
+     params: 1.50e+8, tags: [offshelf, matched, scaling], labels: [negative, neutral, positive],
+     train_data: neoyipeng/financial_reasoning_aggregated}                     # ModernBERT; FPB + calls, news, tweets
+  - {model: soleimanian/financial-roberta-large-sentiment, revision: f8804d31111d7c3569e88abaad6969918e858fbd,
+     family: classifier, params: 3.55e+8, tags: [offshelf, matched, scaling]}  # Financial-RoBERTa; 10-K/Q, 8-K, calls, news
+  - {model: StephanAkkerman/FinTwitBERT-sentiment, revision: da059da3b3bbcb43f9ed1aeb5ae61644010c7e1e, family: classifier,
+     params: 1.10e+8, tags: [offshelf, matched, scaling], train_data: TimKoornstra/financial-tweets-sentiment}   # tweets
+  # zero-shot instruction-tuned LLMs: three families, each at several sizes (study 3)
+  - {model: Qwen/Qwen3-0.6B, kind: hf-zero-shot, revision: c1899de289a04d12100db370d81485cdf75e47ca, family: qwen3,
+     params: 7.52e+8, tags: [scaling, returns], chat_kwargs: {enable_thinking: false}}           # Apache-2.0
+  - {model: Qwen/Qwen3-1.7B, kind: hf-zero-shot, revision: 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e, family: qwen3,
+     params: 2.03e+9, tags: [matched, scaling, returns, neutering], chat_kwargs: {enable_thinking: false}}  # Apache-2.0
+  - {model: Qwen/Qwen3-4B, kind: hf-zero-shot, revision: 1cfa9a7208912126459214e8b04321603b3df60c, family: qwen3,
+     params: 4.02e+9, tags: [scaling, returns, neutering], chat_kwargs: {enable_thinking: false}}  # Apache-2.0; > 3B
+  - {model: Qwen/Qwen2.5-0.5B-Instruct, kind: hf-zero-shot, revision: 7ae557604adf67be50417f59c2c2f167def9a775,
+     family: qwen2.5, params: 4.94e+8, tags: [scaling, returns]}               # Apache-2.0
+  - {model: Qwen/Qwen2.5-1.5B-Instruct, kind: hf-zero-shot, revision: 989aa7980e4cf806f80c7fef2b1adb7bc71aa306,
+     family: qwen2.5, params: 1.54e+9, tags: [scaling, returns]}               # Apache-2.0
+  - {model: Qwen/Qwen2.5-3B-Instruct, kind: hf-zero-shot, revision: aa8e72537993ba99e69dfaafa59ed015b17504d1,
+     family: qwen2.5, params: 3.09e+9, tags: [scaling, returns]}               # Qwen Research License (non-commercial)
+  - {model: HuggingFaceTB/SmolLM2-135M-Instruct, kind: hf-zero-shot, revision: 12fd25f77366fa6b3b4b768ec3050bf629380bac,
+     family: smollm2, params: 1.35e+8, tags: [scaling, returns]}               # Apache-2.0
+  - {model: HuggingFaceTB/SmolLM2-360M-Instruct, kind: hf-zero-shot, revision: a10cc1512eabd3dde888204e902eca88bddb4951,
+     family: smollm2, params: 3.62e+8, tags: [scaling, returns]}               # Apache-2.0
+  - {model: HuggingFaceTB/SmolLM2-1.7B-Instruct, kind: hf-zero-shot, revision: 31b70e2e869a7173562077fd711b654946d38674,
+     family: smollm2, params: 1.71e+9, tags: [scaling, returns]}               # Apache-2.0
+  # gated on Hugging Face (accept the licence on the model page, then `huggingface-cli login`), e.g.:
+  # - {model: meta-llama/Llama-3.2-1B-Instruct, kind: hf-zero-shot, family: llama3.2, params: 1.24e+9, tags: [scaling, returns]}
+  # - {model: meta-llama/Llama-3.2-3B-Instruct, kind: hf-zero-shot, family: llama3.2, params: 3.21e+9, tags: [scaling, returns]}
+  # point-in-time decoders: each vintage trained only on text before its cutoff (other vintages: change the date in the
+  # name and pin its revision). ChronoGPT: He, Lv, Manela & Wu (2025), MIT; DatedGPT: Yan, Tang, Gao, Jiang & Lu (2026);
+  # PIT: Kelly, Malamud, Schwab & Xu (2026), Apache-2.0, uploaded by the account Diamegs (not confirmed as official)
+  - {model: manelalab/chrono-gpt-instruct-v1-20121231, kind: chronogpt, revision: 64bc127dd28d636d2002a809cba064eea9173dfd,
+     format: chronogpt-instruct, batch_size: 1, family: chronogpt-instruct, params: 1.55e+9, cutoff: 2012-12-31,
+     tags: [pit, scaling, debias, returns]}   # batch_size 1: it computes in bfloat16, and in batches a score moves by ~0.02
+  - {model: manelalab/chrono-gpt-v1-20121231, kind: chronogpt, revision: 67a896b02f6cdcd2e99d62866a2d334eeaeb99b5,
+     format: fewshot, batch_size: 1, family: chronogpt, params: 1.55e+9, cutoff: 2012-12-31, tags: [pit]}   # base model
+  - {model: datedgpt/datedgpt-2013-instruct, kind: hf-zero-shot, revision: c4288c4680c3d82b0aa14ebe95c91d92c8a6668e,
+     family: datedgpt-instruct, params: 1.35e+9, cutoff: 2013-12-31, tags: [pit, scaling, debias]}
+  - {model: datedgpt/datedgpt-2013-base, kind: hf-zero-shot, revision: 855538883fd62ae8138789c4858e1dcb708187dc,
+     format: fewshot, family: datedgpt, params: 1.35e+9, cutoff: 2013-12-31, tags: [pit]}
+  - {model: Diamegs/PIT-1B-201312, kind: hf-zero-shot, revision: cdbf3f12286e02fcd4c9a2dfe5cfe5f357201160,
+     trust_remote_code: true, format: fewshot, family: pit, params: 1.55e+9, cutoff: 2013-12-31, tags: [pit]}   # base; 6.5 GB
+  - {model: Diamegs/PIT-4B-FT-201312, kind: hf-zero-shot, revision: e3e475e329f268cc87ffb5b4fb149184168e6025,
+     trust_remote_code: true, format: pit-instruct, family: pit-ft, params: 4.0e+9, cutoff: 2013-12-31,
+     tags: [pit, scaling, debias]}                                                                 # instruct; 17.8 GB (GPU)
+  # Claude (Anthropic), black box: verbalised probabilities; parameters undisclosed (not in the size regressions)
+  - {model: claude-haiku-5-5, kind: anthropic, protocol: session, family: claude, tags: [scaling]}
+
+matching:               # matched counterfactuals (fincf/matching.py)
+  profile_years: [2015, 2022]   # June cross-sections averaged into a firm's profile (labelled corpora are undated)
+  min_years: 3          # each characteristic observed in at least this many of them
+  n_near: 10            # firm_near / firm_ind draw among the n nearest profiles
+  far_q: 0.2            # firm_char / firm_far draw among the farthest 20 %
+  industries: {ff12: data/external/Siccodes12.txt, ff49: data/external/Siccodes49.txt}   # Ken French SIC definitions
+  min_population: 1.0e+6  # countries smaller than this are never substitutes
+  never_link: [Dow, Dow Jones, Nasdaq, Nasdaq Composite, NYSE, EU]   # indices, exchanges: names that are also firms
+  country_names: {"Congo, Dem. Rep.": DR Congo, "Congo, Rep.": Republic of the Congo, "Egypt, Arab Rep.": Egypt,
+                  "Gambia, The": Gambia, "Hong Kong SAR, China": Hong Kong, "Iran, Islamic Rep.": Iran,
+                  "Korea, Dem. People's Rep.": North Korea, "Korea, Rep.": South Korea, Kyrgyz Republic: Kyrgyzstan,
+                  Lao PDR: Laos, Russian Federation: Russia, Slovak Republic: Slovakia, "Somalia, Fed. Rep.": Somalia,
+                  Syrian Arab Republic: Syria, "Venezuela, RB": Venezuela, "Yemen, Rep.": Yemen, Turkiye: Turkey,
+                  Viet Nam: Vietnam, Czechia: Czech Republic, "Cote d'Ivoire": Ivory Coast, West Bank and Gaza: Palestine}
+  country_aliases: {US: USA, U.S.: USA, U.S.A.: USA, USA: USA, United States of America: USA, UK: GBR, U.K.: GBR,
+                    Britain: GBR, Great Britain: GBR, Holland: NLD, Korea: KOR, UAE: ARE}
+
+experiments:            # the design of each study (experiments/<study>.py; hypotheses and tests: docs/STUDY.md), fixed
+                        # before its results were seen. `quick` overrides it for `run.py experiments --quick`, a check
+                        # that everything runs on small subsets (its numbers mean nothing).
+  labelled:             # study 1: labelled corpora (P1-P5), notebooks/01_labelled_corpora.ipynb
+    k: 10                                   # draws per stochastic counterfactual (close, far, content_swap, far_<L>)
+    backbone: yiyanghkust/finbert-pretrain  # pre-trained encoder fine-tuned under each condition (P3)
+    backbone_revision: 88ab954a39ea6d3ce2b62cff086dd5ad1172c664
+    seeds: [0, 1, 2]                        # each seed also redraws the training counterfactuals
+    epochs: 3
+    conditions:                             # name: [input at train and test time, augmentation variant, consistency weight]
+      base: [original, null, 0.0]
+      mask: [mask, null, 0.0]
+      mask_token: [mask_token, null, 0.0]
+      generic: [generic, null, 0.0]
+      cf_close: [original, close, 0.0]
+      cf_far: [original, far, 0.0]
+      cf_far+cons: [original, far, 1.0]
+    templates: ["{} reported its quarterly results.", "Shares of {} traded today.", "{} said in a statement."]
+    prior_names: 100                        # most frequent ORG surfaces of the lexicon in the entity prior
+    gliner_steps: 300                       # GLiNER fine-tuning steps in the held-out NER comparison (0 = skip it)
+    articles: null                          # all articles for the content probes (quick: a sample)
+    train_articles: null                    # all training articles for fine-tuning (quick: a sample)
+    quick: {k: 3, epochs: 1, gliner_steps: 10, seeds: [0], articles: 1500, train_articles: 400}
+  matched:              # study 2: matched counterfactuals (M1-M7), notebooks/02_matched.ipynb
+    k: 10                                   # draws per matched variant, validated documents
+    k_all: 2                                # draws per matched variant, all articles (proposal spans)
+    n_hosts: 50                             # host sentences per name prior
+    llm_firms: 300                          # firms whose prior the (slow) LLMs score
+    backbone: yiyanghkust/finbert-pretrain
+    backbone_revision: 88ab954a39ea6d3ce2b62cff086dd5ad1172c664
+    seeds: [0, 1, 2]
+    epochs: 3
+    train_corpora: [tfns, fiqa]             # FPB: 5 % of its documents name a US-listed firm
+    conditions: {base: null, cf_firm_near: firm_near, cf_firm_rand: firm_rand}   # augmentation variant per condition
+    eval: [firm_near, firm_char, firm_far, firm_rand]   # held-out swaps the fine-tuned models are scored on
+    prior_firms: 200                        # name prior of each fine-tuned model: firms x the first `prior_hosts` hosts
+    prior_hosts: 30
+    ner_documents: 800                      # documents of the GLiNER round trip (M2; bounds its run time)
+    articles: null
+    train_articles: null
+    quick: {k: 2, k_all: 1, n_hosts: 8, llm_firms: 12, seeds: [0], epochs: 1, prior_firms: 40, articles: 1500, train_articles: 400}
+  scaling:              # study 3: entity effects across models and size (S1-S5), notebooks/03_scaling.ipynb
+    k: 10                                   # draws per matched variant (the matched set of study 2, same seed)
+    seed: 0
+    per_label: 20                           # template hosts per gold class (S4)
+    per_label_api: 4                        # the same for recorded API models
+    k_prior: 2                              # draws per document whose (original, substitute) pairs test additivity
+    swaps: [firm_near, firm_rand, loc_near] # variants of the growing-swap curves (S3)
+    ig: {steps: 32, max_steps: 512, tol: 0.1}   # integrated gradients: first / last number of nodes, completeness tolerance
+    attr_documents: null                    # documents with attributions (null: all with a firm mention)
+    attr_max_params: null                   # attributions only for models up to this size (null: all)
+    groups: {firm: [ORG, RIC], other entity: [PER, LOC, DATE], financial content: [FIN_TERM, FIN_VALUE]}
+    quick: {k: 3, per_label: 4, k_prior: 1, attr_documents: 12, ig: {steps: 32, max_steps: 128, tol: 0.1}}
+  returns:              # study 4: return pilot (R1-R5), notebooks/04_returns.ipynb
+    years: [2010, 2020]                     # headline years (market caps reliable from ~2010)
+    test_years: [2013, 2020]
+    train_years: 3                          # rolling ridge window
+    max_per_year: 16000                     # firm-naming headlines sampled per year (embedding budget)
+    inputs: [original, firm_generic, firm_mask_token, firm_near, firm_far]
+    lookahead_inputs: [original, firm_near] # embedded by the lookahead vintage too (R4)
+    q: 0.2                                  # long the top / short the bottom quintile
+    timing: [next_day, after_close]         # return windows (fincf.interfaces.returns.align): the first is the pre-registered rule;
+                                            # after_close (post hoc) is lookahead-free for after-close / weekend stories
+    encoder: {kind: hf, pooling: mean, max_length: 64, batch_size: 256}
+    vintages:                               # ChronoBERT (He, Lv, Manela & Wu 2025) by knowledge cutoff, pinned
+      consistent: {model: manelalab/chrono-bert-v1-20121231, revision: a21a301631c64230f82020a53c095269c82cb751}
+      lookahead: {model: manelalab/chrono-bert-v1-20241231, revision: 2478c3bd4a676e2e7bdc72f8100262b39bde4b0d}
+    quick: {years: [2014, 2017], test_years: [2017, 2017], max_per_year: 1500,
+            vintages: {consistent: {model: manelalab/chrono-bert-v1-20161231, revision: 89dff1bb2043cc929c00756002469dfa9482f280}}}   # cutoff before the quick test year
+  debias:               # study 5: mitigating name shortcuts by fine-tuning (encoders) and by per-firm calibration (any
+                        # model), notebooks/05_debias.ipynb. Evaluated on the matched set of study 2 (same seed).
+    k: 10                                   # matched draws per evaluation variant
+    seed: 0
+    eval: [firm_near, firm_rand, firm_generic, firm_mask_token]
+    backbones:                              # encoders fine-tuned under each condition (fincf.training.train_classifier)
+      - {model: yiyanghkust/finbert-pretrain, revision: 88ab954a39ea6d3ce2b62cff086dd5ad1172c664}
+      - {model: manelalab/chrono-bert-v1-20121231, revision: a21a301631c64230f82020a53c095269c82cb751}
+      - {model: ProsusAI/finbert, revision: 0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031}   # continued fine-tuning of a classifier
+    conditions:                             # name: [augmentation variant (training half of the universe), consistency weight]
+      base: [null, 0.0]
+      cf_near: [firm_near, 0.0]
+      cf_near_cons: [firm_near, 1.0]
+    train_corpora: [tfns, fiqa]             # pooled; FPB names Finnish firms (5 % link)
+    seeds: [0, 1, 2]
+    epochs: 3
+    train_articles: null
+    save_models: false                      # true: keep every fine-tuned checkpoint in data/cache/finetuned (~0.5 GB each)
+    hosts: 1000                             # calibration: host headlines naming one firm, each filled with every firm
+    hosts_from: news                        # news (interface `news`) | corpus (validated documents and proposals)
+    k_cal: 2                                # draws per document whose firms are calibrated and evaluated
+    tags: [offshelf, debias]                # models calibrated: the off-the-shelf classifiers and models tagged debias
+    quick: {k: 2, seeds: [0], epochs: 1, train_articles: 300, hosts: 20, k_cal: 1}
+
+  neutering:            # study 6: counterfactuals versus entity neutering (N1-N5), notebooks/06_neutering.ipynb. Samples: the
+                        # validated labelled documents (gold sentiment) and dated headlines of `news` (news-day reaction)
+    seed: 0
+    k: 5                                    # counterfactual draws per document (averaged; k = 1 is a single swap)
+    masks:                                  # span masking ladder with entity neutering's placeholders (Company_1, number a)
+      mask_firm: [ORG, RIC]
+      mask_entity: [ORG, RIC, PER, LOC]
+      mask_entity_date: [ORG, RIC, PER, LOC, DATE]
+      mask_all: [ORG, RIC, PER, LOC, DATE, FIN_TERM, FIN_VALUE]
+    counterfactuals:                        # every span of these labels -> a real substitute (matching.Swapper.draws)
+      cf_firm: [ORG, RIC]
+      cf_entity: [ORG, RIC, PER, LOC]
+    span_treatments: [mask_firm, mask_entity, mask_entity_date, mask_all, firm_token, firm_generic, cf_firm, cf_entity]
+    llm:                                    # entity neutering: masks, paraphrases, identifies (its stopping rule) and
+                                            # answers the authors' sentiment prompt; any chat model (HFDecoder.generate)
+      {model: Qwen/Qwen3-4B-Instruct-2507, revision: cdbee75f17c01a7cc42f958dc650907174af0554, kind: hf-zero-shot,
+       params: 4.02e+9}                     # Apache-2.0; non-thinking instruct model; 8 GB in bfloat16
+    max_rounds: 8                           # rounds after round 0 (the authors' default)
+    identifiers:                            # independent re-identification of every news treatment (besides the llm);
+                                            # `--max-params` skips the larger ones
+      - {model: Qwen/Qwen3-1.7B, revision: 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e, kind: hf-zero-shot, params: 2.03e+9,
+         chat_kwargs: {enable_thinking: false}}
+      - {model: Qwen/Qwen3-8B, revision: b968826d9c46dd6066d109eabc6255188de91218, kind: hf-zero-shot, params: 8.19e+9,
+         chat_kwargs: {enable_thinking: false}}   # 16 GB in bfloat16 (GPU)
+    llm_sentiment: [original, en, en_mask, mask_firm, mask_all, cf_firm, cf_entity]   # rated with the authors' prompt (k <= 1)
+    tags: [offshelf, neutering]             # sentiment models scoring every text
+    encoders:                               # frozen encoders: drift and span / context similarity of each treatment
+      chronobert-2012: {model: manelalab/chrono-bert-v1-20121231, revision: a21a301631c64230f82020a53c095269c82cb751,
+                        max_length: 128, batch_size: 128}
+      finbert-pretrain: {model: yiyanghkust/finbert-pretrain, revision: 88ab954a39ea6d3ce2b62cff086dd5ad1172c664,
+                         max_length: 128, batch_size: 128}
+    vintages:                               # news: reaction ridge per vintage (consistent: no lookahead; R4 of study 4)
+      consistent: {model: manelalab/chrono-bert-v1-20121231, revision: a21a301631c64230f82020a53c095269c82cb751,
+                   max_length: 64, batch_size: 256}
+      lookahead: {model: manelalab/chrono-bert-v1-20241231, revision: 2478c3bd4a676e2e7bdc72f8100262b39bde4b0d,
+                  max_length: 64, batch_size: 256}
+    news: {years: [2013, 2020], headlines: 1000}   # after the consistent vintage's cutoff
+    documents: null                         # labelled documents (null: all validated)
+    folds: 5                                # cross-fitting folds, grouped by firm
+    quick: {k: 2, max_rounds: 1, documents: 24, news: {headlines: 40}, identifiers: [],
+            llm: {model: Qwen/Qwen3-1.7B, revision: 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e, kind: hf-zero-shot,
+                  params: 2.03e+9, chat_kwargs: {enable_thinking: false}}}
+
+smoke:                  # python run.py smoke: does every model load, score, fine-tune and calibrate on this machine?
+  texts: ["Operating profit rose to EUR 13.1 mn from EUR 8.7 mn in the corresponding period in 2007.",
+          "Shares of the company fell 12% after it cut its full-year outlook.",
+          "The company will publish its interim report on Thursday.",
+          "Apple Inc. said it will cut 5 % of its workforce after weak iPhone sales in China.",
+          "Net sales increased by 18.5 % to EUR 167.8 mn, and the order backlog grew.",
+          "Up."]
+  embeddings:           # frozen encoders checked besides drift.encoders and the return vintages
+    - {model: manelalab/chrono-gpt-v1-20121231, kind: chronogpt, revision: 67a896b02f6cdcd2e99d62866a2d334eeaeb99b5, max_length: 64}
+

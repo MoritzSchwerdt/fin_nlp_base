@@ -1,342 +1,263 @@
-# FinCF: label entities, generate auditable counterfactuals, compare sentiment models
+# FinCF: what's in a name? Entity counterfactuals for financial sentiment models
 
-**Labelling helper** (`streamlit run app.py`), with three tabs:
+Text-based signals in finance may reflect *who* a news item is about rather than *what* happened. This repository
+measures that with **counterfactual texts**: the firm, person or place named in a sentence is replaced by another
+real one, and the change in a model's sentiment is recorded. The comparison covers three kinds of replacement:
+- a comparable firm (same industry, nearest Fama-French characteristics), which changes only the identity;
+- a dissimilar firm, which also changes the economics;
+- a mask, which removes the name.
 
-1. **Label.** Proposal layers (regex patterns, spaCy, GLiNER, the lexicon or your own) pre-fill each document, and
-   the annotator corrects them with the keyboard (below). GLiNER is fine-tuned on the validated labels once you run
-   `run.py finetune`. Every validated span feeds the counterfactual substitute pool (the lexicon).
-2. **Progress.** Annotator throughput, lexicon saturation, proposal quality and inter-annotator agreement.
-3. **Counterfactuals.** Each validated article gets masked, generic, *close* and *far* entity counterfactuals,
-   plus ablations of the financial content. Every substitution is shown with its source.
+This separates identity, economic information and input distortion. Four studies apply it to financial sentiment
+classifiers, zero-shot LLMs from 0.1B to 4B parameters, Claude, and next-day stock returns.
 
-**Analysis** (`analysis.ipynb`): a minimal replication of the paper's tests. It covers
-- NER systems, including GLiNER fine-tuned on the validated labels;
-- distribution shift of the edited inputs;
-- name sensitivity and entity priors of off-the-shelf models;
-- fine-tuning with counterfactuals vs masking, with bootstrap CIs and cross-corpus scores;
-- the per-article content vs identity sentiment export.
+| study | question | hypotheses | compute stage | results stage |
+|---|---|---|---|---|
+| 1 labelled corpora | Do off-the-shelf models react to names? Do masks distort inputs? Is the response to the financial content financially meaningful? Does counterfactual fine-tuning help? | P1–P5 | `experiments/labelled.py` | `notebooks/01_labelled_corpora.ipynb` |
+| 2 matched counterfactuals | Are comparable-firm swaps valid instruments? Do models price firm characteristics or carry name priors? | M1–M7 | `experiments/matched.py` | `notebooks/02_matched.ipynb` |
+| 3 models and size | Do entity effects change with model type and size? Can a fixed template set replace swaps? What do gradient attributions say? | S1–S5 | `experiments/scaling.py` | `notebooks/03_scaling.ipynb` |
+| 4 return pilot | Do headline embeddings predict next-day returns, and how much of that runs through the name? | R1–R5 | `experiments/returns.py` | `notebooks/04_returns.ipynb` |
+| 5 remedies | What removes name sensitivity: counterfactual fine-tuning of encoders (FinBERT, ChronoBERT …) or a per-firm calibration from host texts (any model)? | D1–D4 | `experiments/debias.py` | `notebooks/05_debias.ipynb` |
+| 6 neutering | Counterfactuals versus entity neutering (an LLM masks and paraphrases until it cannot name the firm): what each keeps (sentiment, sector, location), what identity each leaves, what each costs; how models read placeholders | N1–N6, E1 | `experiments/neutering.py` | `notebooks/06_neutering.ipynb` |
 
-**New datasets** (`prepare_dataset.ipynb`): map, clean, split, validate and register a corpus with its own config.
-It also shows how to import existing span annotations (character offsets or CoNLL/BIO).
+**[docs/STUDY.md](docs/STUDY.md)** is the guide to the research:
+- the logic of each test and the assumptions it rests on;
+- what a supporting or contradicting result would look like;
+- the results with a critical interpretation;
+- an honest assessment of what is publishable where;
+- the anticipated referee report.
 
-Code:
+`docs/PAPER.md` is an earlier draft of a paper on study 1.
 
-| File | Content |
-|---|---|
-| `ner.py` | labels, lexicon, proposers, queue, labelling session (records, proposal cache), NER evaluation, agreement, proposal quality |
-| `labeler/` | the labelling panel of the Label tab: a Streamlit component in plain HTML/CSS/JS (no build step) |
-| `dataset.py` | preparing a corpus, importing annotations |
-| `cf.py` | variants, sentiment inference |
-| `analysis.py` | one function per measurement |
-| `app.py` | UI (Label, Progress, Counterfactuals) |
-| `run.py` | batch steps |
+## Layout
 
-Every choice is set in `config.yaml` or in the notebook's first cell. Every entry point reads `$FINCF_CONFIG`
-(default `config.yaml`), so each dataset gets its own config, labels, lexicon and results.
-
-```bash
-pip install -r requirements.txt && python -m spacy download en_core_web_sm
-streamlit run app.py         # label, progress, agreement, counterfactuals
-python run.py finetune       # GLiNER fine-tuned on the validated labels -> models/gliner-ft (repeat as labels grow)
-python run.py propose        # spans for all articles (needed for training sets in the notebook)
-python run.py decompose      # raw / mask / generic / close / far / identity sentiment for every article
-jupyter lab analysis.ipynb   # set QUICK = True first to check everything runs in a few minutes
-FINCF_CONFIG=configs/other.yaml streamlit run app.py   # another dataset (see prepare_dataset.ipynb)
+```
+config.yaml          every choice: data inputs, models, the design of each study, hardware
+run.py               the command line: experiments, report, smoke, clean, download, prepare, batch steps
+fincf/               the library
+  interfaces/        how data and models enter (replace these to port):
+    news.py            News: dated, firm-tagged headlines (FNSPID file; Reuters MRN adapter)
+    returns.py         Returns (raw or excess, percent or decimal, delisting returns), Factors, align (event timing)
+    firms.py           Firms, Characteristics (point-in-time ranks), Countries
+    corpus.py          Corpus: labelled texts, validated span labels, lexicon, proposals
+    models/            sentiment models: base.py (interface, cache, attributions), encoder.py (classifiers),
+                       decoder.py (zero-shot LLMs: Hugging Face, ChronoGPT), api.py (Claude)
+    embeddings.py      frozen representations of any encoder or decoder (drift probes, return study)
+  counterfactuals.py lexicon counterfactuals, content probes,    matching.py    comparable-firm counterfactuals,
+                     neutering placeholders                                    all-entity draws (Swapper.draws)
+  neutering.py       entity neutering (Engelberg et al. 2025), reimplemented for any chat model, offline
+  training.py        fine-tuning encoders (+ checkpoints), GLiNER calibration.py per-firm calibration from host texts
+  stats.py           every estimator (no model calls)            portfolio.py   return-study statistics
+  spans.py           span labels, NER proposers, evaluation      prepare.py     preparing corpora and downloads
+  results.py         where outputs live, raw-output I/O          smoke.py       does every model work here?
+experiments/         compute stage: one module per study; runs the models, writes data/results/<study>/raw/
+notebooks/           results stage: 00_datasets (how to add or adjust any input or model), 01-06 one per study
+labeler/             the span-labelling tool (Streamlit + plain HTML/CSS/JS); see labeler/README.md
+tests/               pytest: model interface on the hardware at hand, data contracts, estimators, pipeline functions
+docs/                STUDY.md (design, results, interpretation), PAPER.md (study 1 draft), draft.md (paper idea)
+data/                inputs (articles, labels, recorded Claude answers, external files), cache/, results/
 ```
 
-## Labelling
+## How a run works
 
-Span editing runs in the browser, so keys respond instantly. Streamlit reruns only on save, skip or previous, and
-keyboard focus stays in the panel. Click into the panel once at the start. Documents are opened by id or text search
-above the panel.
+The study runs in two stages, so that models run once (on a GPU) and every number, table and figure can be
+recomputed anywhere without them:
 
-| Keys | Action |
-|---|---|
-| select text, then `1`–`9` | label the selection (the selection snaps to whole words; hold Alt for exact characters) |
-| `Shift`+`1`–`9` | label the selection and every identical text in the document |
-| click a span (or `Tab` / `Shift`+`Tab`), then `1`–`9` | change its label |
-| `Space` | confirm the span, jump to the next unconfirmed proposal |
-| `⌫` / `Del` | delete the span (`Shift`+`⌫`: delete all) |
-| `Shift`+`←`/`→`, `Alt`+`Shift`+`←`/`→` | move the span's end / start by a word |
-| `T` | toggle *target* (the article's own firm; all mentions with the same text follow) |
-| `A` | give every identical text the span's label |
-| `⌘/Ctrl`+`Z`, `⌘/Ctrl`+`Shift`+`Z` | undo, redo |
-| `Enter` | save and go to the next document |
-| `N` / `P` | skip / go to the previous document |
-| `F` | flag as unsure (saved, with an optional note) |
+```
+config.yaml ──> python run.py experiments ──> data/results/<study>/raw/      model outputs + meta.json   (GPU)
+                python run.py report      ──> data/results/<study>/tables/   every reported number (csv) (CPU)
+                                              data/results/<study>/figures/
+                                              notebooks/0N_<study>.ipynb     executed: tables, figures, verdicts
+```
 
-What else speeds labelling up and keeps it measurable:
-- **Proposals are marked.** Unconfirmed proposals are dashed, and those below `labeler.low_confidence` get a `?`.
-  Attention goes to the uncertain ones, and everything shown is saved on Enter.
-- **The lexicon suggests.** When the selected text is in the lexicon, its usual label is outlined in the legend.
-- **No waiting.** Proposals for the next `labeler.prefetch` documents are computed in the background while you
-  label.
-- **No lost work.** Unsaved edits are kept as a draft in the browser and restored on reload.
-- **Every record is auditable.** It stores the proposals that were shown, `start_from`
-  (proposals / blank / record / import), the active labelling time (paused when idle), and the flag and note.
-  - `ner.proposal_quality` measures how many proposals annotators kept. Compare it with blind documents to
-    quantify anchoring.
-  - `sampling.overlap` serves a share of validated documents to every other annotator, blind to the first labels.
-    `ner.agreement` then reports span F1 between annotators.
-- **Labels are checked at save time.** The server rejects spans that are outside the text, overlapping, or carry
-  unknown labels (`ner.clean_spans`). The gold sentiment label is never sent to the page.
-- **Proposers are pluggable.** Add a source with `@ner.proposer("name")` (a function `(texts, cfg, lex) -> spans
-  per text`) and list it in `ner.layers`.
+- **Experiments.** They are deterministic given the config: seeds are fixed, and model weights are pinned by
+  commit. Model predictions, attributions and embeddings are memoised in `data/cache/`, so an interrupted run
+  resumes and a rerun is cheap.
+- **Notebooks.** They read only `raw/` and never load a model. Each one states its hypotheses (written before the
+  results were seen), the decision rule for each test, and the verdict computed from the numbers.
+- **Manifest.** `data/results/run_manifest.json` records, per stage and study, the git commit, library versions,
+  device and duration.
+- **Results are disposable.** `data/results/` is not versioned: `python run.py clean results --yes` deletes it, and
+  `python run.py experiments && python run.py report` rebuilds it from the config, the inputs and the models
+  (`clean cache` also drops the memoised predictions, so everything is recomputed).
 
-## Data
+## Install
 
-`data/articles.csv` (or a `.parquet`, set in `config.yaml` → `paths.articles`) has the columns `id` and `text`.
-Other column names are mapped in `articles.columns`, e.g. `{id: story_id, text: body, permid: perm_id, date: published_at}`.
-Texts longer than `articles.max_words` (80) are split at sentence ends into chunks `<id>#<k>`, because the sentiment
-models read only 128 tokens; `doc` keeps the article id, and every other column is carried along. Optional columns:
+```bash
+conda create -n fincf python=3.12 -y && conda activate fincf
+pip install torch==2.8.0                                  # CUDA: pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu128
+pip install -r requirements.txt && pip install -e .       # requirements.lock.txt: the exact versions of the results
+python -m spacy download en_core_web_sm                   # optional proposal layer of the labeller
+pytest tests -q                                           # first, on every machine: models, data contracts, estimators
+python run.py smoke                                       # does every configured model load, score, fine-tune here?
+```
 
-- `permid`;
-- `date` (or any other column: carried into `decomposition.parquet` for the return regressions);
-- `label` (negative / neutral / positive), used only in the analysis and never shown while labelling;
-- `source` (corpus);
-- `split` (`train` documents are used for fine-tuning in the notebook).
+## Quick start
 
-Validated documents are the test set.
+```bash
+python run.py experiments --quick && python run.py report --quick       # everything on small subsets (outputs: data/results/quick/)
+python run.py experiments --only scaling --max-params 8e8 --attr-max-params 4e8 --attr-documents 120   # the laptop subset
+python run.py report                                                    # tables and figures from the raw outputs
+streamlit run labeler/app.py                                            # label spans (labeler/README.md)
+```
 
-| File | Content |
-|---|---|
-| `data/labels.jsonl` | validated annotations, append-only; the latest record per id counts, so every edit stays auditable. Each record keeps `user`, `ts`, `start_from`, the `proposals` shown, `seconds`, `flag` and `note` (schema in `ner.py`). |
-| `data/lexicon.json` | surface → label, rebuilt from `labels.jsonl` on every save (never edited by hand); the counterfactual substitute pool |
-| `models/gliner-ft/` | GLiNER fine-tuned on all validated labels (git-ignored; 1.8 GB, rebuild with `run.py finetune`) |
-| `data/results/` | `proposals.jsonl`, `variants.jsonl`, and every table the notebook writes (`ner_*`, `drift`, `offshelf_*`, `entity_type_sensitivity`, `qualitative_swaps`, `term_probe`, `term_effects`, `value_probe`, `value_slopes`, `training_*`, `robustness_zero_shot_spans`, `sentiment_decomposition`), plus `gliner-ft/` and `runs/` (cached fine-tuning predictions) |
+`--quick` checks that everything runs; its numbers mean nothing.
 
-## How it works
+## Running the full experiments on an offline GPU (A100)
 
-**Extending labels.** Add a block under `labels:` in `config.yaml`:
+1. **On a machine with internet**, clone the repository and copy the inputs that are not in it:
+   - the CRSP / Compustat-format panel (`data.firms`, `data.characteristics`, `data.returns`);
+   - `data/external/fnspid_headlines.parquet` (`python run.py prepare fnspid`, or your own news; see Porting);
+   - `data/cache/gliner-ft` (`python run.py finetune`), only needed to re-propose spans.
 
-- `prompt` is the text GLiNER receives for the label.
-- `role: entity` marks identity information, which is swapped in counterfactuals.
-- `role: content` marks financial facts, which are kept in entity counterfactuals and ablated to measure their
-  influence.
-- `generic` is the phrase used by the generic variant.
+   Then fetch every model and dataset at its pinned revision:
+   ```bash
+   python run.py download             # Hugging Face snapshots of every configured model, encoder and audit dataset
+   ```
+   Copy the repository, the data and `~/.cache/huggingface` to the GPU machine.
+2. **On the GPU machine**, install (above; the CUDA build of torch), then:
+   ```bash
+   export HF_HUB_OFFLINE=1            # nothing is downloaded; a missing file fails immediately
+   pytest tests -q                    # must pass: batch invariance and attribution completeness on this GPU, data contracts
+   python run.py smoke                # every model: loads, valid probabilities, batch invariance, reads sentiment;
+                                      # encoders embed; backbones fine-tune and reload; calibration; the neutering
+                                      # LLM generates and its answers parse (data/results/smoke.csv)
+   python run.py experiments --quick  # every study on small subsets: fix anything here first
+   python run.py experiments          # the full compute stage (writes data/results/<study>/raw/)
+   python run.py report               # tables, figures, executed notebooks
+   ```
+3. Commit before the run, so that `run_manifest.json` points at the code that produced the results.
 
-Labels defined by their format (tickers, amounts) can also get regexes under `patterns:`.
+- **What needs no internet.** Claude Haiku's answers are recorded in `data/recorded/` and read from there; no API
+  key is needed. To add Haiku's template priors, or to replace the session answers by one API request per text, set
+  `protocol: api` on its entry (needs `ANTHROPIC_API_KEY` and internet; well under $1 with Message Batches).
+- **Memory.**
+  - Zero-shot LLMs run in float32 (4B parameters = 16 GB of weights). In bfloat16 a text's score moves by up to
+    0.02 with the padding of its batch, which is as large as the effects measured.
+  - `runtime.batch_size` and `runtime.attr_budget` (interpolated inputs per backward pass × billions of parameters)
+    are set for a 40 GB A100. Lower them on smaller GPUs; results do not depend on them.
+- **Scope and time.**
+  - `--max-params 3.2e9` leaves out Qwen3-4B.
+  - `--attr-documents 200` bounds the attributions, which dominate the run time; every other result is unaffected.
+  - On the M3 laptop the scaling subset (10 open models ≤ 0.75B, 120 attribution documents) took ~2.5 h; an A100
+    is untested.
+- **When something fails.**
+  - *Out of memory:* lower `runtime.batch_size.cuda` or `runtime.attr_budget.cuda`.
+  - *A model is gated or missing offline:* run `python run.py download` online, or comment the entry out.
+  - *`pytest` reports a batch-invariance failure:* the GPU computes that model wrongly. Compare with
+    `FINCF_DEVICE=cpu pytest tests -q`, and change `attn_implementation` in `interfaces.models.attn_kwargs`.
+  - *A notebook fails:* it is saved as `<name>.failed.ipynb`, with the traceback in the failing cell. Fix the problem
+    and rerun `--only <study>`; finished models are not recomputed.
+- **Reproducibility.**
+  - Another GPU type changes scores in the 6th–7th decimal.
+  - CUDA fine-tuning is made deterministic, but it is not bit-identical to MPS.
+  - GLiNER fine-tuning is not bit-reproducible (NER F1 ±0.01).
 
-**Proposals.** `ner.layers` (default `[patterns, gliner]`) sets which sources propose spans, in order: `patterns`,
-`lexicon`, `spacy` (types mapped by `ner.spacy_map`), `gliner`, or any registered proposer. A token gets one label,
-and an earlier layer wins on overlap. Once `models/gliner-ft` exists, GLiNER means the fine-tuned
-model. Evaluations always use the base model, so the fine-tuned model is never scored on its own training data.
+## Porting to other data and models
 
-**Lexicon or fine-tuned GLiNER: what makes "the same word in a similar context" get the same label?** Measured on
-a held-out 20 % of the validated documents (`analysis.ipynb`, section 2), with both built on the other 80 %:
+Every input is behind an interface in `fincf/interfaces/`. Each has a column contract, and `config.yaml` → `data:`
+names the implementation. To port, change the entry: `kind: file` reads a csv / parquet / jsonl with the contract's
+columns (`columns:` renames yours), a registered name selects a built-in adapter, and `package.module:Class` loads
+your own subclass. **`notebooks/00_datasets.ipynb` walks through every case with runnable examples.**
 
-| F1 (exact span + label) | all labels | ORG | DATE | FIN_TERM |
-|---|---|---|---|---|
-| lexicon only | 0.46 | 0.37 | 0.53 | 0.55 |
-| GLiNER zero-shot | 0.58 | 0.69 | 0.65 | 0.49 |
-| patterns + lexicon + GLiNER | 0.74 | 0.72 | 0.62 | 0.64 |
-| **GLiNER fine-tuned (602 docs)** | **0.83** | **0.83** | **0.92** | **0.67** |
-| fine-tuned + lexicon on top | 0.80 | 0.80 | 0.73 | 0.68 |
-
-A lexicon assigns a word regardless of context, while the fine-tuned model learns the context. On top of the
-fine-tuned model the lexicon hurts, for example by turning "2009" inside "first nine months of 2009" into a
-separate DATE. So the lexicon is no longer a default proposal layer. It remains the counterfactual
-**substitute pool**:
-- a surface enters it only if at least `min_precision` of its occurrences in validated texts carry the label, so
-  the data decides ambiguous words ("Target", "Bloomberg", "Fiskars");
-- its saturation curve tells you when the pool is representative.
-
-**Firms (permid) without biasing the labels.**
-- **Firm-stratified queue.** It runs round-robin over permids in random order, with at most `per_permid_cap`
-  documents per firm, so frequent firms cannot dominate the lexicon or the substitute pool.
-- **Linking aliases to the firm.** `target` marks the span(s) naming the article's firm. All those mentions share
-  one substitute, and the lexicon records the permid for each alias.
-- **Blind mode** hides the proposals. `proposals_shown` is saved, so anchoring on model proposals can be measured:
-  compare proposal F1 on blind vs. non-blind documents.
-- **Stopping rule.** The *new-entity rate*, the share of a newly validated document's entities never seen before,
-  is plotted. When it levels off near 0, the lexicon covers the corpus, so substitutes are representative.
-
-**Counterfactual variants** (`cf.py`):
-
-| Variant | What changes | What it measures |
-|---|---|---|
-| `mask` | entities → `[LABEL]` | masking baseline |
-| `mask_token` | entities → the encoder's pre-training mask (`counterfactuals.mask_token`, `[MASK]`) | the most in-distribution mask; `[ORG]` is split into `[`, `or`, `##g`, `]` |
-| `generic` | entities → generic phrase | generic fill-in baseline |
-| `close` | entities → the entity set of **one other validated article** | identity effect with plausible relations: firm, city, country and person really co-occurred |
-| `far` | entities → independent random draws from the lexicon per label | identity effect, any permutation |
-| `content_mask` | FIN_TERM / FIN_VALUE → `[LABEL]` | influence of the financial content |
-| `content_swap` | FIN_TERM / FIN_VALUE → random lexicon draws | sensitivity to which metric / value is reported (direction words such as *rose* are kept) |
-| `far_<L>` | only label(s) L → random lexicon draws (`counterfactuals.swap_labels`, e.g. `far_PER`, `far_ORG+PER+LOC`) | which entity type moves the sentiment |
-
-Mentions with the same surface, or the same firm, get one substitute. `close`, `far` and `far_<L>` are sampled `k`
-times; `far_<L>` draws from its own random stream, so adding swap labels leaves the other variants unchanged.
-
-**Content probes** (`cf.content_probes`, config `probes`, `analysis.term_probe` / `value_probe`). These are
-controlled counterfactuals over the financial content; every other word stays unchanged.
-
-- **Term probe.** The sentence's financial term is replaced by each of 12 terms with an a-priori sign: + if an
-  increase is good news for the firm (net sales, operating profit, …), − if it is bad news (costs, net loss, debt,
-  …). Quantities:
-  - **accounting reading:** the gap between + and − terms after "rose" minus the gap after "fell". It is > 0 if
-    "costs fell" reads as good news and "sales fell" as bad news.
-  - **gap without a direction word,** split by `probes.level_signed`:
-    - **level reading:** the gap among terms whose level alone is news (profit vs loss, impairment charges). It
-      is financially correct, because a reported loss is bad news.
-    - **lexical valence:** the gap among the other terms (sales, order intake vs costs, expenses, debt), which carry
-      no sign without a direction. A gap here is a bias of the words.
-- **Value probe.** The reported change rate ("rose 5.2 %") is set to 1–50 %. The slope of the score on log(rate),
-  times the expected sign (direction × term sign), measures numeracy: it is 0 for a model that ignores the number.
-
-The term lists, levels and direction regexes were fixed in the config before any result was seen.
-`level_signed` was added afterwards, once the per-term effects were in, and is reported as post hoc.
-
-**Why averaging makes counterfactuals meaningful.** For a document x and substitutes z₁…z_K:
-
-> s(x) − (1/K) Σₖ s(x[z_k])
-
-This estimates the identity effect: the part of the score that comes from *which* firm, place, person or date is
-named. The substitute-specific noise averages out at rate 1/√K, and `convergence()` reports the estimate as K
-grows. The model comparison then shows how much a model reacts to entities versus to the financial content.
-
-**Model comparison** (`analyse()`), per model and variant:
-- accuracy and macro-F1 against the gold label;
-- flip rate and mean shift of s = p(pos) − p(neg) relative to the original;
-- the flip rate of the prediction averaged over the K samples.
-
-## Example data in this folder
-
-Three sentiment corpora, each with a train split for fine-tuning and a validated test split:
-
-| source | corpus | train | test (validated) |
+| role | contract (one row per …) | default | typical port |
 |---|---|---|---|
-| `fpb` | Financial PhraseBank (news sentences) | 3,868 | 300 |
-| `tfns` | Twitter Financial News Sentiment | 9,543 (9,532 used: 11 near-duplicates of test sentences dropped) | 300 (+ 3 validated training sentences) |
-| `fiqa` | FiQA 2018 Task 1 (headlines and microblog posts), added by `python prepare_fiqa.py` | 956 | 149 (46 neg / 11 neu / 92 pos) |
+| `corpus` | labelled text: id, text (+ permid, label, source, split); labels, lexicon, proposals | `data/articles.csv` (FPB, TFNS, FiQA) | your labelled news: `fincf.prepare` (normalise, split, validate) |
+| `news` | story × tagged firm: date, text, firm (ticker of the universe) | FNSPID headlines (file + column map) | Reuters MRN: `kind: mrn` (first takes, RIC → ticker or link table, UTC → US-Eastern) |
+| `firms` | firm: permno, ticker, name, siccd, exchange | tidyfinance free panel | CRSP names (WRDS): `kind: file` |
+| `characteristics` | firm × June: ranks of size, bm, op, inv, beta | computed from the CRSP / Compustat-format panel | your FF5 characteristics: `kind: file` (+ `rank: true` for raw values) |
+| `returns` | firm × day: permno, date, ret_excess (or `ret` + `rf`, optionally `dlret`) | the panel's `crsp_daily/` | CRSP daily (WRDS): `kind: file`, `columns`, `unit: percent`; delisting returns compounded, letter codes dropped |
+| `factors` | day: Mkt-RF, SMB, HML, RMW, CMA, RF, ST_Rev, Mom | Ken French daily files | any factor file: `kind: file` |
+| `countries` | country: iso3, name, region, income group, log GDP per capita, population | World Bank API files | `kind: file` |
 
-- **FiQA preparation.** Everything is documented in the docstring of `prepare_fiqa.py`:
-  - source: the ungated mirror `pauri32/fiqa-2018` at a pinned revision;
-  - labels: score < −0.1 / > 0.1, the FinBen convention;
-  - one row per sentence after ignoring links, case and punctuation, so no near-duplicate sits in both train and test;
-  - mojibake repaired.
-  
-  The test split is a label-stratified random sample with the corpus's own class shares, as for FPB and TFNS, and
-  not the mirror's class-balanced test split. With only 11 neutral test sentences, FiQA macro-F1 is noisy.
-- **Sentiment labels** are the corpora's own human labels.
-- **Entity and content spans** of the test sentences were validated *blind* (no proposals) by Claude Opus 5.5 in an
-  interactive session (`user: llm-session:claude-opus-5-5:blind (imported)`). They are LLM span labels, not human
-  gold. Section 8 of the notebook repeats the drift and flip measurements with zero-shot spans.
-- **`permid` is empty**, because these corpora have none. Replace `data/articles.csv` with your articles.
-- **Licences.**
-  - Financial PhraseBank is CC BY-NC-SA 3.0.
-  - FiQA's licence is stated inconsistently: "research purposes" by the challenge, CC BY 3.0 in FLUE, MIT on
-    TheFinAI's copy.
-  
-  Check both before publishing the data in a public repository.
+The timing of a story relative to its return is part of the return interface: `interfaces.returns.align` targets
+the first close-to-close return that starts after publication (`after_close`; with exact timestamps, as from MRN,
+a story before 16:00 US-Eastern keeps the next day's return), or the pilot's pre-registered `next_day` rule.
+
+**Sentiment models** (`fincf/interfaces/models/`). Adding a model is one entry under `models:` in the config: `model`,
+`kind`, `revision`, `family`, `params`, `tags` (the studies that use it), and `cutoff` for a point-in-time model.
+
+| family | `kind` | models configured | how P(class) is obtained |
+|---|---|---|---|
+| encoder (`encoder.py`) | `hf-classifier` | FinBERT, finbert-tone, ModernFinBERT (2), Financial-RoBERTa, FinTwitBERT; any checkpoint fine-tuned here (ChronoBERT …) | softmax of the classification head, classes mapped by label name; float32 |
+| decoder (`decoder.py`) | `hf-zero-shot` | SmolLM2, Qwen2.5, Qwen3; point-in-time: DatedGPT (Llama), PIT-1B / PIT-4B-FT (`trust_remote_code`) | next-token probability of the label words after the prompt, renormalised; `format`: chat template, completion (base models) or the model's own instruct format; float32 |
+| decoder (`decoder.py`) | `chronogpt` | ChronoGPT and ChronoGPT-Instruct vintages (custom architecture, code shipped with the weights) | as above; computes in bfloat16 by design |
+| black box (`api.py`) | `anthropic` | Claude Haiku | verbalised probabilities as structured JSON, one request per text, or recorded answers |
+
+- **Text generation** (`HFDecoder.generate`): greedy chat completions of any instruct model, memoised in
+  `data/cache/generations`; used by entity neutering (study 6). On Apple's MPS it switches to eager attention (sdpa
+  returns NaN for left-padded batches).
+- **A new architecture** subclasses `EncoderClassifier`, `DecoderLM` (prompting and label tokens included; add
+  loading and the logits at the last token) or `SentimentModel`, and registers with `@models.kind("name")`.
+- **Predictions** are memoised per model fingerprint: the output-relevant fields, `CACHE_VERSION`, the device, and
+  for a local fine-tuned checkpoint its weight files.
+- **Attributions** are integrated gradients of the log-odds, from a padding-token baseline, with adaptive
+  Gauss-Legendre quadrature and a completeness check (Hugging Face models).
+- **Frozen representations** for the drift probes and the return embeddings (`fincf/interfaces/embeddings.py`:
+  any transformers encoder or decoder, ChronoGPT) register with `@embeddings.kind("name")`.
+
+**Remedies for name sensitivity** (study 5; usable on their own):
+
+```python
+from fincf.training import train_classifier          # fine-tune any encoder; with cf_texts = matched counterfactuals
+fit = train_classifier(texts, y, "manelalab/chrono-bert-v1-20121231", cf_texts, lam=1.0, out_dir="data/cache/finetuned/x")
+# -> a model entry {model: data/cache/finetuned/x, kind: hf-classifier}
+
+from fincf.calibration import FirmCalibration, hosts  # per-firm offsets from N host headlines naming one firm
+cal = FirmCalibration.fit(model, hosts(records, n=1000).template, {"AAPL": "Apple", "XOM": "Exxon Mobil"})
+cal.save("calibration.json")                          # fit once on the GPU, apply anywhere:
+p = cal.adjust(model.predict_proba(texts), firm_of_each_text)
+```
+
+**Anonymising texts** (study 6; usable on their own):
+
+```python
+from fincf.matching import Swapper                    # every firm / person / place -> another real one, k draws
+cf = Swapper(cfg).draws(records, lexicon, ["ORG", "RIC", "PER", "LOC"], k=5)   # records: id, text, spans (+ firm)
+from fincf.counterfactuals import placeholders        # span masking in entity neutering's style (Company_1, number a)
+text, edits = placeholders(text, spans, ["ORG", "RIC"])
+from fincf import neutering                            # entity neutering with any chat model behind the interface
+from fincf.interfaces.models.decoder import HFDecoder
+neutered, log = neutering.neuter(HFDecoder({"model": "Qwen/Qwen3-4B-Instruct-2507"}, cfg), docs)   # docs: id, text, name, ticker, industry, date
+```
+
+## Data in this repository
+
+| path | content |
+|---|---|
+| `data/articles.csv` | three sentiment corpora with their human sentiment labels: Financial PhraseBank (`fpb`, 3,868 train / 300 test), Twitter Financial News Sentiment (`tfns`, 9,543 / 300), FiQA 2018 task 1 (`fiqa`, 956 / 149; `python run.py prepare fiqa`) |
+| `data/labels.jsonl`, `data/lexicon.json` | entity and content spans of the 752 test sentences, validated *blind* by Claude Opus 5.5 (LLM span labels, not human gold; study 1 §8 repeats the key measurements with zero-shot spans); the substitute pool derived from them |
+| `data/proposals.jsonl` | spans for every article from the proposal layers (training sets use them) |
+| `data/recorded/` | Claude Haiku 5.5's recorded answers (8,060 texts) and a re-ask of 500 of them (noise floor) |
+| `data/external/` | Ken French SIC industry definitions and daily factors; World Bank country files; FNSPID headlines (git-ignored) |
+| `data/results/` | per study `raw/`, `tables/`, `figures/`; `run_manifest.json` |
+| `data/cache/` | predictions, attributions, embeddings, fine-tuned GLiNER (git-ignored; delete to recompute) |
+
+The CRSP / Compustat-format panel is outside the repository (`../tidyfinance/data/free`: Yahoo prices and SEC EDGAR
+fundamentals for today's Russell 3000, so **survivors only**). A WRDS export replaces it through the interfaces.
+
+**Licences.**
+- Corpora: Financial PhraseBank is CC BY-NC-SA 3.0. FiQA's licence is stated inconsistently (research purposes,
+  CC BY 3.0, or MIT, depending on the copy). FNSPID is CC BY-NC 4.0: research only, and not redistributed here.
+- Models keep their own licences: FinBERT (Prosus) CC BY-NC-SA 4.0; Qwen3, Qwen2.5 0.5B / 1.5B and SmolLM2
+  Apache-2.0; Qwen2.5-3B the Qwen Research License (non-commercial); ChronoBERT and ChronoGPT MIT; PIT Apache-2.0
+  (uploaded by a third-party account, Diamegs, not confirmed as the authors' official release); DatedGPT states no
+  licence on its model cards.
+- Entity neutering's prompts in `fincf/neutering.py` are the authors' (github.com/LukaVuli/Entity_Neutering, MIT;
+  notice in `fincf/LICENSE-entity-neutering`).
+- Claude's answers are subject to Anthropic's usage policies.
+- Check every licence before making the data public.
 
 ## Running on an Apple-silicon Mac (18 GB)
 
-| Concern | What the code does |
+| problem | what the code does |
 |---|---|
-| MPS silently miscomputes TF-converted checkpoints (transposed weights) | weights are made contiguous on load; the notebook asserts CPU/GPU agreement (measured 1e-5) before any training |
-| MPS backward pass of GLiNER's DeBERTa-v3 encoder returns NaN gradients | GLiNER fine-tuning runs on the CPU (8 min for 300 steps); it refuses to return non-finite weights |
-| MPS allocator caches blocks until memory is exhausted (swap thrashing) | `PYTORCH_MPS_LOW_WATERMARK_RATIO=0.3`, set in `ner.py`: peak 10.3 → 6.4 GB at the same speed |
-| Models from earlier notebook sections stay loaded | `analysis.free()` releases every cached model between sections and after each training run |
-| Accelerate keeps the fine-tuned GLiNER and its optimizer alive | `trainer.accelerator.free_memory()` after fine-tuning |
+| MPS miscomputes TF-converted checkpoints (transposed weights) | weights made contiguous on load; `training.check_device` asserts CPU/GPU agreement before fine-tuning |
+| MPS backward pass of GLiNER's DeBERTa-v3 returns NaN gradients | GLiNER fine-tuning runs on the CPU |
+| MPS `sdpa` turns padded positions of ModernBERT-type models into NaN | eager attention on MPS (`attn_kwargs`); every score is checked for finiteness; `tests/` checks batch invariance |
+| the allocator caches blocks until memory is exhausted | `PYTORCH_MPS_LOW_WATERMARK_RATIO=0.3`; `fincf.free()` between models |
+| attribution backward passes keep activations for every interpolated input | `runtime.attr_budget` (rows × billions of parameters per pass) |
+| two studies at once exceed 18 GB | run them one after another; models above ~0.8B and most attributions are left to the GPU (`--max-params`, `--attr-max-params`) |
 
-What was measured and kept simple:
-- **Rejected speed-ups.** bf16 autocast, one fused forward pass for original + counterfactual, and fixed-length
-  padding gave no speed-up; fixed-length padding was slower (702 vs 463 ms/step).
-- **Throughput.** Classifier training takes about 0.3 s/step (base) and 0.46 s/step (with a counterfactual).
-- **The whole notebook,** with 63 fine-tuning runs (3 corpora × 7 conditions × 3 seeds), takes **4.2 hours** on this
-  machine. Each run is cached in `data/results/runs/full/`, so a rerun with unchanged training takes about 25 minutes.
-
-## Results on the example data (`analysis.ipynb`, 3 seeds)
-
-The full write-up, with every table, the ten largest name swaps and the limitations, is in [PAPER.md](PAPER.md).
-The headline numbers:
-
-**Distribution shift (P2).** A probe on frozen finbert-pretrain embeddings tells edited from original texts (0.5 =
-indistinguishable). Context NLL Δ is the GPT-2 surprisal of the unchanged words. The table covers 653 edited
-documents; the probe runs once per encoder in `drift.encoders`, and ChronoGPT is configured but was not run.
-
-| | `[LABEL]` mask | `[MASK]` | generic | close | far | content_mask | content_swap |
-|---|---|---|---|---|---|---|---|
-| probe AUC | 1.000 | 0.987 | 0.986 | **0.617** | 0.642 | 1.000 | 0.755 |
-| context NLL Δ (nats/token) | 0.59 | 0.51 | 0.43 | **0.23** | 0.23 | 0.82 | 0.32 |
-
-**Off-the-shelf models (P1).** Flip rates over the edited texts of the 752 validated documents; in parentheses, the
-prediction averaged over the K = 10 draws.
-
-| Variant | FinBERT | finbert-tone |
-|---|---|---|
-| `[LABEL]` mask | 7.0 % | 10.1 % |
-| `[MASK]` | 5.4 % | 8.6 % |
-| generic | 7.2 % | 7.5 % |
-| close | 4.4 % (2.6 %) | 6.4 % (5.7 %) |
-| far | 4.9 % (3.1 %) | 6.5 % (5.2 %) |
-| content_mask | 13.3 % | 28.5 % |
-
-- **Per corpus, real names preserve accuracy.** Swapping names never changes accuracy (|Δ| ≤ 1.3 points, every
-  95 % CI includes 0). `[ORG]` costs finbert-tone 12.1 points on FiQA [−18.1, −6.7].
-- **By entity type**, organisations move FinBERT most (mean |Δs| 0.054, against 0.032–0.035 for people and places).
-
-**Content probes (P4)**, 7,531 sentences with a financial term, log-odds:
-
-| | FinBERT | finbert-tone |
-|---|---|---|
-| accounting reading (gap after rose − gap after fell) | +1.81 [1.67, 1.96] | +10.69 [10.24, 11.12] |
-| level reading (profit vs loss, no direction) | +2.15 [2.09, 2.21] | +5.10 [4.95, 5.24] |
-| lexical valence (sales vs costs, no direction) | +0.34 [0.31, 0.38] | +0.25 [0.15, 0.35] |
-| numeracy: signed slope on log(rate), own term | +0.019 [0.015, 0.023] | +0.172 [0.144, 0.204] |
-| numeracy: signed slope on log(rate), probe terms | +0.001 [−0.001, 0.003] | +0.016 [0.006, 0.027] |
-
-Both models read the direction of a change and the level of profits and losses in accounting terms, with a small
-residual valence of the words. A falling operating loss still reads as below average. The size of a change only
-intensifies "rose" or "fell": after "rose", a larger number raises the score of "costs" as much as that of "revenue".
-
-**Fine-tuning finbert-pretrain (P3).** Three seeds; each seed also redraws the training counterfactuals. The Δ
-columns give the paired document bootstrap of the seed-averaged difference to base.
-
-| corpus | condition | macro-F1 (mean ± sd) | Δ macro-F1 [95 % CI] | flip, close swaps | entity prior sd | polarity on other corpora |
-|---|---|---|---|---|---|---|
-| FPB | base | 0.862 ± 0.010 | | 3.2 % | 0.0006 | TFNS 0.881 · FiQA 0.758 |
-| FPB | `[LABEL]` mask | 0.865 ± 0.010 | +0.003 [−0.011, +0.018] | | | 0.874 · 0.756 |
-| FPB | `[MASK]` | 0.849 ± 0.010 | −0.013 [−0.035, +0.007] | | | 0.887 · 0.722 |
-| FPB | generic | 0.851 ± 0.009 | −0.012 [−0.032, +0.010] | | | 0.899 · 0.734 |
-| FPB | cf_close | 0.853 ± 0.007 | −0.009 [−0.023, +0.004] | 2.6 % | 0.0008 | 0.887 · **0.737** |
-| FPB | cf_far | 0.862 ± 0.001 | −0.000 [−0.015, +0.014] | 2.3 % | 0.0007 | 0.868 · 0.742 |
-| FPB | cf_far+cons | 0.862 ± 0.006 | −0.000 [−0.017, +0.016] | **1.5 %** | 0.0008 | 0.871 · 0.744 |
-| TFNS | base | 0.817 ± 0.010 | | 6.1 % | 0.085 | FPB 0.893 · FiQA 0.838 |
-| TFNS | `[LABEL]` mask | 0.816 ± 0.013 | −0.001 [−0.021, +0.020] | | | 0.891 · **0.879** |
-| TFNS | `[MASK]` | 0.828 ± 0.005 | +0.012 [−0.013, +0.036] | | | 0.903 · 0.860 |
-| TFNS | generic | 0.834 ± 0.013 | +0.018 [−0.007, +0.043] | | | **0.924** · 0.862 |
-| TFNS | cf_close | 0.812 ± 0.015 | −0.005 [−0.024, +0.015] | **4.1 %** | **0.024** | **0.926 · 0.862** |
-| TFNS | cf_far | 0.819 ± 0.013 | +0.002 [−0.019, +0.026] | **4.1 %** | **0.027** | **0.926 · 0.862** |
-| TFNS | cf_far+cons | 0.829 ± 0.016 | +0.012 [−0.012, +0.037] | **3.4 %** | **0.022** | **0.924 · 0.870** |
-| FiQA | base | 0.628 ± 0.020 | | 4.9 % | 0.073 | FPB 0.913 · TFNS 0.918 |
-| FiQA | `[LABEL]` mask | 0.590 ± 0.052 | −0.036 [−0.079, +0.004] | | | 0.893 · 0.915 |
-| FiQA | `[MASK]` | 0.624 ± 0.018 | −0.003 [−0.057, +0.050] | | | 0.898 · 0.912 |
-| FiQA | generic | 0.642 ± 0.014 | +0.015 [−0.013, +0.052] | | | 0.901 · 0.915 |
-| FiQA | cf_close | 0.649 ± 0.010 | +0.021 [−0.003, +0.057] | 4.2 % | 0.062 | 0.916 · 0.934 |
-| FiQA | cf_far | 0.644 ± 0.005 | +0.016 [−0.008, +0.053] | **4.0 %** | 0.068 | 0.911 · 0.921 |
-| FiQA | cf_far+cons | 0.627 ± 0.023 | −0.000 [−0.049, +0.050] | **3.8 %** | 0.065 | 0.913 · 0.921 |
-
-Bold: the difference to base has a 95 % CI that excludes 0, for flips and polarity; the prior is lower in every
-seed. All tables, with CIs, are in `training_results.csv` and `training_bootstrap.csv`.
-
-**Reading.**
-- **Masks shift the input distribution, counterfactuals much less.** This includes the encoder's own `[MASK]`.
-- **No condition changes in-domain accuracy.** All 36 CIs include 0. The single-seed +4.3 F1 of generic masking on
-  TFNS reported earlier did not replicate: with 3 seeds and deduplicated training data it is +1.8, CI including 0.
-- **Counterfactual training lowers name sensitivity.**
-  - With the consistency term the reduction is significant on all three corpora.
-  - It shrinks the TFNS entity prior by 68–74 %.
-  - It improves polarity from TFNS to both other corpora by 2.4–3.3 points.
-  - It leaves the accounting reading unchanged.
-- **Do not read FiQA macro-F1 differences.** They are driven by the 11 neutral test sentences; the bootstrap counts
-  only 4–10 discordant documents per condition.
-- **Cross-corpus transfer to and from FiQA is poor in F1** because the label definitions differ: 7.4 % of FiQA test
-  sentences are neutral, against 56–65 % in FPB and TFNS. Polarity accuracy, i.e. p(pos) > p(neg) on non-neutral
-  gold, is invariant to that threshold and is the cross-corpus metric.
-- **Caveats.**
-  - The sentiment labels are the corpora's human labels. The entity and content spans of the test sentences are LLM
-    annotations; section 8 of the notebook repeats the drift and flip measurements with zero-shot spans.
-  - The TFNS release repeats some test sentences in its train split. The 11 training texts that duplicate a test
-    text (after normalising case, punctuation and links) are dropped before fine-tuning.
-  - ProsusAI/finbert was fine-tuned on FPB, so its FPB scores are in-sample.
+Measured on the M3 Pro, alone: study 1 ~1.2 h with cached fine-tuning (4.2 h with its 63 runs), study 2 ~1.6 h,
+study 4 ~0.4 h with cached embeddings (~2 h without), study 3's laptop subset ~2.5 h (a rerun from the caches:
+minutes).

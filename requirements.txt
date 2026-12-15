@@ -1,10 +1,27 @@
-pandas
-numpy
+# Versions this code was run with are in requirements.lock.txt. On a CUDA machine install torch first from
+# https://download.pytorch.org/whl/<cuda tag> (README, "Running the full experiments on a CUDA GPU").
+torch>=2.8
+transformers>=5.0
+accelerate>=1.0
+huggingface_hub>=1.0
+tokenizers>=0.22
+safetensors
+numpy>=1.26,<2.0
+pandas>=2.2
+scipy>=1.13
+scikit-learn>=1.5
+statsmodels>=0.14
+pyarrow>=16
 pyyaml
-scikit-learn
+requests
+brotli>=1.2             # Hugging Face downloads through httpx2
+jinja2>=3.1.6           # chat templates of the zero-shot LLMs
+gliner>=0.2.30
+spacy>=3.8
 streamlit>=1.37
-torch
-transformers
-gliner
-spacy
-accelerate
+matplotlib>=3.9
+nbformat>=5.10          # run.py experiments
+nbclient>=0.8
+ipykernel>=6.28
+anthropic>=2.0          # optional: Claude through the API (protocol: api)
+pytest>=7.4

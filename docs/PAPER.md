@@ -1,6 +1,9 @@
 # Swapping Names, Not Facts: Financially Interpretable Counterfactuals for Measuring Sentiment in Financial Text
 
-*Working paper draft. Every number below is produced by `analysis.ipynb` and read from `data/results/`.*
+*Working paper draft on study 1 (December 2026). Every number below is produced by study 1: `experiments/labelled.py`
+(compute) and `notebooks/01_labelled_corpora.ipynb` (results), read from `data/results/labelled/tables/`. Where the text
+names `analysis.ipynb` or `data/results/<file>.csv`, read `notebooks/01_labelled_corpora.ipynb` and
+`data/results/labelled/tables/<file>.csv`. Its hypotheses H1-H4 are P2, P1, P4 and P3 of docs/STUDY.md.*
 
 **Alternative titles**
 1. *What Moves Financial Sentiment Models? Names, Numbers, and Accounting Meaning*

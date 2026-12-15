@@ -1,24 +1,18 @@
-"""Prepare a corpus in the format the pipeline expects, and import existing span annotations.
-Walkthrough: prepare_dataset.ipynb.
-
-Articles table (csv or parquet, one row per article):
-  id      unique, non-empty, without '#' (reserved for chunk ids <id>#<k>)
-  text    the article text
-  permid  optional: firm identifier (firm-stratified queue, `target` spans, close counterfactuals)
-  label   optional: negative | neutral | positive   (sentiment gold; analysis sections 5-6; never shown while labelling)
-  source  optional: corpus name   (per-corpus training and cross-corpus scores in section 6)
-  split   optional: train | test  (section 6 fine-tunes on `train`; validated documents are the test set)
-  any other column (date, ...) is carried through to the exports.
+"""Preparing data: a labelled corpus in the format of the `corpus` interface (normalise, map labels, split, validate,
+write, register with its own config), importing existing span annotations, and the two public downloads of the study
+(`python run.py prepare fiqa | fnspid`). Walkthrough: notebooks/00_datasets.ipynb. The articles-table contract is in
+fincf/interfaces/corpus.py; any other column (date, ...) is carried through.
 """
-import json
+import hashlib
 import re
-import time
 import unicodedata
 
 import numpy as np
 import pandas as pd
 
-import ner
+import fincf
+from fincf.interfaces import source
+from fincf.spans import clean_spans
 
 SENTIMENT = ("negative", "neutral", "positive")
 SPLITS = ("train", "test", "dev")
@@ -40,6 +34,20 @@ def text_key(text):
     """Near-duplicate key: lower case, links dropped, punctuation and whitespace collapsed. Reposts that differ only
     in a link or punctuation share a key; keep such texts out of train when one of them is in test."""
     return re.sub(r"\W+", " ", re.sub(r"https?://\S+", "", str(text).lower())).strip()
+
+
+def overlap(texts, repo, revision=None):
+    """Which `texts` occur (by text_key) in a Hugging Face dataset, e.g. a model's published training data: every
+    parquet / csv file of the repo, every string column. Used for the contamination audit of off-the-shelf models."""
+    from huggingface_hub import HfApi, hf_hub_download
+    info = HfApi().dataset_info(repo, revision=revision)
+    keys = set()
+    for f in (s.rfilename for s in info.siblings if s.rfilename.endswith((".parquet", ".csv"))):
+        p = hf_hub_download(repo, f, repo_type="dataset", revision=info.sha)
+        d = pd.read_parquet(p) if p.endswith(".parquet") else pd.read_csv(p, dtype=str)
+        for c in d.columns[d.dtypes == object]:
+            keys |= set(d[c].dropna().astype(str).map(text_key))
+    return np.array([text_key(t) in keys for t in texts])
 
 
 def map_sentiment(values, mapping=None, thresholds=None):
@@ -116,18 +124,21 @@ def write_articles(df, path):
     return path
 
 
-def write_config(path, articles_path, base=ner.ROOT / "config.yaml", **overrides):
-    """A config for this dataset: copy of `base` with `paths` pointing next to `articles_path` (labels, lexicon, results
-    per dataset) and nested `overrides`, e.g. labels={...}, articles={'max_words': 120}. Use it with
-    FINCF_CONFIG=<path> (app.py, run.py, analysis.ipynb) or ner.load_config(<path>)."""
+def write_config(path, articles_path, base=fincf.ROOT / "config.yaml", **overrides):
+    """A config for this dataset: copy of `base` whose corpus (articles, labels, lexicon, proposals) and results sit
+    next to `articles_path`, with nested `overrides` merged in, e.g. ner={"layers": [...]}. Use it with
+    FINCF_CONFIG=<path> (labeler, run.py, notebooks) or fincf.load_config(<path>)."""
     import yaml
     cfg = yaml.safe_load(open(base))
-    rel = lambda p: str(p.resolve().relative_to(ner.ROOT)) if p.resolve().is_relative_to(ner.ROOT) else str(p.resolve())
+    rel = lambda p: str(p.resolve().relative_to(fincf.ROOT)) if p.resolve().is_relative_to(fincf.ROOT) else str(p.resolve())
     d = articles_path.parent
-    cfg["paths"] = dict(articles=rel(articles_path), labels=rel(d / "labels.jsonl"), lexicon=rel(d / "lexicon.json"),
-                        results=rel(d / "results"))
-    for k, v in overrides.items():
-        cfg[k] = {**cfg.get(k, {}), **v} if isinstance(v, dict) and k != "labels" else v
+    cfg["data"]["corpus"] = {**cfg["data"]["corpus"], "articles": rel(articles_path), "labels": rel(d / "labels.jsonl"),
+                             "lexicon": rel(d / "lexicon.json"), "proposals": rel(d / "proposals.jsonl")}
+    cfg["paths"]["results"] = rel(d / "results")
+    deep = lambda a, b: {**a, **{k: deep(a[k], v) if isinstance(v, dict) and isinstance(a.get(k), dict) else v
+                                 for k, v in b.items()}}
+    for k, v in overrides.items():   # nested dicts are merged (data={"corpus": {"max_words": 40}}); `labels` is replaced
+        cfg[k] = deep(cfg.get(k, {}), v) if isinstance(v, dict) and k != "labels" else v
     path.parent.mkdir(parents=True, exist_ok=True)
     yaml.safe_dump(cfg, open(path, "w"), sort_keys=False, allow_unicode=True, width=120)
     return path
@@ -173,7 +184,7 @@ def align(src, dst):
 
 
 def to_units(records, articles):
-    """Article-level annotations -> the scoring units of `ner.load_articles` (chunks <id>#<k> of long articles).
+    """Article-level annotations -> the scoring units of `Corpus.articles` (chunks <id>#<k> of long articles).
     Spans are moved to the chunk that contains them; a span crossing a chunk border is dropped and reported."""
     by_doc = articles.groupby("doc")
     out, dropped = [], []
@@ -218,10 +229,11 @@ def _find_ws(text, chunk, start):
 def import_annotations(records, cfg, user, articles=None, dry_run=False):
     """Append existing annotations to labels.jsonl as validated records.
     records: [{id, text, spans: [{start, end, label, (text), (target)}]}] at article or unit level.
-    Every span is checked against the unit text (`ner.clean_spans`); records whose text differs from the corpus
+    Every span is checked against the unit text (`spans.clean_spans`); records whose text differs from the corpus
     are rejected rather than guessed. `user` is stored with an '(imported)' suffix, so imported labels can always
     be told apart from labels made in the tool. Returns (n_written, problems)."""
-    arts = ner.load_articles(cfg) if articles is None else articles
+    corpus = source(cfg, "corpus")
+    arts = corpus.articles() if articles is None else articles
     units, problems = to_units(records, arts)
     text = dict(zip(arts.id, arts.text))
     permid = dict(zip(arts.id, arts.permid))
@@ -231,16 +243,96 @@ def import_annotations(records, cfg, user, articles=None, dry_run=False):
             problems.append((r["id"], "text differs from the articles table (normalise both the same way)"))
             continue
         try:
-            spans = ner.clean_spans(r["text"], r["spans"], cfg["labels"])
+            spans = clean_spans(r["text"], r["spans"], cfg["labels"])
         except ValueError as e:
             problems.append((r["id"], str(e)))
             continue
         good.append(dict(id=r["id"], permid=permid.get(r["id"], ""), text=r["text"], spans=spans,
                          user=f"{user} (imported)", proposals_shown=False, start_from="import"))
     if not dry_run and good:
-        with open(cfg["paths"]["labels"], "a") as f:
-            for r in good:
-                f.write(json.dumps({**r, "ts": time.time()}, ensure_ascii=False) + "\n")
-        lex = ner.build_lexicon(ner.load_labels(cfg).values(), cfg["lexicon"])
-        json.dump(lex, open(cfg["paths"]["lexicon"], "w"), indent=1, ensure_ascii=False)
+        corpus.save_labels(good, cfg["lexicon"])
     return len(good), pd.DataFrame(problems, columns=["id", "problem"])
+
+
+# ---------- the public data of the study
+FIQA = ("pauri32/fiqa-2018", "74b7dd5d4fc61e0fa5d979bef2c53111ea69c58a")
+FNSPID = ("Zihan1004/FNSPID", "bf9189c41527198897d1af3e17b1a0095279fc45", "Stock_news/All_external.csv")
+
+
+def unmojibake(t):
+    """Undo repeated UTF-8-read-as-Latin-1/cp1252 ("ÃÂ£" -> "£"); correct text does not round-trip and is kept."""
+    for _ in range(3):
+        for enc in ("latin-1", "cp1252"):
+            try:
+                u = t.encode(enc).decode("utf-8")
+                break
+            except (UnicodeEncodeError, UnicodeDecodeError):
+                u = t
+        if u == t:
+            return t
+        t = u
+    return t
+
+
+def prepare_fiqa(cfg, n_test=150, seed=0):
+    """FiQA 2018 Task 1 sentiment (Maia et al. 2018; headlines and microblog posts) -> the corpus's articles table,
+    source `fiqa`; idempotent (replaces earlier fiqa rows).
+    - Source: the ungated mirror pauri32/fiqa-2018 at a pinned revision. The challenge's test labels were never
+      released; all rows come from its public training data.
+    - label: score < -0.1 negative, > 0.1 positive, else neutral (the mirror's label column and FinBen's convention).
+    - The mirror repeats a sentence once per (target, aspect), and some posts recur with only a different link: one row
+      is kept per sentence after ignoring links, case and punctuation; no such group has scores of opposite sign.
+    - Split: a label-stratified random sample of `n_test` sentences (the corpus's own class shares) is test, as for FPB
+      and TFNS; the mirror's class-balanced test (50/50/50 against 3.5 % neutral in train) is not used.
+    - 18 texts misread as Latin-1/cp1252 are repaired ("BÃÂ¶rse" -> "Börse"); 20 headlines lose a section name glued
+      to their first word ("CompaniesKingfisher"). No permid: FiQA's `target` names an aspect's company, not a firm id."""
+    from huggingface_hub import hf_hub_download
+    repo, rev = FIQA
+    raw = pd.concat([pd.read_csv(hf_hub_download(repo, f"{s}.csv", repo_type="dataset", revision=rev))
+                     for s in ("train", "validation", "test")], ignore_index=True)
+    raw["text"] = (raw.sentence.map(unmojibake).str.replace(r"^(?:Companies|Markets|News Feed)(?=[A-Z])", "", regex=True)
+                   .map(normalize_text))
+    raw["key"] = raw.text.map(text_key)
+    assert raw.groupby("key").sentiment_score.agg(lambda x: (x > 0.1).any() and (x < -0.1).any()).sum() == 0
+    fiqa = raw.drop_duplicates("key").assign(
+        id=lambda d: "fiqa_" + d.text.map(lambda t: hashlib.sha1(t.encode()).hexdigest()[:10]),
+        label=lambda d: map_sentiment(d.label, {0: "positive", 1: "neutral", 2: "negative"}), permid="", source="fiqa")
+    rule = pd.cut(fiqa.sentiment_score, [-1.01, -0.1 - 1e-9, 0.1 + 1e-9, 1.01], labels=["negative", "neutral", "positive"])
+    assert (fiqa.label == rule.astype(str)).all(), "mirror label differs from the +-0.1 score rule"
+    fiqa = assign_split(fiqa, test_size=n_test / len(fiqa), group="permid", stratify="label", seed=seed)
+    path = source(cfg, "corpus").path
+    arts = pd.read_csv(path, dtype=str, keep_default_na=False)
+    arts = pd.concat([arts[arts.source != "fiqa"], fiqa[list(arts.columns)].astype(str)], ignore_index=True)
+    problems = validate_articles(arts[arts.source == "fiqa"])
+    assert problems.empty, problems
+    write_articles(arts, path)
+    print(fiqa.groupby(["split", "label"]).size().unstack(), f"\n{len(fiqa)} fiqa rows written to {path}")
+
+
+def prepare_fnspid(cfg):
+    """FNSPID headlines (Dong, Fan & Peng 2024; Benzinga / Nasdaq news with a stock symbol and a timestamp; CC BY-NC
+    4.0, research only) -> the `news` file (config data.news.path). Streams the 5.7 GB csv once; keeps date (as
+    published, labelled UTC), title, symbol, publisher and url (~0.2 GB). Rows without a title, symbol or parsable date
+    are dropped; identical (symbol, title, day) rows are kept once. Timing is trusted only to the calendar day
+    (fincf.interfaces.returns.align)."""
+    import requests
+    from huggingface_hub import hf_hub_url
+    repo, rev, file = FNSPID
+    cols = {"Date": "date", "Article_title": "title", "Stock_symbol": "symbol", "Publisher": "publisher", "Url": "url"}
+    out = fincf.path(cfg["data"]["news"]["path"])
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with requests.get(hf_hub_url(repo, file, repo_type="dataset", revision=rev), stream=True, timeout=120) as r:
+        r.raise_for_status()
+        r.raw.decode_content = True
+        parts = []
+        for i, c in enumerate(pd.read_csv(r.raw, usecols=list(cols), dtype=str, chunksize=250_000)):
+            c = c.rename(columns=cols).dropna(subset=["title", "symbol", "date"])
+            c["date"] = pd.to_datetime(c.date.str.replace(" UTC", "", regex=False), errors="coerce")
+            parts.append(c.dropna(subset=["date"]))
+            print(f"chunk {i}: {sum(map(len, parts)):,} rows, up to {c.date.max()}", flush=True)
+    news = pd.concat(parts, ignore_index=True)
+    news["symbol"], news["title"] = news.symbol.str.strip().str.upper(), news.title.str.strip()
+    news = (news.assign(day=news.date.dt.normalize()).drop_duplicates(["symbol", "title", "day"]).drop(columns="day")
+            .sort_values(["date", "symbol"]))
+    news.to_parquet(out, index=False)
+    print(f"{len(news):,} headlines, {news.symbol.nunique():,} symbols, {news.date.min()} .. {news.date.max()} -> {out}")

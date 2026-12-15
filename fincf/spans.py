@@ -1,82 +1,17 @@
-"""Config, validated labels, lexicon, span proposers, labelling queue, NER evaluation and annotation quality.
-
-Record schema of `labels.jsonl` (one JSON object per line, append-only; the latest record per id counts):
-  id, permid, text, spans=[{start, end, text, label, target}], user, ts
-  optional: proposals_shown, start_from (proposals | blank | record), proposals (spans shown, with source/score),
-            seconds (active labelling time), flag (annotator unsure), note
+"""Spans: validation of span labels, the lexicon, the proposal layers (regex patterns, lexicon, spaCy, GLiNER and any
+registered proposer) and the evaluation of span labels (NER systems against validated labels, inter-annotator
+agreement, proposal quality). Label definitions are config.yaml `labels`; the span store is the corpus
+(fincf.interfaces.corpus); the labelling tool is labeler/.
 """
-import hashlib
-import json
-import os
 import re
-import threading
-import time
-import traceback
 from collections import Counter, defaultdict
 from functools import lru_cache
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import yaml
 
-ROOT = Path(__file__).resolve().parent
-# Apple GPUs: release cached MPS blocks early (peak training memory 10.3 -> 6.4 GB, same speed). Must be set before torch.
-os.environ.setdefault("PYTORCH_MPS_LOW_WATERMARK_RATIO", "0.3")
-
-
-def device():
-    import torch
-    return "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"
-
-
-def load_config(path=None):
-    """`path`, else $FINCF_CONFIG, else config.yaml. One config per dataset keeps corpora and their labels apart."""
-    path = Path(path or os.environ.get("FINCF_CONFIG") or ROOT / "config.yaml")
-    cfg = yaml.safe_load(open(path if path.is_absolute() else ROOT / path))
-    cfg["paths"] = {k: ROOT / v for k, v in cfg["paths"].items()}
-    cfg["paths"]["results"].mkdir(parents=True, exist_ok=True)
-    return cfg
-
-
-def load_articles(cfg):
-    """One row per scoring unit. Texts longer than `max_words` are split at sentence ends into chunks
-    `<id>#<k>` (the sentiment models read 128 tokens; GLiNER ~384), with `doc` keeping the article id.
-    An article-level `label` is not copied to chunks, since a chunk need not carry the article's sentiment."""
-    p, a = cfg["paths"]["articles"], cfg.get("articles", {})
-    df = pd.read_parquet(p) if p.suffix == ".parquet" else pd.read_csv(p, dtype=str, keep_default_na=False)
-    df = df.rename(columns={v: k for k, v in a.get("columns", {}).items()})
-    df = df.astype(str).replace({"None": "", "nan": "", "NaT": ""})
-    if "permid" not in df:
-        df["permid"] = ""
-    rows, n = [], a.get("max_words", 0)
-    for r in df.to_dict("records"):
-        parts = _chunks(r["text"], n) if n else [r["text"]]
-        rows += [dict(r, id=r["id"] if len(parts) == 1 else f"{r['id']}#{k}", doc=r["id"], text=t,
-                      **({"label": ""} if len(parts) > 1 and "label" in r else {})) for k, t in enumerate(parts)]
-    return pd.DataFrame(rows)
-
-
-def _chunks(text, max_words):
-    """Greedy packing of sentences into chunks of at most max_words words (a longer sentence stays whole)."""
-    out, cur = [], []
-    for s in re.split(r"(?<=[.!?])\s+|\n\s*\n", text.strip()):
-        if cur and len(" ".join(cur + [s]).split()) > max_words:
-            out.append(" ".join(cur))
-            cur = []
-        cur.append(s)
-    return out + [" ".join(cur)] if cur else out or [text]
-
-
-def load_records(cfg):
-    """Every record ever saved, in order (several per id when a document was re-opened or double-annotated)."""
-    p = cfg["paths"]["labels"]
-    return [json.loads(line) for line in open(p) if line.strip()] if p.exists() else []
-
-
-def load_labels(cfg):
-    """id -> latest validated record. The file is append-only, so every earlier version stays auditable."""
-    return {r["id"]: r for r in load_records(cfg)}
+import fincf
+from fincf import device
 
 
 def clean_spans(text, spans, labels):
@@ -101,19 +36,6 @@ def clean_spans(text, spans, labels):
         if y["start"] < x["end"]:
             raise ValueError(f"overlapping spans {x['text']!r} and {y['text']!r}")
     return out
-
-
-def load_lexicon(cfg):
-    p = cfg["paths"]["lexicon"]
-    return json.load(open(p)) if p.exists() else {}
-
-
-def save_label(cfg, rec):
-    with open(cfg["paths"]["labels"], "a") as f:
-        f.write(json.dumps({**rec, "ts": time.time()}, ensure_ascii=False) + "\n")
-    lex = build_lexicon(load_labels(cfg).values(), cfg["lexicon"])
-    json.dump(lex, open(cfg["paths"]["lexicon"], "w"), indent=1, ensure_ascii=False)
-    return lex
 
 
 @lru_cache(maxsize=8)
@@ -155,15 +77,17 @@ def match_lexicon(text, lex):
 
 
 @lru_cache(maxsize=1)
-def _gliner(name):
+def _gliner(name, revision=None):
     from gliner import GLiNER
-    return GLiNER.from_pretrained(name).to(device()).eval()
+    return GLiNER.from_pretrained(name, revision=revision).to(device()).eval()
 
 
 def gliner_model(cfg, finetuned=True):
-    """The fine-tuned GLiNER if it exists (and is wanted), else the base model."""
-    ft = ROOT / cfg["ner"].get("gliner_finetuned", "")
-    return _gliner(str(ft) if finetuned and cfg["ner"].get("gliner_finetuned") and ft.exists() else cfg["ner"]["gliner"])
+    """The fine-tuned GLiNER (`python run.py finetune`) if it exists and is wanted, else the base model."""
+    ft = fincf.path(cfg["ner"]["gliner_finetuned"]) if cfg["ner"].get("gliner_finetuned") else None
+    if finetuned and ft is not None and ft.exists():
+        return _gliner(str(ft))
+    return _gliner(cfg["ner"]["gliner"], cfg["ner"].get("gliner_revision"))
 
 
 def gliner_spans(texts, cfg, model=None):
@@ -237,94 +161,6 @@ def propose(texts, cfg, lex, layers=None):
         raise ValueError(f"unknown proposal layer(s) {unknown}; available: {sorted(PROPOSERS)}")
     out = [PROPOSERS[n](texts, cfg, lex) for n in layers]
     return [merge(*(o[i] for o in out)) for i in range(len(texts))]
-
-
-# ---------- labelling session (used by the Label tab of app.py; no Streamlit code here)
-PALETTE = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948", "#00a3b4"]
-
-
-def label_spec(cfg):
-    """Labels for the labelling page: name, shortcut key (config `key`, default 1-9 in config order), colour, role,
-    prompt and guideline `hint`."""
-    return [dict(name=name, key=str(v.get("key", n + 1 if n < 9 else "")), color=v.get("color", PALETTE[n % len(PALETTE)]),
-                 role=v.get("role"), prompt=v.get("prompt", ""), hint=v.get("hint", ""))
-            for n, (name, v) in enumerate(cfg["labels"].items())]
-
-
-def make_record(cfg, article, event, user):
-    """A labels.jsonl record from a save event of the labelling page. Spans are re-validated against the article
-    text (`clean_spans` raises ValueError); the proposals shown are kept, so their quality can be measured."""
-    if not user:
-        raise ValueError("annotator name missing")
-    return dict(id=article["id"], permid=article.get("permid", ""), text=article["text"],
-                spans=clean_spans(article["text"], event.get("spans", []), cfg["labels"]), user=user,
-                proposals_shown=event.get("start_from") == "proposals", start_from=event.get("start_from", "blank"),
-                proposals=event.get("proposals", []), seconds=round(float(event.get("seconds", 0)), 1),
-                flag=bool(event.get("flag")), note=str(event.get("note", ""))[:2000])
-
-
-class ProposalCache:
-    """Proposals per document id, computed once and in batches, with the next documents prefetched in a background
-    thread while the annotator works. One computation at a time (GLiNER and spaCy are not thread-safe). A failing
-    proposer (e.g. a model that is not installed) yields no proposals plus an error message, never a crash."""
-
-    def __init__(self, cfg):
-        self.cfg, self.lock, self.spans, self.errors = cfg, threading.Lock(), {}, {}
-
-    def get(self, texts, lex):
-        """texts: {id: text} -> {id: spans}."""
-        with self.lock:
-            key = lambda i: (i, len(lex)) if "lexicon" in self.cfg["ner"]["layers"] else i  # lexicon grows with saves
-            todo = [i for i in texts if key(i) not in self.spans]
-            if todo:
-                try:
-                    for i, sp in zip(todo, propose([texts[i] for i in todo], self.cfg, lex)):
-                        self.spans[key(i)] = sp
-                except Exception as e:
-                    traceback.print_exc()
-                    for i in todo:
-                        self.spans[key(i)], self.errors[i] = [], f"{type(e).__name__}: {e}"
-            return {i: self.spans[key(i)] for i in texts}
-
-    def prefetch(self, texts, lex):
-        if texts:
-            threading.Thread(target=self.get, args=(texts, lex), daemon=True).start()
-
-
-def queue(articles, labelled, cap, seed):
-    """Labelling order that spreads effort across firms: round-robin over permids in random order, at most `cap`
-    validated documents per permid. Documents without a permid form their own group."""
-    group = lambda r: r.get("permid") or r["id"]
-    done = Counter(group(r) for r in labelled.values())
-    todo = articles[~articles.id.isin(labelled)].sample(frac=1, random_state=seed)
-    groups = defaultdict(list)
-    for r in todo.to_dict("records"):
-        groups[group(r)].append(r["id"])
-    order = []
-    while any(groups.values()):
-        for g in list(groups):
-            if groups[g] and done[g] < cap:
-                order.append(groups[g].pop(0))
-                done[g] += 1
-            else:
-                groups.pop(g)
-    return order
-
-
-def queue_for(articles, cfg, user="", records=None):
-    """The labelling order for one annotator. With `sampling.overlap` = q > 0, a fixed share q of the documents
-    validated by others (chosen by a hash of the id, so independent of who labels first) is served to every other
-    annotator before new documents, for inter-annotator agreement (`agreement`)."""
-    records = load_records(cfg) if records is None else records
-    labelled = {r["id"]: r for r in records}
-    s = cfg["sampling"]
-    order = queue(articles, labelled, s["per_permid_cap"], s["seed"])
-    q = s.get("overlap", 0)
-    if q and user:
-        mine = {r["id"] for r in records if r.get("user") == user}
-        u01 = lambda i: int(hashlib.sha1(f"{s['seed']}:{i}".encode()).hexdigest()[:8], 16) / 16 ** 8
-        order = [i for i in sorted(labelled) if i not in mine and u01(i) < q] + order
-    return order
 
 
 def discovery(records, cfg):

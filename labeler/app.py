@@ -1,23 +1,32 @@
-"""streamlit run app.py   —   Label · Progress · Counterfactuals   (analysis: analysis.ipynb)
+"""streamlit run labeler/app.py   —   Label · Progress · Counterfactuals
 
-The Label tab embeds labeler/ (plain HTML/CSS/JS) as a Streamlit component: span editing and all shortcuts run in the
-browser without reruns; Python gets one event per save / skip / previous and picks the next document (ner.py).
+The Label tab embeds labeler/web (plain HTML/CSS/JS) as a Streamlit component: span editing and all shortcuts run in
+the browser without reruns; Python gets one event per save / skip / previous and picks the next document
+(labeler/session.py). Labels are appended to the corpus's label file (config `data.corpus.labels`).
 """
 import html
 import json
+import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
-import cf
-import ner
+sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]   # without `pip install -e .`
+import session  # noqa: E402
+
+import fincf  # noqa: E402
+from fincf import counterfactuals as cf  # noqa: E402
+from fincf import spans  # noqa: E402
+from fincf.interfaces import source  # noqa: E402
 
 st.set_page_config(page_title="FinCF", layout="wide")
-labeler = components.declare_component("labeler", path=str(ner.ROOT / "labeler"))
-cfg = ner.load_config()
-arts = ner.load_articles(cfg)
+labeler = components.declare_component("labeler", path=str(Path(__file__).resolve().parent / "web"))
+cfg = fincf.load_config()
+corpus = source(cfg, "corpus")
+arts = corpus.articles()
 by_id = arts.set_index("id", drop=False)
 gold = dict(zip(arts.id, arts.label)) if "label" in arts else {}
 ss = st.session_state
@@ -29,7 +38,7 @@ user = st.sidebar.text_input("Annotator", key="user").strip()
 @st.cache_resource
 def proposal_cache(key):
     """One cache per proposal setup (labels, patterns, layers, models): a config change starts a fresh one."""
-    return ner.ProposalCache(cfg)
+    return session.ProposalCache(cfg)
 
 
 pcache = proposal_cache(json.dumps({k: cfg.get(k) for k in ("labels", "patterns", "ner")}, sort_keys=True, default=str))
@@ -45,11 +54,11 @@ def handle(ev):
     cur = ss.lab_current
     if ev["action"] == "save":
         try:
-            rec = ner.make_record(cfg, by_id.loc[ev["id"]].to_dict(), {**ev, "proposals": ss.lab_shown}, user)
+            rec = session.make_record(cfg, by_id.loc[ev["id"]].to_dict(), {**ev, "proposals": ss.lab_shown}, user)
         except (KeyError, ValueError) as e:
             ss.lab_msg = dict(text=f"not saved: {e}", error=True)
             return
-        ner.save_label(cfg, rec)
+        corpus.save_labels([rec], cfg["lexicon"])
         ss.lab_msg = dict(text=f"saved {ev['id']} ({len(rec['spans'])} spans)", error=False)
         ss.lab_history.append(dict(id=ev["id"], reopen=True))
         go(None)
@@ -69,14 +78,14 @@ if ev and ev.get("event") != ss.lab_event:
     ss.lab_event = ev["event"]
     handle(ev)
 
-records = ner.load_records(cfg)
+records = corpus.records()
 labelled = {r["id"]: r for r in records}
-lex = ner.load_lexicon(cfg)
+lex = corpus.lexicon()
 st.sidebar.caption(f"{len(labelled)} / {len(arts)} documents validated · lexicon {len(lex)} surfaces")
 
 
 def label_tab():
-    q = [i for i in ner.queue_for(arts, cfg, user, records) if i not in ss.lab_skipped]
+    q = [i for i in session.queue_for(arts, cfg, user, records) if i not in ss.lab_skipped]
     c1, c2, c3 = st.columns([3, 1, 2], vertical_alignment="bottom")
     find = c1.text_input("Open a document (id or text)", placeholder="e.g. fpb_100 or Nokia", key="lab_find").strip()
     if find:
@@ -94,7 +103,7 @@ def label_tab():
     if ss.lab_current is None and q:
         go(dict(id=q[0], reopen=False))
     cur = ss.lab_current
-    args = dict(config=dict(labels=ner.label_spec(cfg), layers=cfg["ner"]["layers"], can_save=bool(user),
+    args = dict(config=dict(labels=session.label_spec(cfg), layers=cfg["ner"]["layers"], can_save=bool(user),
                             snap_to_words=cfg.get("labeler", {}).get("snap_to_words", True),
                             low_confidence=cfg.get("labeler", {}).get("low_confidence", 0.6)),
                 message=ss.lab_msg or (None if user else dict(text="enter your annotator name in the sidebar", error=True)))
@@ -124,7 +133,7 @@ def label_tab():
     doc = dict(id=a.id, text=a.text, nonce=f"{a.id}|{start}|{ss.lab_seq}", start_from=start, proposals=proposals,
                record={k: rec.get(k) for k in ("spans", "flag", "note")} if start == "record" else None,
                banner=" ".join(banner), meta={c: v for c, v in a.items() if c not in ("id", "text", "label") and v != ""})
-    labeler(**args, doc=doc, lexicon={m["text"]: m["label"] for m in ner.match_lexicon(a.text, lex)},
+    labeler(**args, doc=doc, lexicon={m["text"]: m["label"] for m in spans.match_lexicon(a.text, lex)},
             key="labeler", default=None)
 
 
@@ -148,23 +157,23 @@ def progress_tab():
                                          last=("ts", "max")), use_container_width=True)
 
     st.subheader("Lexicon saturation")
-    disc = ner.discovery(labelled.values(), cfg)
+    disc = spans.discovery(labelled.values(), cfg)
     if len(disc) > 5:
         st.caption("Share of new entity surfaces per validated document (rolling mean of 20). Near 0: the lexicon covers "
                    "the corpus, so counterfactual substitutes are representative.")
         st.line_chart(disc.rolling(20, min_periods=1).mean())
 
     st.subheader("Proposal quality (anchoring check)")
-    pq = ner.proposal_quality(records, cfg)
+    pq = spans.proposal_quality(records, cfg)
     if pq.empty:
         st.caption("Available once documents are saved with proposals shown in the Label tab.")
     else:
         st.caption("Against the saved spans: precision = share of shown proposals kept unchanged, recall = share of saved "
-                   "spans that were proposed. Unbiased model scores come from blind documents (`analysis.ipynb`, section 2).")
+                   "spans that were proposed. Unbiased model scores come from blind documents (notebooks/01, NER comparison).")
         st.dataframe(pq.round(3), use_container_width=True)
 
     st.subheader("Inter-annotator agreement")
-    ag = ner.agreement(records, cfg["labels"])
+    ag = spans.agreement(records, cfg["labels"])
     if ag.empty:
         st.caption("Set `sampling.overlap` (e.g. 0.1) in config.yaml: that share of validated documents is then served to "
                    "every other annotator, and the exact span + label F1 between annotators appears here.")
@@ -193,7 +202,7 @@ def cf_tab():
                                   for e in r["edits"]))
     if st.button("Generate the set for all validated documents"):
         allrows = cf.generate(labelled.values(), cfg, lex, gold)
-        path = cfg["paths"]["results"] / "variants.jsonl"
+        path = cfg["paths"]["results"] / "variants_app.jsonl"
         allrows.to_json(path, orient="records", lines=True, force_ascii=False)
         st.success(f"{len(allrows)} texts → {path}")
 

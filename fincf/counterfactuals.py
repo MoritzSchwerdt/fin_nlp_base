@@ -1,4 +1,4 @@
-"""Counterfactual variants of validated documents, sentiment inference, and the comparison tables.
+"""Counterfactual variants of validated documents (study 1) and controlled content probes.
 
 Variants of one document (entity = labels with role 'entity', content = role 'content'):
   original      unchanged
@@ -19,14 +19,9 @@ Every substitution is recorded (old, new, label, source document), so each varia
 """
 import re
 from collections import defaultdict
-from functools import lru_cache
 
 import numpy as np
 import pandas as pd
-
-from ner import device
-
-CLASSES = ("negative", "neutral", "positive")
 
 
 def _role(cfg, s):
@@ -51,6 +46,25 @@ def _apply(text, spans, new):
         shift += len(n) - (s["end"] - s["start"])
         pos = s["end"]
     return "".join(out + [text[pos:]]), edits
+
+
+PLACEHOLDERS = {"ORG": "Company_{}", "RIC": "ticker_{}", "PER": "name_{}", "LOC": "location_{}", "DATE": "date_{}",
+                "FIN_TERM": "metric_{}", "FIN_VALUE": "number {}"}
+
+
+def placeholders(text, spans, labels):
+    """Entity neutering's masking, applied to the labelled spans only (study 6): every span of `labels` becomes a
+    typed, numbered placeholder as in its masking prompt (Company_1, ticker_1, name_1, location_1, date_1, metric_1,
+    number a; another label L: l_1), one number per distinct mention of a label. Returns (text, edits)."""
+    seen = {}
+
+    def new(s):
+        key = (s["label"], s["text"].lower())
+        if key not in seen:
+            seen[key] = sum(lab == s["label"] for lab, _ in seen) + 1
+        n = seen[key]
+        return PLACEHOLDERS.get(s["label"], s["label"].lower() + "_{}").format(chr(96 + n) if s["label"] == "FIN_VALUE" else n)
+    return _apply(text, [s for s in spans if s["label"] in labels], new)
 
 
 def _generic(cfg, text, s):
@@ -197,32 +211,3 @@ def content_probes(records, cfg, gold=None):
                                      expect=d * sg if t else own, text=_apply(text, spans, new)[0]))
             break
     return pd.DataFrame(rows)
-
-
-@lru_cache(maxsize=4)
-def _classifier(name):
-    from transformers import (AutoModelForSequenceClassification, AutoTokenizer, BertForSequenceClassification,
-                              BertTokenizer)
-    try:
-        tok, m = AutoTokenizer.from_pretrained(name), AutoModelForSequenceClassification.from_pretrained(name)
-    except ValueError:  # older checkpoints without model_type
-        tok, m = BertTokenizer.from_pretrained(name), BertForSequenceClassification.from_pretrained(name)
-    for p in m.parameters():  # TF-converted checkpoints load transposed views that MPS multiplies wrongly
-        if not p.is_contiguous():
-            p.data = p.data.contiguous()
-    names = [m.config.id2label[i].lower() for i in range(m.config.num_labels)]
-    order = [next(i for i, n in enumerate(names) if n.startswith(c[:3])) for c in CLASSES]
-    return tok, m.to(device()).eval(), order
-
-
-def score(name, texts, batch_size=32):
-    """(n, 3) probabilities in the order negative, neutral, positive."""
-    import torch
-    tok, m, order = _classifier(name)
-    out = []
-    with torch.no_grad():
-        for i in range(0, len(texts), batch_size):
-            b = tok(list(texts[i:i + batch_size]), padding=True, truncation=True, max_length=128,
-                    pad_to_multiple_of=16, return_tensors="pt").to(m.device)  # MPS sdpa is wrong on unpadded batches <= 8 tokens
-            out.append(torch.softmax(m(**b).logits.float(), -1)[:, order].cpu().numpy())
-    return np.concatenate(out)
