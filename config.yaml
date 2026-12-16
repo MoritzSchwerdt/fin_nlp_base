@@ -1,7 +1,8 @@
 # Every choice of the study lives here (README.md: how to run it; docs/STUDY.md: the design and why).
 #   data        your input files, each behind an interface (fincf/interfaces); point the paths at your files
 #   samples     the event-study subsample and the full dataset: their news, where their results are stored, what runs
-#   treatments  the texts each article is scored on: original, masks, counterfactuals, entity neutering (en)
+#   treatments  the texts each article is scored on: original, masks, counterfactuals, entity neutering (en), and the
+#               per-firm calibration of the original's scores (cal)
 #   models      the sentiment models (`enabled: false` keeps a model out unless named with --models)
 #   neutering ... portfolios   the methods and tests, fixed before their results are seen
 #   quick       `--quick`: a small random subset, to check that every stage runs (its numbers mean nothing)
@@ -90,21 +91,54 @@ samples:
   event_study:          # first: the subsample, every treatment and model, the event-study tables
     news: data/input/event_study.parquet
     out: data/event_study
-    treatments: [original, mask_firm, mask_entity, mask_all, cf_firm, cf_entity, cf_all, en]
+    treatments: [original, mask_firm, mask_entity, mask_all, cf_firm, cf_entity, cf_all, cf_random, en, cal]
     models: null        # null: every enabled model below; or a list of names
     staleness: false
     identification: true
     diagnostics: true
+    notebook: 01_event_study   # then 04_mechanisms, 05_calibration (run.py report --notebook NAME)
+  precomputed:          # quick path: your earlier event study (counterfactuals and scores computed outside this pipeline,
+                        # ~100k texts 2014-2019). Every notebook imports and transforms them into the stored results it
+                        # reads (fincf/precomputed.py); `run.py explore --sample precomputed` also checks them in detail
+                        # (notebooks/00_precomputed). The large run uses event_study / full instead (run.py experiments).
+    news: data/input/mrn.parquet   # timestamps and texts: the rows of the articles your counterfactuals cover are read
+    out: data/precomputed
+    precomputed:
+      counterfactuals: data/input/counterfactual           # <variant>/*.parquet
+      sentiment: data/input/counterfactual_sentiment       # <family>/<variant>/*.parquet (and model.json, shown only)
+      field: title      # the scored field the tables use: title | body | text
+      variants: {original: original, masked: masked, generic: generic, close: cf_close, far: cf_far}   # yours: treatment
+                        # close: FF5 + momentum neighbours; far: random non-neighbours; generic: one fixed placeholder per firm
+      status: null      # scoring_status values to keep, e.g. [ok]; null: every row with finite probabilities
+      models:           # per family: cutoff (YYYY-MM-DD) and side: is (may have seen the events) | oos (trained before
+                        # them). <base>_is / <base>_oos are twins (the 2019 and 2013 vintages of a point-in-time model);
+                        # models without a point-in-time version are in-sample, without a twin
+        chrono_is: {cutoff: 2019-12-31, side: is}
+        chrono_oos: {cutoff: 2013-12-31, side: oos}
+        dated_is: {cutoff: 2019-12-31, side: is}
+        dated_oos: {cutoff: 2013-12-31, side: oos}
+        pit_is: {cutoff: 2019-12-31, side: is}
+        pit_oos: {cutoff: 2013-12-31, side: oos}
+        finbert: {side: is}
+        modernfinbert: {side: is}
+    treatments: [original, masked, generic, cf_close, cf_far]
+    primary: cf_close   # the counterfactual of the hypotheses for this sample (else event_study.primary)
+    mask: masked        # the placeholder mask it is compared with (else mask_entity)
+    placebo: cf_far     # the swap with non-neighbours of notebook 04, M4 (else cf_random)
+    models: []          # none of ours: the scores are imported (name models to score the same texts with them too)
+    staleness: false
+    identification: false   # true: an LLM tries to name the firm in each variant (GPU; run.py experiments --sample precomputed)
+    diagnostics: false
     notebook: 01_event_study
-  full:                 # then: the whole dataset, the portfolio sorts (texts scored for the event study are reused)
+  full:                # then: the whole dataset, the portfolio sorts (texts scored for the event study are reused)
     news: data/input/mrn.parquet
     out: data/full
-    treatments: [original, mask_firm, mask_entity, cf_firm, cf_entity]
+    treatments: [original, mask_firm, mask_entity, cf_firm, cf_entity, cal]
     models: [ProsusAI/finbert, tabularisai/ModernFinBERT]
     staleness: true
     identification: false
     diagnostics: false
-    notebook: 02_portfolios
+    notebook: 02_portfolios    # and 05_calibration
 
 treatments:
   k: 5                  # neighbours per counterfactual (ranks 1.. that qualify); a model's scores are averaged over them
@@ -117,6 +151,16 @@ treatments:
     cf_firm: [ORG, RIC]
     cf_entity: [ORG, RIC, PERS]
     cf_all: [ORG, RIC, PERS, LOC]
+    cf_random: {labels: [ORG, RIC, PERS], pool: random}   # placebo: as cf_entity, but k random firms of the date's
+                        # universe (firms with a neighbourhood that date), none of them a neighbour: does comparability matter?
+
+calibration:            # treatment `cal` (fincf/calibration.py, notebooks/05_calibration): every firm of the sample is written
+                        # into the same host articles; its offset is what a model adds for the name with the content fixed,
+                        # and `cal` is the original's score with the offset of its firm taken out (log-odds; shrunk)
+  hosts: 1000           # host articles: random articles of the sample that tag one firm and name it
+  per_firm: 50          # hosts each firm is written into: (firms x per_firm) texts per model, however many articles
+  labels: [ORG, RIC, PERS]   # what is interchanged (as cf_entity)
+  seed: 0
 
 neutering:              # entity neutering (Engelberg, Manela, Mullins & Vulicevic 2025), fincf/neutering.py
   llm: {model: Qwen/Qwen3-4B-Instruct-2507, revision: cdbee75f17c01a7cc42f958dc650907174af0554, kind: hf-zero-shot,
@@ -145,6 +189,11 @@ staleness:              # full sample: an article repeating one of its firm's ar
   threshold: 0.9        # cosine similarity above which an article is stale (applied in the results stage). The
                         # embeddings are centred on the sample's mean first: raw ChronoBERT embeddings of any two articles
                         # have a cosine of ~0.99, which would make every article stale
+
+mechanisms:             # notebooks/04_mechanisms
+  coverage_bins: 3      # firms in terciles of their number of articles in the sample (how well a model may know them)
+  short_tokens: 512     # articles of at most this many tokens are read whole by every model (the rest is cut by 512-token models)
+  tokenizer: ProsusAI/finbert   # whose tokens are counted (its local copy, at the revision under `models`); else words / 0.75
 
 event_study:
   windows:              # trading days relative to day 0 (the first close after the article; fincf/events.py)
@@ -218,6 +267,7 @@ quick:                  # `--quick`: every stage on a random subset, outputs in 
   identification: {n: 30, llms: [{model: Qwen/Qwen3-1.7B, revision: 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e,
                                   kind: hf-zero-shot, params: 2.03e+9, chat_kwargs: {enable_thinking: false}}]}
   diagnostics: {n: 80}
+  calibration: {hosts: 40, per_firm: 8}
 
 smoke:                  # python run.py smoke: does every model load and score here, does every encoder embed?
   texts: ["Operating profit rose to EUR 13.1 mn from EUR 8.7 mn in the corresponding period in 2007.",

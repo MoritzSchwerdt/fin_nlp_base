@@ -124,8 +124,9 @@ def test_pipeline_end_to_end_resumes_and_reuses(syn, monkeypatch):
     monkeypatch.setattr("fincf.interfaces.models.load", lambda cfg, names=None, max_params=None: [Stub()])
     S = pipeline.run(syn, "event_study")
     T = pd.concat([S.texts(y) for y in S.years()])
-    assert set(T.treatment) == {"original", "mask_firm", "mask_entity", "mask_all", "cf_firm", "cf_entity", "cf_all"}
-    assert Stub.calls == sum(S.texts(y).h.nunique() for y in S.years())   # every distinct text of a year once
+    assert set(T.treatment) == {"original", "mask_firm", "mask_entity", "mask_all", "cf_firm", "cf_entity", "cf_all", "cf_random"}
+    cal = pd.read_parquet(S.path("texts", "calibration"))
+    assert Stub.calls == sum(S.texts(y).h.nunique() for y in S.years()) + cal.h.nunique()   # every distinct text of a part once
     ev = S.read("events")
     assert ev.day0.notna().mean() > 0.95 and ev.ab_car01.notna().mean() > 0.8
     calls = Stub.calls   # a second run computes nothing
@@ -139,7 +140,7 @@ def test_pipeline_end_to_end_resumes_and_reuses(syn, monkeypatch):
     U = pd.concat([F.texts(y) for y in F.years()]).h.nunique()
     assert Stub.calls - calls < U and F.read("staleness").max_sim.notna().any()
     sig = A.signals(S, "stub")
-    assert sig.J[sig.treatment == "original"].abs().max() < 1e-9 and (sig.J >= 0).all()
+    assert sig.J[sig.treatment == "original"].abs().max() < 1e-9 and (sig.J >= 0).all() and "cal" in set(sig.treatment)
     panel, cols = A.article_panel(S, ["stub"])
     fe = A.firm_events(panel, cols)
     info = A.information(fe, cols, "ab_car01")

@@ -6,7 +6,8 @@
              masks the focal firm's mentions only, the same spans its counterfactuals replace)
   cf_*       the focal firm's entities of the listed labels -> a neighbour's (the firm's FF5 + momentum neighbourhood
              at the article's date): one text per neighbour, by rank, until `k` qualify; a model's scores are averaged
-             over them (config `treatments.counterfactuals`)
+             over them (config `treatments.counterfactuals`). With `pool: random` (the placebo `cf_random`) the
+             substitutes are random firms of the same date's universe instead, none of them a neighbour
   en         entity neutering by an LLM (fincf.neutering; pipeline stage `neutering`)
 
 Which mentions are the focal firm's comes from its precomputed entity lists (`Entities`): an ORG span whose name key
@@ -266,11 +267,22 @@ class Entities:
         return new + poss
 
 
-def treat(text, spans, firm, neighbours, tagged, E, design, wanted, key=""):
+def swap(text, focal, firm, nb, E, labels, key=""):
+    """The text with the focal firm's mentions of `labels` (from `Entities.focal`) replaced by firm `nb`'s: (text, edits)."""
+    return _apply(text, [s for s in focal if s["label"] in labels], lambda s: E.substitute(firm, nb, s, key))
+
+
+def cf_spec(spec):
+    """A counterfactual's config: a list of labels (substitutes: the neighbours) or {labels, pool: neighbors | random}."""
+    return (list(spec), "neighbors") if isinstance(spec, (list, tuple)) else (list(spec["labels"]), spec.get("pool", "neighbors"))
+
+
+def treat(text, spans, firm, neighbours, tagged, E, design, wanted, key="", random=()):
     """The treatment texts of one article for its focal `firm` (`wanted`: treatment names; `design`: config
-    `treatments`): dicts treatment, k, text, edits, neighbor. Every wanted counterfactual has at least one row: the
-    original text with neighbor None when the article never names the firm (nothing to replace) or no neighbour
-    qualifies (the identity stays; reported as such)."""
+    `treatments`): dicts treatment, k, text, edits, neighbor. `random`: candidate firms of the placebo pool, in the
+    order they are tried. Every wanted counterfactual has at least one row: the original text with neighbor None when
+    the article never names the firm (nothing to replace) or no substitute qualifies (the identity stays; reported as
+    such)."""
     focal = E.focal(firm, text, spans)
     rows = [dict(treatment="original", k=0, text=text, edits=[], neighbor=None)] if "original" in wanted else []
     for name, m in design["masks"].items():
@@ -279,22 +291,27 @@ def treat(text, spans, firm, neighbours, tagged, E, design, wanted, key=""):
                 _dedupe([s for s in focal if s["label"] in m["labels"]] + [s for s in spans if s["label"] in m["labels"]])
             t, e = placeholders(text, sp)
             rows.append(dict(treatment=name, k=0, text=t, edits=e, neighbor=None))
-    cfs = [n for n in design["counterfactuals"] if n in wanted]
+    cfs = {n: cf_spec(design["counterfactuals"][n]) for n in design["counterfactuals"] if n in wanted}
     if not cfs:
         return rows
-    labels = {lab for n in cfs for lab in design["counterfactuals"][n]}
+    labels = {lab for lab_, _ in cfs.values() for lab in lab_}
     need_ric = any(s["label"] == "RIC" for s in focal if s["label"] in labels)
-    nbs = []
-    for nb in neighbours if focal else ():
-        if len(nbs) == design["k"]:
-            break
-        if nb != firm and E.qualifies(nb, text, tagged, need_ric):
-            nbs.append(nb)
-    for name in cfs:
-        sp = [s for s in focal if s["label"] in design["counterfactuals"][name]]
-        for j, nb in enumerate(nbs, 1):
-            t, e = _apply(text, sp, lambda s, nb=nb: E.substitute(firm, nb, s, key))
+
+    def draw(candidates, exclude=()):   # the first k candidates that qualify (none if the article never names the firm)
+        out = []
+        for nb in candidates if focal else ():
+            if len(out) == design["k"]:
+                break
+            if nb != firm and nb not in out and nb not in exclude and E.qualifies(nb, text, tagged, need_ric):
+                out.append(nb)
+        return out
+    pools = {"neighbors": draw(neighbours)}
+    if any(pool == "random" for _, pool in cfs.values()):
+        pools["random"] = draw(random, set(neighbours))
+    for name, (labs, pool) in cfs.items():
+        for j, nb in enumerate(pools[pool], 1):
+            t, e = swap(text, focal, firm, nb, E, labs, key)
             rows.append(dict(treatment=name, k=j, text=t, edits=e, neighbor=nb))
-        if not nbs:
+        if not pools[pool]:
             rows.append(dict(treatment=name, k=1, text=text, edits=[], neighbor=None))
     return rows

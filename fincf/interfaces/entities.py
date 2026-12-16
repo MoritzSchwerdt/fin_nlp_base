@@ -173,6 +173,13 @@ class Neighbors(Table):
         nb = [groups.get((f, nd), ()) if nd == nd else () for f, nd in zip(m.firm, m.ndate)]
         return nb, m.ndate.values
 
+    def universe(self):
+        """{neighbourhood date: the firms with a neighbourhood on it (sorted array)}: the firms of that date, from which
+        the random placebo draws its substitutes."""
+        if not hasattr(self, "_universe"):
+            self._universe = {d: np.sort(g.unique()) for d, g in self.load().groupby("date").firm}
+        return self._universe
+
 
 @register("sectors", "file")
 class Sectors(Table):

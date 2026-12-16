@@ -1,5 +1,6 @@
 """Synthetic inputs in the formats of the real ones (MRN news, GLiNER proposals in two runs, entity lists and their
-long table, FF5 + momentum neighbourhoods, wide abnormal / excess returns), with sentiment planted in the returns.
+long table, FF5 + momentum neighbourhoods, wide abnormal / excess returns, precomputed counterfactuals and their
+sentiment scores), with sentiment planted in the returns.
 For the tests and for checking the whole pipeline on a laptop; never used for results.
 
     python tests/synthetic.py OUT_DIR [N_ARTICLES]   # writes the files and a config.yaml pointing at them
@@ -64,6 +65,99 @@ def article(rng, firms, tone, when):
     put(" (Reporting by "), put("Jane Doe", "PERS"), put("; Editing by "), put("John Roe", "PERS"), put(")")
     text = "".join(parts)
     return text[:title_len], text[title_len + 2:], text, spans
+
+
+FAMILIES = {"chrono_is": "2023-12-31", "chrono_oos": "2017-12-31", "dated_is": "2023-12-31", "dated_oos": "2017-12-31",
+            "pit_is": "2023-12-31", "pit_oos": "2017-12-31", "finbert": None, "modernfinbert": None}   # cutoffs (model.json too)
+
+
+def _forms(f):
+    """(surface, label) of a firm's mentions in the synthetic articles; the same positions for every firm."""
+    return [(f"{f[1]} {f[2]}", "ORG"), (f"<{f[3]}>", "RIC"), (f[4], "PERS"), (f[5], "PERS"), (f[1], "ORG"), (f[4].split()[-1], "PERS")]
+
+
+def _swap(text, pairs):
+    """`text` with each old surface of `pairs` [(old, new, label)] replaced (longest first) and the edits, offsets in
+    the old and the new text."""
+    import re
+    new = {o: (n, lab) for o, n, lab in pairs}
+    rx = re.compile(r"(?<!\w)(?:" + "|".join(re.escape(o) for o in sorted(new, key=len, reverse=True)) + r")(?!\w)")
+    out, ed, last, shift = [], [], 0, 0
+    for m in rx.finditer(text):
+        n, lab = new[m.group(0)]
+        out.append(text[last:m.start()] + n)
+        ed.append(dict(label=lab, origin="entity_list", old=m.group(0), new=n, old_start=m.start(), old_end=m.end(),
+                       new_start=m.start() + shift, new_end=m.start() + shift + len(n)))
+        shift, last = shift + len(n) - len(m.group(0)), m.end()
+    return "".join(out) + text[last:], ed
+
+
+def precomputed(out, news, nb, k=3, seed=0):
+    """Counterfactuals (out/counterfactual/<variant>/) and their scores by FAMILIES (out/counterfactual_sentiment/
+    <family>/) for the article x firm rows of `news`, in the formats of the user's files. close: the first k neighbours
+    not tagged in the article (cf_rank = their neighbourhood rank, so with gaps); far: k random non-neighbours. The
+    scores read the planted tone; the *_is families read it more precisely from the original (the name): lookahead."""
+    import hashlib
+    rng, out = np.random.default_rng(seed), Path(out)
+    by = {f[0]: f for f in FIRMS}
+    masks = [("Company_1", "ORG"), ("<ticker_1>", "RIC"), ("name_1", "PERS"), ("name_2", "PERS"), ("Company_1", "ORG"), ("name_1", "PERS")]
+    generic = ("GENERIC", "Generic", "Corp", "GNRC.N", "John Smith", "Jane Miller")
+    nb = nb.assign(Date=pd.to_datetime(nb.Date)).sort_values(["Ticker", "Date", "rank"])
+    tagged = news.groupby("article_id").factset_identifier.agg(set)
+    rows, i = [], 0
+    for r in news.itertuples(index=False):
+        f, day = by[r.factset_identifier], pd.Timestamp(r.timestamp).tz_convert("America/New_York").tz_localize(None)
+        own = nb[(nb.Ticker == f[0]) & (nb.Date <= day)]
+        own = own[own.Date == own.Date.max()]
+        close = [(g, int(rk)) for g, rk in zip(own.Neighbor, own["rank"]) if g not in tagged[r.article_id]][:k]
+        others = [g for g in by if g not in set(own.Neighbor) | tagged[r.article_id]]
+        far = [(g, j + 1) for j, g in enumerate(rng.permutation(others)[:k])]
+        draws = [("original", None, 0, []), ("masked", None, 0, [(o, n, lab) for (o, lab), (n, _) in zip(_forms(f), masks)]),
+                 ("generic", "GENERIC", 0, [(o, n, lab) for (o, lab), (n, _) in zip(_forms(f), _forms(generic))])]
+        draws += [(v, g, rk, [(o, n, lab) for (o, lab), (n, _) in zip(_forms(f), _forms(by[g]))]) for v, d in (("close", close), ("far", far)) for g, rk in d]
+        for v, g, rk, pairs in draws:
+            res = {fld: _swap(getattr(r, fld), pairs) if pairs else (getattr(r, fld), []) for fld in ("title", "body", "text")}
+            rows.append(dict(cf_row_id=i, article_id=r.article_id, factset_identifier=f[0], variant=v, cf_rank=rk,
+                             replacement_factset_identifier=g, n_replacements=len(res["text"][1]), title=res["title"][0],
+                             body=res["body"][0], text=res["text"][0], edits={fld: e for fld, (_, e) in res.items()}, tone=r.tone))
+            i += 1
+    CF = pd.DataFrame(rows)
+    for v, g in CF.groupby("variant"):
+        (out / "counterfactual" / v).mkdir(parents=True, exist_ok=True)
+        g.drop(columns="tone").to_parquet(out / "counterfactual" / v / "part-00000.parquet", index=False)
+    for fam, cut in FAMILIES.items():
+        d = out / "counterfactual_sentiment" / fam
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "model.json").write_text(json.dumps({"family": fam, "model": f"synthetic/{fam}", "revision": f"rev-{fam}",
+                                                  **({"training": {"cutoff": cut}} if cut else {})}))
+        for v, g in CF.groupby("variant"):
+            sc = []
+            for r in g.itertuples(index=False):
+                for fld in ("title", "body", "text"):
+                    z = 2 * r.tone + rng.normal(0, 0.3 if fam.endswith("_is") and v == "original" else 1.5)
+                    q = np.exp([-z, 0.0, z]) / np.exp([-z, 0.0, z]).sum()
+                    if rng.random() < 0.01:
+                        q, status = np.full(3, np.nan), "error"
+                    else:
+                        status = "ok"
+                    t = getattr(r, fld)
+                    target = by.get(r.replacement_factset_identifier or r.factset_identifier, generic)
+                    sc.append(dict(cf_row_id=r.cf_row_id, article_id=r.article_id, factset_identifier=r.factset_identifier,
+                                   replacement_factset_identifier=r.replacement_factset_identifier,
+                                   target_factset_identifier=r.replacement_factset_identifier or r.factset_identifier, variant=v,
+                                   cf_rank=r.cf_rank, field=fld, family=fam, revision=f"rev-{fam}",
+                                   target={"ORG": [target[1], f"{target[1]} {target[2]}"], "RIC": [target[3]]},
+                                   counterfactual_status="ok" if r.n_replacements or v == "original" else "no_replacement",
+                                   n_replacements=r.n_replacements, input_file=f"{v}/part-00000.parquet", input_batch=0,
+                                   field_sha256=hashlib.sha256(t.encode()).hexdigest(), scoring_status=status,
+                                   label=["negative", "neutral", "positive"][int(np.nanargmax(q))] if status == "ok" else None,
+                                   q_negative=q[0], q_neutral=q[1], q_positive=q[2], log_q_negative=np.log(q[0]),
+                                   log_q_neutral=np.log(q[1]), log_q_positive=np.log(q[2]), entropy_nats=-(q * np.log(q)).sum(),
+                                   sentiment_score=q[2] - q[0], input_tokens=len(t) // 4 + 40, text_tokens=len(t) // 4,
+                                   truncated=bool(len(t) // 4 > 150)))
+            (d / v).mkdir(exist_ok=True)
+            pd.DataFrame(sc).to_parquet(d / v / "part-00000.parquet", index=False)
+    return out / "counterfactual", out / "counterfactual_sentiment"
 
 
 def make(out, n=400, n_event=150, seed=0, years=(2018, 2022)):
@@ -136,6 +230,7 @@ def make(out, n=400, n_event=150, seed=0, years=(2018, 2022)):
     ab.rename_axis("date").to_parquet(paths["abnormal"])
     ex.rename_axis("date").to_parquet(paths["excess"])
     pd.DataFrame({"factset_identifier": list(SECTORS), "sector": list(SECTORS.values())}).to_parquet(paths["sectors"], index=False)
+    paths["counterfactuals"], paths["sentiment"] = precomputed(out, news[news.article_id.isin(ev_ids)], pd.DataFrame(nb), seed=seed)
     return paths
 
 
@@ -151,6 +246,11 @@ def config(paths, out, base):
     d["factors"]["path"] = str(Path(base).parent / "data" / "external")
     cfg["samples"]["event_study"].update(news=str(paths["event"]), out=str(Path(out) / "event_study"))
     cfg["samples"]["full"].update(news=str(paths["news"]), out=str(Path(out) / "full"))
+    cfg["samples"]["precomputed"].update(news=str(paths["news"]), out=str(Path(out) / "precomputed"))   # the files pick the articles
+    cfg["samples"]["precomputed"]["precomputed"].update(   # the synthetic events run 2018-2022: twins' cutoffs around them
+        counterfactuals=str(paths["counterfactuals"]), sentiment=str(paths["sentiment"]),
+        models={f: {"cutoff": c, "side": "is" if f.endswith("_is") else "oos"} if f.endswith(("_is", "_oos")) else {"side": "is"}
+                for f, c in FAMILIES.items()})
     cfg["paths"] = {"cache": str(Path(out) / "cache"), "results": str(Path(out) / "results")}
     return cfg
 

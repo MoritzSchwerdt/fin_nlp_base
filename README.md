@@ -10,6 +10,11 @@ from Reuters news before scoring it, on the same articles, models and returns:
   longer name the firm.
 - **Counterfactuals** (this repository): replace the firm's names, RIC, people and places with those of a
   comparable firm (its FF5 + momentum neighbour at the article's date), several neighbours, scores averaged.
+  A placebo swaps in random firms instead of neighbours, to test whether comparability matters.
+- **Calibration** (this repository): measure once, on a batch of host articles, what each model adds for each
+  firm's name, and take that offset out of the scores of the firm's articles. This costs a fixed batch instead of
+  k swaps per article. Against the counterfactuals, it splits the lookahead into a per-firm name prior and memory of
+  specific events.
 
 Each treatment is judged on four things:
 - **Identity left**: can an LLM still name the firm?
@@ -36,6 +41,8 @@ differ, map them with `columns: {ours: yours}`.
 | `data.returns.abnormal` / `.excess` | wide returns: dates (index or a `date` column) × `factset_identifier` | decimals (`unit: percent` otherwise) |
 | `data.sectors.path` | optional: `factset_identifier, sector` | sector probe in the event study |
 | `data.factors.path` | daily FF5 + momentum + short-term reversal | Ken French's files are in `data/external` |
+| `samples.precomputed.precomputed.counterfactuals` | your precomputed counterfactuals, `<variant>/*.parquet` (close, far, generic, masked, original) | `cf_row_id, article_id, factset_identifier, variant, cf_rank, replacement_factset_identifier, n_replacements, title, body, text, edits` |
+| `samples.precomputed.precomputed.sentiment` | their scores, `<family>/model.json` and `<family>/<variant>/*.parquet` | `cf_row_id, field, q_negative, q_neutral, q_positive, scoring_status` (and the rest, checked by `00_precomputed`) |
 
 GLiNER labels are mapped to `ORG, RIC, PERS, LOC, DATE, FIN_TERM, FIN_VALUE`. `PER`, `PERSON` and `GPE` are mapped
 automatically; add any others under `data.proposals.labels`.
@@ -61,15 +68,52 @@ automatically; add any others under `data.proposals.labels`.
                                                            # encoders embed; the neutering LLM answers -> data/results/smoke.csv
    python run.py explore --sample event_study              # notebooks/00_explore.ipynb: formats, coverage, plausibility; read the CHECKs
    python run.py experiments --sample event_study --quick  # every stage on 300 articles (data/event_study/quick): fix anything here
-   python run.py report --sample event_study --quick       # the event-study notebook on those
+   python run.py report --sample event_study --quick       # the event-study notebook on those; also with
+                                                           # --notebook 04_mechanisms and --notebook 05_calibration
    python run.py experiments --sample event_study          # the event study
    python run.py report --sample event_study               # notebooks/01_event_study.ipynb, tables in data/event_study/tables
+   python run.py report --sample event_study --notebook 04_mechanisms    # identity component, coverage, draws, placebo, robustness
+   python run.py report --sample event_study --notebook 05_calibration   # per-firm name offsets against the counterfactuals
    python run.py explore --sample full
    python run.py experiments --sample full --quick
    python run.py experiments --sample full                 # texts already scored for the event study are copied, not recomputed
    python run.py report --sample full                      # notebooks/02_portfolios.ipynb, tables in data/full/tables
+   python run.py report --sample full --notebook 05_calibration          # calibration on the full dataset, with portfolios
    ```
 4. Commit before the run, so that `data/results/run_manifest.json` points at the code that produced the results.
+
+### Precomputed counterfactuals and scores (sample `precomputed`): the quick path
+
+Counterfactuals and scores you computed before, outside this pipeline (the earlier event study: ~100k texts,
+2014–2019), go through the same notebooks. Point `samples.precomputed.precomputed` in config.yaml at the two folders.
+Every analysis notebook then begins with **section 0, Data**:
+1. it imports and transforms your files into the stored results the notebooks read (`fincf.precomputed.prepare`,
+   CPU only), stored so that a rerun only checks that they are current;
+2. it shows which of your columns becomes which stored column;
+3. it prints the format the notebook expects (`fincf.analysis.FORMAT`) against what the sample holds, and stops on a
+   missing column.
+
+How your files are read:
+- **Articles:** those your counterfactuals cover. `news` may be the whole MRN file; only these articles' rows are
+  read, for timestamps and returns.
+- **Field:** `precomputed.field` is `title` (or `body`, `text`).
+- **Cutoffs and sides:** from `precomputed.models`. `<base>_is` (2019 vintage, may have seen the events) and
+  `<base>_oos` (2013 vintage, trained before them) are twins. Their lookahead tests compare the two on the same events
+  (01 table 7; 04 M1, M2, M4, M5) or days (02 table P3). Families without a point-in-time version are `is` without a
+  twin: they appear in the information tables but not in the lookahead tests.
+- **Treatments:** `close` → `cf_close` (primary), `far` → `cf_far` (placebo, random non-neighbours), `masked` (the
+  comparison mask), `generic` (one fixed placeholder per firm).
+
+```bash
+python run.py explore --sample precomputed    # optional, first: 00_explore and 00_precomputed check your folders in detail
+python run.py report --sample precomputed     # 01_event_study (imports on its first run) -> data/precomputed/tables
+python run.py report --sample precomputed --notebook 04_mechanisms
+python run.py report --sample precomputed --notebook 02_portfolios   # daily sorts on these articles
+```
+- **Interactive:** in Jupyter, set `SAMPLE = "precomputed"` in a notebook's first cell.
+- **Not on this sample:** `05_calibration` needs calibration texts scored by your scorer. The large run (`event_study`,
+  `full`, above) does not use `precomputed` at all: its stored results have the same format and come from `run.py
+  experiments`.
 
 ### What is stored, and when it is recomputed
 
@@ -79,10 +123,11 @@ automatically; add any others under `data.proposals.labels`.
 |---|---|---|
 | `articles` | `articles/<year>.parquet` | the sample's news rows with their GLiNER spans, offsets checked against `text` |
 | `treatments` | `texts/<year>.parquet` | every mask and counterfactual of every article × firm: text, hash, edits, neighbour |
+| `calibration` | `texts/calibration.parquet` | every firm of the sample written into host articles (only if `cal` is a treatment) |
 | `neutering` | `neutering/<year>.parquet` | entity neutering by the configured LLM (only if `en` is a treatment) |
 | `events` | `events/<year>.parquet` | day 0, day 1, abnormal and excess returns over the event windows |
 | `staleness` | `embeddings/`, `staleness/` | cosine similarity of each article with its firm's articles of the previous 14 days (embeddings centred on the sample's mean: raw ones of any two articles have a cosine of ~0.99) |
-| `scores` | `scores/<model>__<fingerprint>/<year>/part-*.parquet` | class probabilities per distinct text, per model |
+| `scores` | `scores/<model>__<fingerprint>/<year>/part-*.parquet` | class probabilities per distinct text, per model (`<year>` = `calibration` for the calibration texts) |
 | `identification` | `identification/<llm>.parquet` | can an LLM name the firm from each treatment (a sample of rows) |
 | `diagnostics` | `diagnostics/` | embeddings of each treatment (distortion and sector probes) |
 
@@ -129,6 +174,24 @@ The notebooks only read stored results and never load a model.
 - the lookahead difference-in-differences;
 - the effect of the staleness filter.
 
+**Mechanisms and robustness** (`04`; `--notebook 04_mechanisms`, from the stored scores):
+- the identity component: the return on the counterfactual's score and on what the name adds (original −
+  counterfactual), and how that changes at each model's cutoff;
+- the lookahead DiD by news coverage of the firm (terciles);
+- how many neighbours the average needs (K = 1 … k) and the nearest against farther neighbours;
+- the random-firm placebo against the neighbour swap (Jeffreys divergence, information, identity left);
+- robustness: excess returns, other windows, single-firm articles, articles every model reads whole, one article
+  per firm-event, without stale news.
+
+**Calibration** (`05`; `--notebook 05_calibration`, on either sample):
+- the batch and its cost against the counterfactuals;
+- the offsets' size, reliability and agreement across models;
+- how much of what a swap removes is a per-firm constant;
+- calibrated scores against original and counterfactual: information, lookahead DiD, the share of the lookahead
+  that calibration removes;
+- how large a batch is needed;
+- portfolios on calibrated scores (full sample).
+
 **Entities** (`03`; `python run.py report --sample event_study --notebook 03_entity_matching`, no models):
 - how likely each mention (ORG, RIC, person, place) can be matched to a factset ticker through the entity lists, and
   how often such a match names a firm the article tags;
@@ -166,7 +229,9 @@ python run.py report --sample event_study --notebook 03_entity_matching   # held
   articles).
 - **Zero-shot LLMs.** They run in float32, so a score does not depend on its batch: 4B parameters = 16 GB.
   - At ~1,000 tokens per article this is roughly 10–30 texts per second.
-  - The event study scores about 1 + 3 masks + 3 × k + 1 texts per article × firm (k = 5: 20).
+  - The event study scores about 1 + 3 masks + 4 × k texts per article × firm (k = 5: 24, with the placebo).
+  - The calibration adds firms × `calibration.per_firm` texts per model (e.g. 2,000 firms × 50 = 100,000), whatever
+    the number of articles. Lower `per_firm` to bound it; notebook 05 shows how much smaller a batch would do.
   - Use `--max-params` or `enabled: false` to bound it.
 - **Entity neutering.** The LLM rewrites whole articles (bfloat16, batched): seconds per article. It runs only in
   the event study.
@@ -213,7 +278,9 @@ fincf/
   interfaces/      how data and models enter: news.py (MRN), entities.py (GLiNER proposals, entity lists,
                    neighbourhoods, sectors), returns.py (wide returns, factors), models/ (classifiers, zero-shot LLMs,
                    ChronoGPT), embeddings.py (frozen encoders)
-  counterfactuals.py  linking mentions to the focal firm, masks, neighbour counterfactuals
+  counterfactuals.py  linking mentions to the focal firm, masks, neighbour counterfactuals, the random placebo
+  calibration.py   per-firm name offsets from host articles (host + firm fit, empirical-Bayes shrinkage), `cal`
+  precomputed.py   imports counterfactuals and scores computed outside the pipeline (sample `precomputed`)
   linking.py       matching any mention to factset tickers through the entity lists; link evaluation
   spans.py         validated labels, lexicon, proposal layers, GLiNER fine-tuning and proposals, span evaluation
   neutering.py     entity neutering (the authors' prompts and rules), for any local chat model
@@ -223,7 +290,7 @@ fincf/
   stats.py, portfolio.py, tables.py   estimators, portfolio sorts, LaTeX tables
   store.py         keys and atomic writes of stored results
   smoke.py         does everything load and run on this machine
-notebooks/         00_explore, 01_event_study, 02_portfolios, 03_entity_matching
+notebooks/         00_explore, 00_precomputed, 01_event_study, 02_portfolios, 03_entity_matching, 04_mechanisms, 05_calibration
 labeler/           the span and link labeller (Streamlit + plain HTML/CSS/JS)
 tests/             pytest; tests/synthetic.py writes inputs in your files' formats (for the tests; never for results)
 docs/              STUDY.md (design, hypotheses, decision rules); PAPER.md, draft.md (write-ups of the earlier studies)

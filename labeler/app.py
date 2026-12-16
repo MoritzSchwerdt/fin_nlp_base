@@ -21,7 +21,7 @@ import fincf  # noqa: E402
 from fincf import counterfactuals as C  # noqa: E402
 from fincf import spans  # noqa: E402
 from fincf.linking import Index  # noqa: E402
-from fincf.pipeline import Sample, local_time  # noqa: E402
+from fincf.pipeline import NOT_TEXTS, Sample, local_time, pools  # noqa: E402
 
 st.set_page_config(page_title="FinCF labels", layout="wide")
 labeler = components.declare_component("labeler", path=str(Path(__file__).resolve().parent / "web"))
@@ -206,10 +206,10 @@ def treatments_tab():
     aid = st.selectbox("Article", sorted(labelled))
     r = labelled[aid]
     firm = st.selectbox("Focal firm", r["firms"] or ["(none tagged)"])
-    nbs, _ = S.source("neighbors").lookup([firm], [local_time([by_id.loc[aid, "timestamp"]])[0]])
-    want = [t for t in S.wanted if t != "en"]
+    want = [t for t in S.wanted if t not in NOT_TEXTS]
+    nbs, _, rnd = pools(S, pd.DataFrame({"article_id": [aid], "firm": [firm], "timestamp": [by_id.loc[aid, "timestamp"]]}), want)
     st.caption("The treatments of the pipeline built on the validated spans (the pipeline itself uses the GLiNER proposals).")
-    for x in C.treat(r["text"], r["spans"], E.resolve(firm), nbs[0], set(r["firms"]), E, S.T, want, key=aid):
+    for x in C.treat(r["text"], r["spans"], E.resolve(firm), nbs[0], set(r["firms"]), E, S.T, want, key=aid, random=rnd[0]):
         st.markdown(f"**{x['treatment']}{'' if x['k'] == 0 else ' #' + str(x['k'])}**{' · neighbour ' + x['neighbor'] if x['neighbor'] else ''}")
         st.text(x["text"][:3000])
         if x["edits"]:

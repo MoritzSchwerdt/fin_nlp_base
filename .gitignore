@@ -8,6 +8,7 @@ data/input/
 # stored results of the samples (python run.py clean --sample S --yes); recomputable from the inputs and models
 data/event_study/
 data/full/
+data/precomputed/
 # smoke.csv, run manifest; the models' own memo (neutering generations)
 data/results/
 data/cache/

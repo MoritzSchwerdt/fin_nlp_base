@@ -5,6 +5,7 @@ computed from other inputs or settings (fincf.store); an interrupted run resumes
   articles/<year>.parquet      the sample's news rows with their GLiNER spans, offsets checked against the text
   texts/<year>.parquet         the treatments of every article x firm (fincf.counterfactuals): text, hash h, edits,
                                neighbour
+  texts/calibration.parquet    if `cal` is a treatment: every firm written into host articles (fincf.calibration)
   neutering/<year>.parquet     entity neutering of every article x firm, if `en` is a treatment: text, rounds, LLM
                                calls and tokens, seconds; neutering_log/: every masking / paraphrasing step
   events/<year>.parquet        day 0, day 1 and the cumulative abnormal (ab_*) and excess (ex_*) returns over the
@@ -14,17 +15,20 @@ computed from other inputs or settings (fincf.store); an interrupted run resumes
                                articles of the previous `staleness.days` days, and how many there were
   scores/<model>__<fingerprint>/<year>/part-*.parquet   class probabilities per distinct text (h); a text scored for
                                another sample with the same model and settings is copied, not recomputed
+                               (<year> = calibration: the calibration texts)
   identification/<llm>.parquet whether an LLM names the firm from each treatment of a sample of article x firm rows
   diagnostics/rows.parquet, diagnostics/<encoder>.npz   embeddings of each treatment of a sample of rows
   cost.json, meta.json         seconds per article for every treatment and model; the design, inputs and models
 
-Stages: articles -> treatments -> neutering -> events -> staleness -> scores -> identification -> diagnostics; each
+Stages: articles -> treatments -> calibration -> neutering -> events -> staleness -> scores -> identification ->
+diagnostics; each
 reads only the stored outputs of earlier stages. The results stage (fincf.analysis, notebooks) never loads a model.
 """
 import copy
 import json
 import shutil
 import time
+import zlib
 
 import numpy as np
 import pandas as pd
@@ -32,11 +36,13 @@ import pandas as pd
 import fincf
 from fincf import counterfactuals as C
 from fincf import events as V
+from fincf import precomputed as PC
 from fincf import store
-from fincf.interfaces import source
+from fincf.interfaces import file_id, source
 from fincf.interfaces.models.base import CLASSES, _key
 
-STAGES = ["articles", "treatments", "neutering", "events", "staleness", "scores", "identification", "diagnostics"]
+STAGES = ["articles", "treatments", "calibration", "neutering", "events", "staleness", "scores", "identification", "diagnostics"]
+NOT_TEXTS = ("en", "cal")   # treatments not made by fincf.counterfactuals.treat (an LLM's rewrite; a score correction)
 
 
 def _texts_schema():
@@ -62,6 +68,7 @@ class Sample:
         self.N = {**cfg.get("neutering", {}), **q.get("neutering", {})}
         self.I = {**cfg.get("identification", {}), **q.get("identification", {})}
         self.D = {**cfg.get("diagnostics", {}), **q.get("diagnostics", {})}
+        self.Cal = {**cfg.get("calibration", {}), **q.get("calibration", {})}
         self.out = fincf.path(self.P["out"]) / ("quick" if quick else "")
         self.wanted = list(self.P["treatments"])
         self._src = {}
@@ -80,9 +87,12 @@ class Sample:
     def key(self, stage):
         fp = lambda role: self.source(role).fingerprint() if self.available(role) else None
         q = self.cfg.get("quick", {}) if self.quick else {}
-        art = store.key("articles", fp("news"), fp("proposals"), q.get("articles"), q.get("seed"))
+        art = store.key("articles", fp("news"), fp("proposals"), q.get("articles"), q.get("seed"),
+                        *([file_id(PC.spec(self)["counterfactuals"])] if self.P.get("precomputed") else []))
         return {"articles": lambda: art,
-                "treatments": lambda: store.key(art, fp("entities"), fp("neighbors"), self.T, [t for t in self.wanted if t != "en"]),
+                "treatments": lambda: store.key(art, *(PC.key(PC.spec(self), self.wanted) if self.P.get("precomputed") else
+                                                       (fp("entities"), fp("neighbors"), self.T, [t for t in self.wanted if t not in NOT_TEXTS]))),
+                "calibration": lambda: store.key(art, fp("entities"), self.Cal),
                 "neutering": lambda: store.key(art, fp("entities"), fp("sectors"), self.N),
                 "events": lambda: store.key(art, fp("returns"), self.cfg["event_study"]["windows"]),
                 "staleness": lambda: store.key(art, self.cfg["staleness"]["encoder"], self.cfg["staleness"]["days"], "centred"),
@@ -92,6 +102,10 @@ class Sample:
 
     def path(self, stage, year):
         return self.out / stage / f"{year}.parquet"
+
+    def text_parts(self):
+        """The parts of the texts to score: the years, and `calibration` where its texts exist."""
+        return self.years() + (["calibration"] if "cal" in self.wanted and self.path("texts", "calibration").exists() else [])
 
     def years(self):
         done = store.read_json(self.out / "articles" / "_done.json")
@@ -147,15 +161,16 @@ def local_time(ts):
 
 # ---------------------------------------------------------------- stages
 def articles(S, force=False):
-    """The sample's news rows (a random subset of articles in a quick run), split by year, with their spans."""
+    """The sample's news rows (a random subset of articles in a quick run), split by year, with their spans. A sample
+    with `precomputed` counterfactuals: the articles they cover."""
     done, k = S.out / "articles" / "_done.json", S.key("articles")
     if not force and store.fresh(done, k):
         return
     news, props = S.source("news"), S.source("proposals")
-    ids = None
+    ids = np.asarray(PC.article_ids(PC.spec(S))) if S.P.get("precomputed") else None
     if S.quick:
         q = S.cfg["quick"]
-        every = pd.concat([b.article_id for b in news.batches(["article_id"])]).unique()
+        every = ids if ids is not None else pd.concat([b.article_id for b in news.batches(["article_id"])]).unique()
         ids = np.random.default_rng(q.get("seed", 0)).choice(np.sort(every), min(q["articles"], len(every)), replace=False)
     tmp = S.out / "articles" / "_split"
     shutil.rmtree(tmp, ignore_errors=True)
@@ -182,22 +197,44 @@ def articles(S, force=False):
     store.save_json(done, {"years": sorted(stats), "stats": stats}, k)
 
 
+def random_pool(universe, date, key, k):
+    """Candidates of the random placebo for one article x firm: up to 20 k firms of the universe of the neighbourhood
+    date (Neighbors.universe), in an order fixed by `key` (article|firm). None of the firm's neighbours is used."""
+    u = universe.get(pd.Timestamp(date)) if universe is not None and date == date else None
+    if u is None or not len(u):
+        return ()
+    return u[np.random.default_rng(zlib.crc32(key.encode())).choice(len(u), min(len(u), 20 * k), replace=False)]
+
+
+def pools(S, A, wanted):
+    """Per row of A: (neighbours by rank, neighbourhood date, random-placebo candidates)."""
+    NB = S.source("neighbors")
+    nbs, ndate = NB.lookup(A.firm.values, local_time(A.timestamp).values)
+    cf = S.T["counterfactuals"]
+    U = NB.universe() if any(C.cf_spec(cf[t])[1] == "random" for t in wanted if t in cf) else None
+    rnd = [random_pool(U, d, f"{a}|{f}", S.T["k"]) for a, f, d in zip(A.article_id, A.firm, ndate)]
+    return nbs, ndate, rnd
+
+
 def treatments(S, force=False):
-    """Masks and counterfactuals of every article x firm (fincf.counterfactuals.treat)."""
-    k, wanted = S.key("treatments"), [t for t in S.wanted if t != "en"]
+    """Masks and counterfactuals of every article x firm (fincf.counterfactuals.treat); a sample with `precomputed`
+    counterfactuals imports them instead (fincf.precomputed)."""
+    if S.P.get("precomputed"):
+        return PC.texts(S, force)
+    k, wanted = S.key("treatments"), [t for t in S.wanted if t not in NOT_TEXTS]
     todo = [y for y in S.years() if force or not store.fresh(S.path("texts", y), k)]
     if not todo:
         return
-    E, NB = S.entities(), S.source("neighbors")
+    E = S.entities()
     for y in todo:
         A = S.read("articles", [y])
-        nbs, ndate = NB.lookup(A.firm.values, local_time(A.timestamp).values)
+        nbs, ndate, rnd = pools(S, A, wanted)
         tagged = A.groupby("article_id").firm.agg(set)
         rows, n, t0 = [], 0, time.time()
         with store.Writer(S.path("texts", y), TEXTS, k) as w:
-            for i, (r, nb, nd) in enumerate(zip(A.itertuples(index=False), nbs, ndate)):
+            for i, (r, nb, nd, rn) in enumerate(zip(A.itertuples(index=False), nbs, ndate, rnd)):
                 fk = E.resolve(r.firm, getattr(r, "permid", None))
-                for x in C.treat(r.text, json.loads(r.spans), fk, nb, tagged[r.article_id] | {fk}, E, S.T, wanted, key=r.article_id):
+                for x in C.treat(r.text, json.loads(r.spans), fk, nb, tagged[r.article_id] | {fk}, E, S.T, wanted, key=r.article_id, random=rn):
                     rows.append(dict(article_id=r.article_id, firm=r.firm, neighborhood=nd, **x))
                 if len(rows) >= 100_000 or i == len(A) - 1:   # written in chunks: a year of full articles exceeds memory
                     T = pd.DataFrame(rows)
@@ -211,16 +248,65 @@ def treatments(S, force=False):
 
 def bench(S, A, n=500):
     """Seconds per article x firm row of each span-based treatment alone (no model; CPU), on up to n rows."""
-    E, NB = S.entities(), S.source("neighbors")
-    A = A.head(n)
-    nbs, _ = NB.lookup(A.firm.values, local_time(A.timestamp).values)
+    E, A = S.entities(), A.head(n)
+    wanted = [t for t in S.wanted if t not in NOT_TEXTS + ("original",)]
+    nbs, _, rnd = pools(S, A, wanted)
     tagged, out = A.groupby("article_id").firm.agg(set), {}
-    for t in [t for t in S.wanted if t not in ("en", "original")]:
+    for t in wanted:
         t0 = time.time()
-        for r, nb in zip(A.itertuples(index=False), nbs):
-            C.treat(r.text, json.loads(r.spans), r.firm, nb, tagged[r.article_id], E, S.T, [t], key=r.article_id)
+        for r, nb, rn in zip(A.itertuples(index=False), nbs, rnd):
+            C.treat(r.text, json.loads(r.spans), r.firm, nb, tagged[r.article_id], E, S.T, [t], key=r.article_id, random=rn)
         out[t] = (time.time() - t0) / max(len(A), 1)
     S.cost(seconds_per_row=out)
+
+
+def _cal_schema():
+    import pyarrow as pa
+    s, i = pa.string(), pa.int64()
+    return pa.schema([("article_id", s), ("host_firm", s), ("firm", s), ("j", i), ("text", s), ("n_edits", i), ("h", s)])
+
+
+def calibration(S, force=False):
+    """The texts of the per-firm calibration (treatment `cal`; fincf.calibration): `calibration.hosts` random articles
+    that tag one firm and name it, every firm of the sample written into `per_firm` of them. The stage `scores`
+    scores them; the results stage fits the offsets."""
+    if "cal" not in S.wanted:
+        return
+    from fincf import calibration as CAL
+    f, k = S.path("texts", "calibration"), S.key("calibration")
+    if not force and store.fresh(f, k):
+        return
+    E, P, t0 = S.entities(), S.Cal, time.time()
+    labels = P.get("labels", ["ORG", "RIC", "PERS"])
+    R = S.read("articles", columns=["article_id", "firm", "permid"])
+    R["key"] = [E.resolve(a, b) for a, b in zip(R.firm, R.permid if "permid" in R else [None] * len(R))]
+    single = R.groupby("article_id").firm.transform("size").values == 1
+    cand = R[single & R.key.map(E.has).values].sample(frac=1, random_state=P.get("seed", 0))
+    cand = cand.head(5 * P["hosts"]).set_index("article_id").key
+    hosts = []
+    for y in S.years() if len(cand) else ():
+        A = pd.read_parquet(S.path("articles", y), columns=["article_id", "text", "spans"], filters=[("article_id", "in", list(cand.index))])
+        for a, t, sp in A.itertuples(index=False):
+            focal = [s for s in E.focal(cand[a], t, json.loads(sp)) if s["label"] in labels]
+            if any(s["label"] == "ORG" for s in focal):
+                hosts.append(dict(article_id=a, firm=cand[a], text=t, focal=focal, order=cand.index.get_loc(a)))
+    H = pd.DataFrame(hosts).sort_values("order").head(P["hosts"]) if hosts else pd.DataFrame(columns=["article_id", "firm", "text", "focal"])
+    firms = dict(R[R.key.map(E.has).values].drop_duplicates("firm")[["firm", "key"]].itertuples(index=False))
+    n, rows, per = 0, [], {}
+    with store.Writer(f, _cal_schema(), k) as w:
+        for x in CAL.texts(H, firms, E, labels, P["per_firm"], P.get("seed", 0)):
+            rows.append(x)
+            per[x["firm"]] = x["j"]
+            if len(rows) >= 50_000:
+                w.write(pd.DataFrame(rows).assign(h=lambda d: d.text.map(_key)))
+                n, rows = n + len(rows), []
+        if rows:
+            w.write(pd.DataFrame(rows).assign(h=lambda d: d.text.map(_key)))
+            n += len(rows)
+    short = sum(v < P["per_firm"] for v in per.values()) + len(firms) - len(per)
+    S.cost(calibration=dict(hosts=len(H), firms=len(firms), texts=n, seconds=time.time() - t0, firms_short=short))
+    print(f"  calibration: {len(H):,} hosts, {len(firms):,} firms -> {n:,} texts ({short:,} firms in fewer than "
+          f"{P['per_firm']} hosts) in {time.time() - t0:.0f}s", flush=True)
 
 
 def neutering(S, force=False):
@@ -332,13 +418,16 @@ def stored_scores(d, pattern="*/part-*.parquet", columns=None):
 def scores(S, models, force=False, chunk=20_000):
     """Class probabilities of every distinct text of the sample, per sentiment model, in parts of `chunk` texts. A text
     already scored by the same model with the same settings for another sample (or its quick run) is copied, not
-    recomputed."""
+    recomputed. A sample with `precomputed` scores imports them first (fincf.precomputed); `models` then score the same
+    texts too."""
+    if S.P.get("precomputed"):
+        PC.scores(S, force)
     for m in models:
         d, t_all, n_all = score_dir(S, m), 0.0, 0
         if force:
             shutil.rmtree(d, ignore_errors=True)
         known = None
-        for y in S.years():
+        for y in S.text_parts():
             yd = d / str(y)
             done = set(stored_scores(yd, "part-*.parquet", ["h"]).h)
             n, reused = len(list(yd.glob("part-*.parquet"))) if yd.exists() else 0, 0
@@ -426,8 +515,8 @@ def run(cfg, sample, quick=False, models=None, max_params=None, stages=None, for
     sentiment models (default: the sample's `models`, else every enabled one)."""
     from fincf.interfaces import models as M
     S = Sample(cfg, sample, quick)
-    names = models if models else S.P.get("models")
-    ms = M.load(cfg, names, max_params)
+    names = models if models is not None else S.P.get("models")
+    ms = M.load(cfg, names, max_params) if names is None or len(names) else []   # `models: []`: none
     for st in stages or STAGES:
         if st not in STAGES:
             raise ValueError(f"unknown stage {st!r}; stages: {STAGES}")
@@ -437,13 +526,15 @@ def run(cfg, sample, quick=False, models=None, max_params=None, stages=None, for
         print(f"== {st} done in {time.time() - t0:.0f}s", flush=True)
     meta = store.read_json(S.out / "meta.json")
     meta.update(sample=sample, quick=quick, treatments=S.wanted, design={"treatments": S.T, "neutering": S.N,
-                "identification": S.I, "diagnostics": S.D, "event_study": cfg["event_study"], "staleness": cfg["staleness"]},
+                "identification": S.I, "diagnostics": S.D, "calibration": S.Cal, "event_study": cfg["event_study"],
+                "staleness": cfg["staleness"]},
                 inputs={r: S.source(r).fingerprint() if S.available(r) else None
                         for r in ("news", "proposals", "entities", "neighbors", "sectors", "returns", "factors")},
                 written=time.strftime("%Y-%m-%d %H:%M:%S"))
     if stages is None or "scores" in stages:   # the models scored so far, by name (a rerun with other models adds them)
-        meta["models"] = {**meta.get("models", {}), **{m.name: dict(family=m.family, params=m.params, kind=m.kind,
-                          cutoff=str(m.cutoff) if m.cutoff else None, revision=m.spec.get("revision"), scores=score_dir(S, m).name)
-                          for m in ms}}
+        old = meta.get("models", {})   # context: tokens the model read (known once it was loaded)
+        meta["models"] = {**old, **{m.name: dict(family=m.family, params=m.params, kind=m.kind,
+                          cutoff=str(m.cutoff) if m.cutoff else None, revision=m.spec.get("revision"), scores=score_dir(S, m).name,
+                          context=getattr(m, "context", None) or old.get(m.name, {}).get("context")) for m in ms}}
     store.save_json(S.out / "meta.json", {k: v for k, v in meta.items() if k != "key"})
     return S

@@ -1,20 +1,23 @@
 """Command line (README.md). Every step stores its results and a rerun computes only what is missing.
 
     python run.py explore [--sample S]     notebooks/00_explore.ipynb on the raw inputs: formats, coverage,
-                                           plausibility, example treatments (no model; minutes)
+                                           plausibility, example treatments (no model; minutes); for a sample with
+                                           `precomputed` scores also notebooks/00_precomputed: checks them and imports
+                                           them (stages articles, treatments, events, scores; no model)
     python run.py smoke [--only NAME ...]  does every enabled model load and score here, every encoder embed, the
                                            neutering LLM generate? -> data/results/smoke.csv
     python run.py experiments --sample S   compute stage (fincf/pipeline.py) -> <out of S>/
         --quick                            a random subset (config `quick`), outputs in <out>/quick: run this first
-        --stages ST [...]                  some stages: articles treatments neutering events staleness scores
-                                           identification diagnostics
+        --stages ST [...]                  some stages: articles treatments calibration neutering events staleness
+                                           scores identification diagnostics
         --force ST [...]                   recompute these stages although they are stored
         --models NAME [...]                these sentiment models (default: the sample's `models`, else every enabled)
         --max-params P                     skip models with more parameters
     python run.py report --sample S       the sample's notebook (event_study: 01_event_study, full: 02_portfolios),
                                            executed headless on the stored results: tables (LaTeX, csv), figures
         --quick                            on the quick outputs
-        --notebook NAME                    another notebook on the sample, e.g. 03_entity_matching (no models)
+        --notebook NAME                    another notebook on the sample: 03_entity_matching, 04_mechanisms,
+                                           05_calibration
     python run.py label                    the span labeller (streamlit, labeler/): review and correct the proposals of
                                            an article, link mentions to firms -> labeler.labels
     python run.py finetune [--all]         GLiNER fine-tuned on the validated labels (without the held-out share
@@ -41,7 +44,7 @@ for k, v in dict(HF_HUB_DISABLE_PROGRESS_BARS="1", TRANSFORMERS_VERBOSITY="error
 
 import fincf  # noqa: E402
 
-STAGES = ["articles", "treatments", "neutering", "events", "staleness", "scores", "identification", "diagnostics"]
+STAGES = ["articles", "treatments", "calibration", "neutering", "events", "staleness", "scores", "identification", "diagnostics"]
 
 
 def manifest(cfg, args, step, seconds):
@@ -126,7 +129,8 @@ def main():
         ap.error(f"unknown sample {args.sample!r}; config `samples`: {list(cfg['samples'])}")
     t0 = time.time()
     if args.command == "explore":
-        print("->", notebook("00_explore", {"FINCF_SAMPLE": args.sample, "FINCF_QUICK": "0"}))
+        for name in ["00_explore"] + (["00_precomputed"] if cfg["samples"][args.sample].get("precomputed") else []):
+            print("->", notebook(name, {"FINCF_SAMPLE": args.sample, "FINCF_QUICK": "0"}))
     elif args.command == "smoke":
         from fincf.smoke import run
         run(cfg, args.only, args.max_params)
@@ -134,8 +138,10 @@ def main():
         from fincf.pipeline import run
         run(cfg, args.sample, args.quick, args.models, args.max_params, args.stages, set(args.force))
     elif args.command == "report":
-        print("->", notebook(args.notebook or cfg["samples"][args.sample]["notebook"],
-                             {"FINCF_SAMPLE": args.sample, "FINCF_QUICK": "1" if args.quick else "0"}))
+        name = args.notebook or cfg["samples"][args.sample]["notebook"]
+        if name == "05_calibration" and "cal" not in cfg["samples"][args.sample]["treatments"]:
+            sys.exit(f"05_calibration needs the treatment `cal` (its texts scored by each model); sample {args.sample} has none")
+        print("->", notebook(name, {"FINCF_SAMPLE": args.sample, "FINCF_QUICK": "1" if args.quick else "0"}))
     elif args.command == "label":
         subprocess.run([sys.executable, "-m", "streamlit", "run", str(fincf.ROOT / "labeler" / "app.py")], check=False)
         return

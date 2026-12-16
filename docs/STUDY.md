@@ -68,6 +68,19 @@ firm-event.
 | `cf_entity` (**primary**) | + its persons | the neighbour's persons; people of other firms where it has fewer |
 | `cf_all` | + its places | the neighbour's places |
 | `en` | what an LLM finds identifying | entity neutering, ≤ 8 rounds |
+| `cf_random` (placebo) | as `cf_entity` | k random firms with a neighbourhood on the article's date, none of them a neighbour |
+| `cal` | nothing in the text | the original's score with its firm's name offset taken out (below) |
+
+- **Calibration** (`cal`, fincf/calibration.py).
+  - *Batch.* `calibration.hosts` = 1,000 random articles of the sample that tag one firm and name it. Every firm of
+    the sample is written into `per_firm` = 50 of them, a random subset fixed per firm, with the swap of `cf_entity`.
+  - *Offsets.* Fit log-odds log P(pos) − log P(neg) = host effect + firm effect on these texts. The firm effect,
+    centred on the mean firm, is the firm's offset: what the model adds for the name with the content held fixed.
+    Offsets are shrunk by empirical Bayes (var(b) / (var(b) + var(e) / n_firm)).
+  - *Calibrated score.* `cal` subtracts the firm's shrunk offset from the original's log-odds and keeps P(neutral).
+  - *Cost and scope.* The cost is fixed at firms × per_firm texts per model. No return enters. A constant per firm
+    can remove a name prior, including one learnt from the firm's later fortunes, but not the memory of a specific
+    event. Comparing `cal` with `cf_entity` therefore decomposes the lookahead.
 
 - **Focal mentions.** A mention counts as the focal firm's when it matches the firm's precomputed entity lists:
   a GLiNER span with a matching name key, or an exact match of a name, RIC or person missed by GLiNER. A surface
@@ -113,6 +126,14 @@ firm-event.
 - **Lookahead** is the part of the original's edge that exists only before the cutoff. A difference-in-differences
   around the cutoff takes out what is constant: the treatment's information loss and the general difficulty of the
   period (H5, P3).
+- **Twin models** (precomputed `<base>_is` / `<base>_oos`: the same model trained on text up to after the events and
+  up to before them) give a second design on the *same* events: [slope(original) − slope(counterfactual)] of the
+  twin trained after minus that of the twin trained before (`analysis.lookahead_twins`). It holds the events fixed
+  and varies what the model can remember. Its remaining confounder is that the later twin saw more text overall:
+  that raises both of its slopes, which the difference within each twin takes out, but not a gain that only
+  named firms enjoy for reasons other than memory of the outcome. In the earlier event study (2014–2019) the twins
+  are the 2019 and 2013 vintages of each point-in-time model; models without such vintages (FinBERT, ModernFinBERT)
+  count as in-sample and enter the information tables only.
 - **Identity left** is measured directly (H1). A treatment that leaves the firm recognisable cannot remove lookahead.
 - **Distortion**: a probe that tells placeholders from real text, and a large Jeffreys divergence with no change in
   the economics, show that a model reads the treated text as different text (H6). This is not lookahead removal.
@@ -134,12 +155,31 @@ primary outcome is CAR[0,1].
 | P1 | Sentiment predicts day +1 | t of the original long-short > 2 for most models |
 | P2 | The counterfactual keeps the signal | after the cutoff: CI of Sharpe(`primary`) − Sharpe(`original`) includes 0 or lies above it, for most models with ≥ 250 days |
 | P3 | Lookahead in the portfolios | DiD of Sharpe differences above 0 for most models with ≥ 250 days on each side |
+| M1 | The name itself carries the lookahead | in CAR = b_cf z(s_cf) + b_id z(s_orig − s_cf) + post × (…), the change of b_id after the cutoff < 0 with t < −1.96, for most models with ≥ 300 events on each side |
+| M2 | Stronger for firms a model knows well | DiD(H5) of the most-covered tercile of firms minus the least-covered: interval above 0, for most models |
+| M4a | Random firms distort more than neighbours | Jeffreys J(`cf_random`) − J(`primary`): interval above 0 (bootstrap over articles), for most models |
+| M4b | Neighbours keep more information than random firms | after the cutoff: slope(`primary`) − slope(`cf_random`) interval above 0, for most models with ≥ 300 events |
+| C1 | Name offsets are measurable | split-half reliability ≥ 0.5, for most models |
+| C2 | They capture what a swap removes | corr(s_orig − s_cal, s_orig − s_primary) over swapped articles: interval above 0 (bootstrap over firms), for most models |
+| C3 | Calibration keeps the information | after the cutoff: slope(`cal`) − slope(`original`) interval includes 0 or lies above it, for most models with ≥ 300 events |
+| C4 | Calibration removes lookahead | DiD [slope(`original`) − slope(`cal`)] before minus after: interval above 0, for most models with ≥ 300 events on each side |
+| C5 | Calibration is cheap | calibration texts ≤ 10 % of the counterfactual texts (rows × draws of `primary`) on the full dataset |
+
+Descriptive, without a decision rule (notebooks 04 and 05):
+- results by the number of draws averaged (K = 1 … k) and by draw (nearest to farthest neighbour);
+- the share DiD(`cal`) / DiD(`primary`);
+- calibration by batch size;
+- robustness of the main contrast and the DiD to excess returns, other windows, single-firm articles, articles
+  every model reads whole (≤ 512 tokens), one article per firm-event, and the staleness filter.
 
 ## 6. Threats and limitations
 
 - **Cutoffs.** For most models the cutoff is an upper bound (release date). "After" is then clean, but "before"
   mixes periods the model saw with periods it did not, which biases the DiD towards 0. Models whose cutoff lies
   after the last event (Qwen3, if MRN ends before 2025) give no DiD; for them only H1–H4 and H6 are testable.
+- **Twins' cutoffs.** The twin design needs every event before the later twin's cutoff and after the earlier
+  twin's; `00_precomputed` checks both against the article dates. A twin whose training data end inside the event
+  period mixes both cases, like a release-date cutoff.
 - **Neighbours and sectors.** FF5 + momentum neighbours need not share the firm's sector. A swap to another sector
   changes economic content (an oil major's "crude prices" now attached to a bank). The sector probe measures how
   much sector information the texts keep; ranks within the same sector are not enforced. If sector loss is large,
@@ -160,6 +200,14 @@ primary outcome is CAR[0,1].
 - **Entity neutering** runs here with Qwen3-4B-Instruct on full articles, not with the authors' GPT-5 nano.
   Identification by a 4B model is weaker, so neutering may stop early. The larger Qwen3-8B identifier in H1 shows by
   how much.
+- **Identity component after the cutoff.** s_orig − s_cf can predict returns after a model's cutoff without any
+  lookahead: the model's view of a firm formed from earlier text is information a trader had. M1 therefore tests the
+  *change* at the cutoff, not the level.
+- **Calibration hosts.** The offsets are measured on 1,000 host articles. A name may read differently in other
+  content, so C2 checks the offsets against each article's own swap. The hosts are articles of the same sample;
+  no return enters the fit, so there is no outcome leakage.
+- **The placebo's universe.** Random firms come from the firms with a neighbourhood on the article's date
+  (point-in-time). They qualify as neighbours do, so both swaps edit the same mentions.
 - **Many tests.** Seven models × eight treatments × several windows. The decision rules above use one primary
   treatment, one primary outcome and a majority rule; everything else is descriptive.
 - **The event-study subsample** is whatever `samples.event_study.news` contains. Its selection rule must be
@@ -179,6 +227,12 @@ primary outcome is CAR[0,1].
   interpreting anything else.
 - **H2 not supported.** The swap itself destroys information, for example through sector changes. Then the sector
   results decide whether same-sector neighbourhoods would fix it.
+- **Calibration (C1–C5).** If a fixed batch removes most of the counterfactual's DiD (C4, share near 1), the
+  practical remedy for large corpora is calibration. The counterfactual is then the tool that validates it. If C1
+  and C2 hold but C4 fails while H5 holds, the lookahead is memory of specific events rather than a name prior: only
+  per-article swaps remove it. That decomposition is a contribution either way.
+- **M4 not supported** (random firms do as well as neighbours). Comparability does not matter for sentiment scoring.
+  The method then needs no neighbourhoods, which simplifies it; this should be reported as such.
 
 ## 8. What the earlier studies covered, and what is carried over
 
@@ -188,10 +242,10 @@ MRN only the comparison with entity neutering is carried over in full.
 | earlier study | question | on MRN now |
 |---|---|---|
 | 1 labelled corpora (P1–P5) | name effects against gold sentiment; mask distortion; content probes; counterfactual fine-tuning | distortion only (probe AUC, Jeffreys divergence); MRN has no gold sentiment |
-| 2 matched swaps (M1–M7) | comparable-firm swaps as valid instruments; do models price characteristics; name priors | neighbour swaps, but no near-vs-far or characteristic-response test |
-| 3 models and size (S1–S5) | size, attributions, how many swaps, template priors, Claude | several models, no size analysis; draws per article are stored, so "how many swaps" can be added without recomputing |
-| 4 return pilot (R1–R5) | headline embeddings (ridge) and returns; Sharpe differences; lookahead through vintages | sentiment portfolios and Sharpe differences; lookahead through model cutoffs instead of vintages; no embedding ridge |
-| 5 remedies (D1–D4) | counterfactual fine-tuning, per-firm calibration | not carried over |
+| 2 matched swaps (M1–M7) | comparable-firm swaps as valid instruments; do models price characteristics; name priors | neighbour swaps; near vs far as nearest vs farther draw and the random-firm placebo (notebook 04); name priors as calibration offsets (notebook 05); no characteristic-response test |
+| 3 models and size (S1–S5) | size, attributions, how many swaps, template priors, Claude | several models, no size analysis; how many swaps (notebook 04); template priors as host-based offsets (notebook 05) |
+| 4 return pilot (R1–R5) | headline embeddings (ridge) and returns; Sharpe differences; lookahead through vintages | sentiment portfolios and Sharpe differences; lookahead through model cutoffs instead of vintages; the identity component (notebook 04); no embedding ridge |
+| 5 remedies (D1–D4) | counterfactual fine-tuning, per-firm calibration | per-firm calibration carried over (notebook 05, on MRN hosts, judged on returns); no fine-tuning |
 | 6 neutering (N1–N6, E1) | what counterfactuals and neutering keep, remove, cost | carried over: information via returns (not gold labels); sector (with a sectors file); mask ladder; probe AUC; identification; cost; lookahead DiD |
 
 The earlier studies of this repository (open labelled corpora, matched firm swaps, model scaling, a return pilot on
