@@ -1,66 +1,43 @@
-"""Dated, firm-tagged news: the headlines of the return study, and the names firms go by in the news.
+"""News: one row per article x tagged firm, as in Reuters Machine Readable News (MRN) flattened to parquet.
 
-Contract (one row per story x tagged firm):
-  date   publication time, in UTC or US-Eastern time (a zone earlier than US-Eastern dates late stories a day
-         early). The study takes its calendar day d and the close-to-close return of the first trading day *after*
-         d (fincf.interfaces.returns.align). That return starts at the last close up to d, so it starts after the story only if
-         d is a trading day and the story appeared before the close (16:00 US-Eastern); after-close, weekend and
-         holiday stories are matched to a return that began before them (exact stamps can avoid it, date-only
-         stamps such as FNSPID's only for weekends and holidays).
-  text   the headline as published (the counterfactuals edit it)
-  firm   the tagged firm as a ticker of the firm universe (Firms.ticker); map other identifiers (RIC, PermID) to it
-Default (config `data.news`): FNSPID (Dong, Fan & Peng 2024), `python run.py prepare fnspid`, read as a file with
-columns {text: title, firm: symbol}. `MRN` reads Refinitiv / LSEG Machine Readable News.
+Contract (our name: what it holds; your column names in brackets are the defaults, override them with `columns`):
+  article_id   the article; shared by its rows when it tags several firms                       (article_id)
+  firm         the tagged firm: key of the returns, neighbourhoods and entity lists      (factset_identifier)
+  timestamp    publication time in UTC (tz-aware, naive meaning UTC, or a string); day 0 follows from it  (timestamp)
+  text         what the models read: title and body as in your file; GLiNER's offsets refer to it    (text)
+optional: permid, n_firms (firms the article tags; factset_identifier_count), title, body, date.
+Files larger than memory are read in batches (`batches`); the pipeline splits a sample by year once
+(fincf.pipeline, stage `articles`).
 """
-import re
-
 import pandas as pd
 
-import fincf
-from fincf.interfaces import Table, read_table, register
+from fincf.interfaces import Table, batches, register
+
+FIELDS = ["article_id", "firm", "timestamp", "text", "permid", "n_firms", "title", "body", "date"]
 
 
 @register("news", "file")
 class News(Table):
-    COLUMNS = {"date": "publication time (UTC or US-Eastern)", "text": "headline", "firm": "ticker of the tagged firm"}
+    COLUMNS = {"article_id": "article id", "firm": "factset_identifier of the tagged firm",
+               "timestamp": "publication time (UTC)", "text": "title and body"}
+    DEFAULT = {"firm": "factset_identifier", "n_firms": "factset_identifier_count"}
 
-    def load(self, years=None):
-        d = super().load()
-        d["date"] = pd.to_datetime(d.date)
-        return d[d.date.dt.year.isin(years)] if years is not None else d
+    def batches(self, select=FIELDS, ids=None, batch_size=50_000):
+        """DataFrames in our column names, restricted to the article ids `ids` if given; `timestamp` parsed to UTC,
+        `firm` and `article_id` as strings."""
+        if not self.available():
+            raise FileNotFoundError(f"data.news: no file at {self.path} (config `samples.<name>.news` or `data.news.path`)")
+        for b in batches(self.path, self.columns, select, ids, batch_size=batch_size):
+            yield self.normalise(b)
 
+    def normalise(self, b):
+        b = self.check(b) if set(self.COLUMNS) <= set(b.columns) else b
+        if "timestamp" in b:
+            b = b.assign(timestamp=pd.to_datetime(b.timestamp, utc=True, format="mixed"))
+        for c in ("article_id", "firm", "permid"):
+            if c in b:
+                b[c] = b[c].astype(str)
+        return b
 
-@register("news", "mrn")
-class MRN(News):
-    """Refinitiv / LSEG Machine Readable News, flattened to one row per news item (csv / parquet / jsonl). Default
-    field names follow the MRN archive JSON: `firstCreated` (UTC), `headline`, `subjects` (list or space-separated
-    codes; firms as RIC codes 'R:AAPL.O'), `language`, `takeSequence`. Field names differ between archive versions and
-    vendors' flattenings: map yours with `columns`, e.g. {date: versionCreated}.
-    - Keeps items in `language`, first takes only (later takes repeat or update the story), one row per tagged firm.
-    - A RIC becomes the firm key by dropping its exchange suffix ('AAPL.O' -> 'AAPL'), or through `link`, a csv
-      with columns ric, ticker (better: a RIC / PermID -> PERMNO link table from WRDS, written as ric, ticker).
-    - Timestamps are converted from UTC to US-Eastern (tz-naive), so the calendar day is the trading-calendar day."""
-    FIELDS = {"date": "firstCreated", "text": "headline", "subjects": "subjects", "language": "language", "take": "takeSequence"}
-
-    def __init__(self, path, columns=None, link=None, language="en", first_take_only=True):
-        super().__init__(path, {**self.FIELDS, **(columns or {})})
-        self.link, self.language, self.first_take_only = (fincf.path(link) if link else None), language, first_take_only
-
-    def load(self, years=None):
-        d = read_table(self.path, self.columns)
-        if self.language and "language" in d:
-            d = d[d.language == self.language]
-        if self.first_take_only and "take" in d:
-            d = d[pd.to_numeric(d["take"], errors="coerce").fillna(1) == 1]
-        d = d.assign(date=pd.to_datetime(d.date, utc=True).dt.tz_convert("America/New_York").dt.tz_localize(None))
-        subj = d.subjects.map(lambda s: list(s) if not isinstance(s, str) else s.split())
-        d = d.assign(ric=subj.map(lambda codes: [c[2:] for c in codes if str(c).startswith("R:")])).explode("ric")
-        d = d.dropna(subset=["ric"])
-        if self.link:
-            m = read_table(self.link).set_index("ric").ticker
-            d["firm"] = d.ric.map(m)
-        else:
-            d["firm"] = d.ric.map(lambda r: re.sub(r"\.[A-Z]{1,2}$", "", r))
-        d = d.dropna(subset=["firm"]).drop_duplicates(["firm", "text", "date"])
-        d = self.check(d.reset_index(drop=True))
-        return d[d.date.dt.year.isin(years)] if years is not None else d
+    def load(self, ids=None, select=FIELDS):
+        return pd.concat(list(self.batches(select, ids)), ignore_index=True)

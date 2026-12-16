@@ -6,7 +6,7 @@
 const $ = (id) => document.getElementById(id);
 const S = {
   cfg: null, labels: [], byKey: {}, byName: {}, lexicon: {},
-  doc: null, nonce: null, spans: [], tokens: [], pending: null, active: -1,
+  doc: null, nonce: null, spans: [], tokens: [], pending: null, active: -1, linkOf: {},
   undo: [], redo: [], flag: false, seconds: 0, lastInput: Date.now(), dirty: false, waiting: false,
 };
 
@@ -111,7 +111,7 @@ function addSpan(a, b, label, { all = false } = {}) {
   edit(() => {
     for (const [x, y] of ranges) {
       S.spans = S.spans.filter((sp) => !overlaps(sp, x, y));
-      const sp = { start: x, end: y, label, target: false, origin: "manual", confirmed: true };
+      const sp = { start: x, end: y, label, firm: S.linkOf[t.slice(x, y)] || "", origin: "manual", confirmed: true };
       S.spans.push(sp);
       made = made || sp;
     }
@@ -133,6 +133,19 @@ function labelKey(label, shift) {
     if (shift) addSpan(sp.start, sp.end, label, { all: true });
     else relabel(S.active, label);
   } else status("select text first (or click a span), then press a number key");
+}
+
+// The firm a mention names (factset_identifier, "" = none); every mention with the same text follows.
+function setFirm(sp, firm) {
+  const surface = S.doc.text.slice(sp.start, sp.end);
+  edit(() => {
+    for (const o of S.spans) if (o === sp || S.doc.text.slice(o.start, o.end) === surface) o.firm = firm;
+    sp.confirmed = true;
+  });
+  S.linkOf[surface] = firm;
+  S.active = S.spans.indexOf(sp);
+  render();
+  status(firm ? `“${surface}” → ${firm}` : `“${surface}” names no firm`);
 }
 
 function removeActive() {
@@ -207,9 +220,9 @@ function render() {
       if (open >= 0) html += "</mark>";
       if (i >= 0) {
         const sp = S.spans[i], L = S.byName[sp.label] || { color: "#888", key: "" };
-        const cls = ["ent", sp.confirmed ? "" : "proposed", i === S.active ? "active" : "", sp.target ? "target" : "",
+        const cls = ["ent", sp.confirmed ? "" : "proposed", i === S.active ? "active" : "", sp.firm ? "target" : "",
           !sp.confirmed && sp.score != null && sp.score < low ? "unsure" : ""].filter(Boolean).join(" ");
-        html += `<mark class="${cls}" data-i="${i}" data-tag="${esc(sp.label)}" style="--c:${L.color}" title="${esc(sp.label)}${sp.source ? " · " + esc(sp.source) : ""}${sp.score != null ? " · score " + sp.score : ""}">`;
+        html += `<mark class="${cls}" data-i="${i}" data-tag="${esc(sp.label)}" style="--c:${L.color}" title="${esc(sp.label)}${sp.firm ? " · " + esc(sp.firm) : ""}${sp.source ? " · " + esc(sp.source) : ""}${sp.score != null ? " · score " + sp.score : ""}">`;
       }
       open = i;
     }
@@ -232,12 +245,15 @@ function renderSide() {
   $("spans").innerHTML = S.spans.map((sp, i) => {
     const L = S.byName[sp.label] || { color: "#888" };
     return `<li data-i="${i}" class="${i === S.active ? "active" : ""} ${sp.confirmed ? "" : "proposed"}" style="--c:${L.color}">
-      <span class="chip">${esc(sp.label)}</span><span class="t">${sp.target ? "★ " : ""}${esc(S.doc.text.slice(sp.start, sp.end))}</span>
+      <span class="chip">${esc(sp.label)}</span><span class="t">${esc(S.doc.text.slice(sp.start, sp.end))}${sp.firm ? ` <span class="firm">→ ${esc(sp.firm)}</span>` : ""}</span>
       <span class="src">${sp.confirmed ? "" : esc(sp.source || "")}${sp.score != null && !sp.confirmed ? " " + sp.score.toFixed(2) : ""}</span></li>`;
   }).join("");
   const open = S.spans.filter((s) => !s.confirmed).length;
   $("spancount").textContent = `${S.spans.length}${open ? ` · ${open} unconfirmed` : ""}`;
   $("flag").classList.toggle("on", S.flag);
+  const act = S.active >= 0 ? S.spans[S.active] : null;   // the firm the selected span names (any factset_identifier)
+  $("linkbox").hidden = !act;
+  if (act && document.activeElement !== $("firm")) $("firm").value = act.firm || "";
   if (suggest) status(`lexicon: “${surface}” is usually ${suggest}`);
 }
 
@@ -267,8 +283,11 @@ function onRender(args, theme) {
 function loadDoc(d, lexicon) {
   S.doc = d; S.nonce = d.nonce; S.lexicon = lexicon;
   S.tokens = tokenize(d.text);
-  S.spans = d.record ? d.record.spans.map((s) => ({ ...s, origin: "record", confirmed: true }))
-    : d.proposals.map((s) => ({ ...s, target: false, origin: "proposal", confirmed: false }));
+  S.spans = d.record ? d.record.spans.map((s) => ({ firm: "", ...s, origin: "record", confirmed: true }))
+    : d.proposals.map((s) => ({ ...s, firm: s.firm || "", origin: "proposal", confirmed: false }));
+  S.linkOf = {};   // surface -> firm, so a new span of a known name starts linked
+  for (const sp of S.spans) if (sp.firm) S.linkOf[d.text.slice(sp.start, sp.end)] = sp.firm;
+  $("firms").innerHTML = (d.candidates || []).map((f) => `<option value="${esc(f)}">`).join("");
   S.pending = null; S.active = -1; S.undo = []; S.redo = [];
   S.flag = !!d.record?.flag; S.seconds = 0; S.dirty = false;
   $("note").value = d.record?.note || "";
@@ -280,9 +299,8 @@ function loadDoc(d, lexicon) {
   }
   $("banner").hidden = !banner;
   $("banner").textContent = banner;
-  $("docinfo").textContent = d.id + (d.meta.permid ? ` · permid ${d.meta.permid}` : "") + (d.start_from === "blank" ? " · blind" : "");
-  $("meta").textContent = Object.entries(d.meta).filter(([k, v]) => k !== "permid" && !(k === "doc" && v === d.id))
-    .map(([k, v]) => `${k}: ${v}`).join(" · ");
+  $("docinfo").textContent = d.id + (d.firms?.length ? ` · tagged: ${d.firms.join(", ")}` : "") + (d.start_from === "blank" ? " · blind" : "");
+  $("meta").textContent = Object.entries(d.meta).map(([k, v]) => `${k}: ${v}`).join(" · ");
   render();
   status(d.start_from === "proposals" ? `${d.proposals.length} proposals from ${S.cfg.layers.join(" > ")}` : "");
   document.body.focus();
@@ -293,7 +311,7 @@ function save() {
   if (!S.cfg.can_save) return status("enter your annotator name in the sidebar first", true);
   sendEvent("save", {
     start_from: S.doc.start_from, seconds: S.seconds, flag: S.flag, note: $("note").value,
-    spans: S.spans.map(({ start, end, label, target }) => ({ start, end, label, target })),
+    spans: S.spans.map(({ start, end, label, firm }) => ({ start, end, label, firm: firm || "" })),
   });
   localStorage.removeItem("fincf:draft:" + S.doc.id);
   S.dirty = false;
@@ -364,15 +382,9 @@ function onKey(e) {
   }
   if (e.shiftKey && (k === "ArrowRight" || k === "ArrowLeft")) { e.preventDefault(); return moveEdge(e.altKey ? "start" : "end", k === "ArrowRight" ? 1 : -1); }
   const lk = k.toLowerCase();
-  if (lk === "t" && S.active >= 0) {
-    const sp = S.spans[S.active];
-    edit(() => {   // a target mention names the article's firm; all mentions with the same text follow
-      const on = !sp.target;
-      for (const o of S.spans) if (o === sp || S.doc.text.slice(o.start, o.end) === S.doc.text.slice(sp.start, sp.end)) o.target = on;
-      sp.confirmed = true;
-    });
-    S.active = S.spans.indexOf(sp);
-    return render();
+  if (lk === "t" && S.active >= 0) {   // cycle the span's firm through the article's tagged firms and none
+    const sp = S.spans[S.active], opts = [...(S.doc.firms || []), ""];
+    return setFirm(sp, opts[(opts.indexOf(sp.firm || "") + 1) % opts.length]);
   }
   if (lk === "a" && S.active >= 0) { const sp = S.spans[S.active]; return addSpan(sp.start, sp.end, sp.label, { all: true }); }
   if (lk === "f") return edit(() => { S.flag = !S.flag; });
@@ -402,6 +414,7 @@ $("flag").onclick = () => edit(() => { S.flag = !S.flag; });
 $("clear").onclick = () => edit(() => { S.spans = []; S.active = -1; });
 $("snap").addEventListener("change", () => localStorage.setItem("fincf:snap", $("snap").checked));
 $("note").addEventListener("input", () => { S.dirty = true; saveDraft(); });
+$("firm").addEventListener("change", () => { if (S.active >= 0) setFirm(S.spans[S.active], $("firm").value.trim()); $("firm").blur(); });
 $("help").addEventListener("toggle", fitHeight);
 document.addEventListener("click", (e) => e.target.closest("button")?.blur());  // keys must not re-trigger a button
 window.addEventListener("message", (e) => {

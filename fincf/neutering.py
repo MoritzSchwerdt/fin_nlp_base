@@ -88,27 +88,29 @@ def identify(llm, texts, firms, max_new_tokens=64):
     return pd.DataFrame(rows)
 
 
-def _budget(text):
-    """New tokens allowed for a rewrite: short texts stay short (a few buckets keep the memo keys stable)."""
+def _budget(text, cap=4096):
+    """New tokens allowed for a rewrite: about 1.6 tokens per word of the text, in a few buckets (stable memo keys),
+    up to `cap`."""
     w = len(str(text).split())
-    return 96 if w <= 16 else 192 if w <= 40 else 384 if w <= 90 else 1024
+    return min(cap, next(b for b in (96, 192, 384, 768, 1536, 3072, 6144, 10**6) if b >= 1.6 * w + 32))
 
 
-def _rewrite(llm, kind, iteration, texts, firms):
+def _rewrite(llm, kind, iteration, texts, firms, cap=4096):
     chats = [(system(kind, f, iteration), t) for t, f in zip(texts, firms)]
     out, order = [None] * len(chats), {}
     for i, t in enumerate(texts):
-        order.setdefault(_budget(t), []).append(i)
+        order.setdefault(_budget(t, cap), []).append(i)
     for budget, ix in order.items():
         for i, o in zip(ix, llm.generate([chats[i] for i in ix], budget)):
             out[i] = o
     return out
 
 
-def neuter(llm, docs, max_rounds=8):
+def neuter(llm, docs, max_rounds=8, max_new_tokens=4096):
     """docs: DataFrame with id, text, name, ticker, industry, date. Returns (one row per document: id, masked (the
     first masking), neutered (the final text), round (-1: never neutered), step, calls, prompt_tokens, new_tokens;
-    attrs['seconds'] = wall time), and the log of every step (id, round, step, text, the identification)."""
+    attrs['seconds'] = wall time), and the log of every step (id, round, step, text, the identification). A rewrite
+    may produce up to `max_new_tokens` tokens (longer articles come back shortened)."""
     t0 = time.time()
     firms = docs[["name", "ticker", "industry", "date"]].to_dict("records")
     n = len(docs)
@@ -117,7 +119,7 @@ def neuter(llm, docs, max_rounds=8):
     log = []
 
     def step(r, kind, it, ix, src):
-        out = _rewrite(llm, kind, it, [src[i] for i in ix], [firms[i] for i in ix])
+        out = _rewrite(llm, kind, it, [src[i] for i in ix], [firms[i] for i in ix], max_new_tokens)
         texts = [o["text"] for o in out]
         g = identify(llm, texts, [firms[i] for i in ix])
         for j, i in enumerate(ix):
@@ -153,52 +155,6 @@ def neuter(llm, docs, max_rounds=8):
     return out, pd.concat(log, ignore_index=True)
 
 
-def sentiment(llm, texts, max_new_tokens=48):
-    """The authors' sentiment prompt: direction (1 bullish, 0 bearish, NA) and magnitude (0-1); score = +-magnitude
-    (0 when NA or unparsed)."""
-    rows = []
-    for o in llm.generate([(PROMPTS["sentiment"], t) for t in texts], max_new_tokens):
-        s = re.sub(r"\s+", " ", o["text"].replace("*", "").replace("`", "").replace("_", ""))
-        d = re.search(r"(?i)direction\s*estimate\s*:\s*(.*?)\s*(?=,|$|\s+magnitude\s*estimate)", s)
-        m = re.search(r"(?i)magnitude\s*estimate\s*:\s*(.*?)\s*(?=,|$)", s)
-        d, m = _na(d.group(1) if d else None), _na(m.group(1) if m else None)
-        mag = pd.to_numeric(m, errors="coerce")
-        rows.append(dict(direction=d if d in ("0", "1") else "NA", magnitude=mag,
-                         score=0.0 if d not in ("0", "1") or mag != mag else (1 if d == "1" else -1) * float(np.clip(mag, 0, 1)),
-                         answer=o["text"], prompt_tokens=o["prompt_tokens"], new_tokens=o["new_tokens"]))
-    return pd.DataFrame(rows)
-
-
-# The industry options of the identification prompt -> Fama-French 49 industries (Siccodes49.txt short names).
-INDUSTRY_FF49 = {
-    "aerospace": "Aero", "agriculture": "Agric", "automobiles and trucks": "Autos", "banking": "Banks", "beer and liquor": "Beer",
-    "construction materials": "BldMt", "printing and publishing": "Books", "shipping containers": "Boxes",
-    "business services": "BusSv", "chemicals": "Chems", "computers": "Hardw", "apparel": "Clths", "construction": "Cnstr",
-    "coal": "Coal", "pharmaceutical products": "Drugs", "electrical equipment": "ElcEq", "fabricated products": "FabPr",
-    "financial services": "Fin", "food products": "Food", "recreation": "Toys", "precious metals": "Gold", "defense": "Guns",
-    "computer hardware": "Hardw", "healthcare": "Hlth", "consumer goods": "Hshld", "insurance": "Insur",
-    "measuring and control equipment": "LabEq", "machinery": "Mach", "restaurants hotels and motels": "Meals",
-    "restaurants": "Meals", "medical equipment": "MedEq", "nonmetallic and industrial mining": "Mines",
-    "petroleum and natural gas": "Oil", "paper": "Paper", "personal services": "PerSv", "real estate": "RlEst",
-    "retail": "Rtail", "rubber and plastic products": "Rubbr", "shipbuilding": "Ships", "railroad equipment": "Ships",
-    "shipbuilding railroad equipment": "Ships", "tobacco products": "Smoke", "candy and soda": "Soda", "software": "Softw",
-    "steel works": "Steel", "communication": "Telcm", "entertainment": "Fun", "transportation": "Trans", "textiles": "Txtls",
-    "utilities": "Util", "wholesale": "Whlsl",
-    # the Fama-French long names, which a model may answer with instead
-    "aircraft": "Aero", "steel works etc": "Steel", "electronic equipment": "Chips", "business supplies": "Paper",
-    "computer software": "Softw", "trading": "Fin", "nonmetallic and industrial metal mining": "Mines"}
-
-
-def industry_code(guess):
-    """FF49 short name of an industry guess, or None."""
-    k = re.sub(r"\s+", " ", re.sub(r"[^a-z ]", "", str(guess).lower().replace("&", "and").replace("-", ""))).strip()
-    if k in INDUSTRY_FF49:
-        return INDUSTRY_FF49[k]
-    close = difflib.get_close_matches(k, INDUSTRY_FF49, n=1, cutoff=0.85)
-    return INDUSTRY_FF49[close[0]] if close else None
-
-
-# The authors' prompts, verbatim (CommonTools/prompts.py at commit 9fbdcaf; MIT licence, Copyright (c) 2025 LukaVulicevic).
 PROMPTS = {
     'mask_start': 'Your role is to ANONYMIZE all text that is provided by the user. ',
     'mask_start_iter': 'Your role is to ANONYMIZE all text that is provided by the user. You have already tried to anonymize the following text and failed, leaving details which were used to identify the text by an expert. Be more aggressive in your efforts to anonymize and pay more attention, so that you do not leave even the most minute details in the anonymized text. ',

@@ -1,8 +1,8 @@
-"""Frozen text representations (embeddings for the drift probes and the return study) from any encoder or decoder,
-and the causal LM that measures how natural an edited text reads (surprisal, in nats). Sentiment models are in
-models/.
+"""Frozen text representations from any encoder or decoder: the staleness filter (cosine similarity of a firm's
+articles) and the diagnostics of the treatments (can a probe tell a treated text from the original; is the sector
+still readable). Sentiment models are in models/.
 
-An embedding spec is a Hugging Face id or a dict (config `drift.encoders`, `experiments.returns.encoder`):
+An embedding spec is a Hugging Face id or a dict (config `staleness.encoder`, `diagnostics.encoder`):
   model       HF id or local directory              kind        hf (default) | chronogpt | any registered kind
   layer       hidden layer to pool (default -1)     pooling     mean (default) | last | first
   max_length  tokens per text                       batch_size  texts per forward pass
@@ -37,20 +37,14 @@ def as_spec(spec):
 
 
 def embed(texts, spec, batch_size=None):
-    """(n, d) float32 embeddings of `texts` from a frozen encoder (spec: HF id or dict, see above)."""
-    spec = as_spec(spec)
-    return check_finite(_embedder(json.dumps(spec, sort_keys=True)).embed(list(texts), batch_size or spec.get("batch_size", 64)),
-                        spec["model"])
-
-
-def token_states(texts, spec, batch_size=None):
-    """Per text: (character offsets (T, 2), hidden states (T, d) float32) of its real tokens (special tokens and pads
-    dropped), from a frozen `hf` encoder; the layer is the spec's (default last)."""
-    spec = as_spec(spec)
-    e = _embedder(json.dumps(spec, sort_keys=True))
-    if not isinstance(e, HFEmbedder):
-        raise ValueError(f"token_states needs an hf encoder, not {spec['kind']!r}")
-    return e.states(list(texts), batch_size or spec.get("batch_size", 64))
+    """(n, d) float32 embeddings of `texts` from a frozen encoder (spec: HF id or dict, see above), computed in order
+    of length (less padding) and returned in the order given."""
+    spec, texts = as_spec(spec), list(texts)
+    order = np.argsort([len(t) for t in texts], kind="stable")
+    X = _embedder(json.dumps(spec, sort_keys=True)).embed([texts[i] for i in order], batch_size or spec.get("batch_size", 64))
+    out = np.empty_like(X)
+    out[order] = X
+    return check_finite(out, spec["model"])
 
 
 @lru_cache(maxsize=1)
@@ -121,21 +115,6 @@ class HFEmbedder(Embedder):
                 out.append(_pool(h, b.attention_mask, self.pooling))
         return np.concatenate(out)
 
-    def states(self, texts, batch_size):
-        import torch
-        out = []
-        with torch.no_grad():
-            for i in range(0, len(texts), batch_size):
-                b = self.tok(texts[i:i + batch_size], return_tensors="pt", padding=True, truncation=True, max_length=self.max_length,
-                             pad_to_multiple_of=16, return_offsets_mapping=True)
-                offs = b.pop("offset_mapping").numpy()
-                o = self.m(**b.to(self.m.device), output_hidden_states=self.layer != -1)
-                h = (o.last_hidden_state if self.layer == -1 else o.hidden_states[self.layer]).float().cpu().numpy()
-                for r in range(len(h)):
-                    keep = (b["attention_mask"][r].cpu().numpy() == 1) & (offs[r, :, 1] > offs[r, :, 0])
-                    out.append((offs[r][keep], h[r][keep]))
-        return out
-
 
 def load_chronogpt(src, revision=None, device_=None):
     """ChronoGPT or ChronoGPT-Instruct (He, Lv, Manela & Wu 2025): a modded-NanoGPT architecture that is not in
@@ -205,45 +184,3 @@ class ChronoGPTEmbedder(Embedder):
                 _, hidden = self.m(x.to(self.dev))
             out.append(_pool(hidden[self.layer], mask, self.pooling))
         return np.concatenate(out)
-
-
-# ---------- surprisal of the unchanged context under a causal LM
-@lru_cache(maxsize=1)
-def _lm(name, revision=None):
-    from transformers import AutoModelForCausalLM, AutoTokenizer
-    tok = AutoTokenizer.from_pretrained(name, revision=revision)
-    tok.pad_token = tok.eos_token
-    return tok, AutoModelForCausalLM.from_pretrained(name, revision=revision).to(device()).eval()
-
-
-def context_nll(texts, spans, lm="gpt2", batch_size=16):
-    """Mean surprisal (nats/token) of the tokens *outside* the given character spans, i.e. of the unchanged context
-    given whatever was inserted. Whole-sentence averages would be confounded by the length of the insert.
-    lm: a causal LM as an HF id or {model, revision} (config `drift.lm`)."""
-    import torch
-    spec = as_spec(lm)
-    tok, lm = _lm(spec["model"], spec.get("revision"))
-    out = np.empty(len(texts))
-    for i in range(0, len(texts), batch_size):
-        enc = tok(list(texts[i:i + batch_size]), return_offsets_mapping=True, truncation=True, max_length=128)
-        L = max(len(x) for x in enc.input_ids) + 1
-        ids = torch.full((len(enc.input_ids), L), tok.eos_token_id)
-        keep = torch.zeros(len(enc.input_ids), L - 1)
-        for r, (x, offs) in enumerate(zip(enc.input_ids, enc.offset_mapping)):
-            ids[r, 1:len(x) + 1] = torch.tensor(x)
-            keep[r, :len(x)] = torch.tensor([float(not any(a < e and s < b for s, e in spans[i + r])) for a, b in offs])
-        with torch.no_grad():
-            logits = lm(input_ids=ids.to(lm.device)).logits[:, :-1]
-            nll = torch.logsumexp(logits, -1) - logits.gather(-1, ids[:, 1:, None].to(lm.device)).squeeze(-1)
-        out[i:i + len(enc.input_ids)] = ((nll.cpu() * keep).sum(1) / keep.sum(1).clamp(min=1)).numpy()
-    return out
-
-
-def context_delta(rows, lm="gpt2"):
-    """Per edited text: context NLL after the edit minus context NLL of the same context in the original."""
-    import pandas as pd
-    orig = rows[rows.variant == "original"].set_index("id").text
-    e = rows[rows.edits.map(len) > 0]
-    new = context_nll(e.text.tolist(), [[x["new_span"] for x in ed] for ed in e.edits], lm)
-    old = context_nll(orig.reindex(e.id).tolist(), [[x["old_span"] for x in ed] for ed in e.edits], lm)
-    return pd.Series(new - old, index=e.index)

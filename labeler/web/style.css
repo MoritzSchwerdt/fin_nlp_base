@@ -66,3 +66,6 @@ mark.ent.target::before { content: "★"; font-size: 11px; color: var(--c); vert
 .keys td { padding: 1px 4px; vertical-align: top; }
 .keys td:first-child { white-space: nowrap; }
 
+#linkbox { margin: 8px 0; }
+#linkbox input { width: 100%; margin-top: 4px; font: inherit; padding: 3px 6px; }
+#spans .firm { color: var(--c); font-size: 11px; }

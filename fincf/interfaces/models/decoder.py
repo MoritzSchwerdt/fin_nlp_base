@@ -15,9 +15,10 @@ Spec fields: prompt (default PROMPT; '{}' is the text), format, chat_kwargs, dty
                               instruction zero-shot (the examples are generic, from no corpus used here)
           '...{prompt}...'    any other template ('{text}' places the bare text)
 float32 by default: in bfloat16 a text's probabilities move by up to 0.02 with the padding of its batch
-(tests/test_models.py), which is as large as the name effects measured. ChronoGPT computes in bfloat16 by design.
+(tests/test_models.py). ChronoGPT computes in bfloat16 by design. The article inside the prompt is cut so that the
+whole prompt fits the model's context (`max_length`, else the model's own limit; capped by runtime.max_tokens).
 
-HFDecoder.generate: greedy chat completions (entity neutering, study 6), memoised in data/cache/generations.
+HFDecoder.generate: greedy chat completions (entity neutering), memoised in <paths.cache>/generations.
 """
 import json
 
@@ -42,7 +43,7 @@ FORMATS = {
 
 
 class DecoderLM(HFModel):
-    max_length = 256
+    max_length = 4096
 
     def label_tokens(self, encode, decode):
         """Per class, the first non-whitespace token of the class word in each case and spacing variant (a
@@ -58,24 +59,33 @@ class DecoderLM(HFModel):
     def format(self):
         return self.spec.get("format") or ("chat" if getattr(self._tok, "chat_template", None) else "completion")
 
-    def _format(self, text):
-        """(the model input for `text`, the prompt template)."""
+    def _template(self, text):
         prompt = self.spec.get("prompt", PROMPT)
         if self.format() == "chat":
             return self._tok.apply_chat_template([{"role": "user", "content": prompt.format(text)}], tokenize=False,
-                                                 add_generation_prompt=True, **self.spec.get("chat_kwargs", {})), prompt
-        template = FORMATS.get(self.format(), self.format())
-        return template.replace("{prompt}", prompt.format(text)).replace("{text}", text), prompt
+                                                 add_generation_prompt=True, **self.spec.get("chat_kwargs", {}))
+        return FORMATS.get(self.format(), self.format()).replace("{prompt}", prompt.format(text)).replace("{text}", text)
 
-    def _predict(self, texts, batch_size):
+    def _format(self, text):
+        """The model input for `text`, the text cut at its end so that the whole input fits the context."""
+        if not hasattr(self, "_room"):
+            self._room = self.context - len(self._encode(self._template(""))) - 8
+        if len(text) > self._room:   # a token covers at least one character, mostly
+            ids = self._encode(text)
+            if len(ids) > self._room:
+                text = self._tok.decode(ids[:self._room])
+        return self._template(text)
+
+    def _encode(self, text):
+        return self._tok.encode(text, add_special_tokens=False)
+
+    def _predict(self, texts):
         import torch
-        m, out = self._model(getattr(torch, self.spec.get("dtype", "float32"))), []
+        m = self._model(getattr(torch, self.spec.get("dtype", "float32")))
         with torch.no_grad():
-            for i in range(0, len(texts), batch_size):
-                p = torch.softmax(self._last_logits(m, [self._format(t)[0] for t in texts[i:i + batch_size]]), -1)
-                p = torch.stack([p[:, ix].sum(1) for ix in self.order], 1)
-                out.append((p / p.sum(1, keepdim=True)).cpu().numpy())
-        return np.concatenate(out)
+            p = torch.softmax(self._last_logits(m, [self._format(t) for t in texts]), -1)
+            p = torch.stack([p[:, ix].sum(1) for ix in self.order], 1)
+            return (p / p.sum(1, keepdim=True)).cpu().numpy()
 
     def _last_logits(self, m, formatted):
         """(B, vocabulary) logits at each input's last real token."""
@@ -97,47 +107,24 @@ class HFDecoder(DecoderLM):
             self._tok.pad_token = self._tok.eos_token
         m = AutoModelForCausalLM.from_pretrained(name, dtype=dtype, **hub, **trc)
         self.order = self.label_tokens(lambda v: self._tok.encode(v, add_special_tokens=False), self._tok.decode)
+        own = self._tok.model_max_length if 0 < self._tok.model_max_length < 1e6 else None
+        self.context = self._context(min(x for x in (own, getattr(m.config, "max_position_embeddings", None), 10**9) if x))
+        self.__dict__.pop("_room", None)
         self._m = m.to(device()).eval()
 
-    def _enc(self, formatted, **kw):
-        """Chat templates carry their own special tokens; other formats get the tokenizer's (e.g. Llama's BOS)."""
-        b = self._tok(formatted, padding=True, add_special_tokens=self.format() != "chat", pad_to_multiple_of=16,
-                      return_tensors="pt", **kw)
-        if b["input_ids"].shape[1] > self.max_length + 15:
-            raise ValueError(f"{self.name}: a prompt exceeds {self.max_length} tokens; raise max_length")
-        return b
-
-    def _last(self, m, enc, inputs_embeds=None):
-        """Logits over the vocabulary at each row's last real token. Standard transformers decoders run their trunk
-        and apply the head at those tokens only; custom ones (PIT) return all logits."""
+    def _last_logits(self, m, formatted):
+        """Logits over the vocabulary at each row's last real token (right padding). Chat templates carry their own
+        special tokens; other formats get the tokenizer's (e.g. Llama's BOS). Standard transformers decoders run their
+        trunk and apply the head at those tokens only; custom ones (PIT) return all logits."""
         import torch
-        kw = dict(inputs_embeds=inputs_embeds) if inputs_embeds is not None else dict(input_ids=enc["input_ids"])
+        enc = self._tok(formatted, padding=True, add_special_tokens=self.format() != "chat", pad_to_multiple_of=16,
+                        return_tensors="pt").to(m.device)
         last = enc["attention_mask"].sum(1) - 1
         if hasattr(m, "model"):
-            h = m.get_decoder()(attention_mask=enc["attention_mask"], **kw).last_hidden_state
+            h = m.get_decoder()(input_ids=enc["input_ids"], attention_mask=enc["attention_mask"]).last_hidden_state
             return m.get_output_embeddings()(h[torch.arange(len(h)), last]).float()
-        lo = m(attention_mask=enc["attention_mask"], **kw).logits
+        lo = m(input_ids=enc["input_ids"], attention_mask=enc["attention_mask"]).logits
         return lo[torch.arange(len(lo)), last].float()
-
-    def _last_logits(self, m, formatted):
-        return self._last(m, self._enc(formatted).to(m.device))
-
-    def _attr_inputs(self, texts):
-        import torch
-        fm = [self._format(t) for t in texts]
-        b = self._enc([f for f, _ in fm], return_offsets_mapping=True)
-        offs, mask = b.pop("offset_mapping").numpy(), np.zeros(b["input_ids"].shape, bool)
-        rel = []
-        for r, (t, (f, prompt)) in enumerate(zip(texts, fm)):
-            start = f.index(prompt.format(t)) + prompt.index("{}") if prompt.format(t) in f else f.rindex(t)
-            o = offs[r]
-            mask[r] = (o[:, 1] > start) & (o[:, 0] < start + len(t)) & (o[:, 1] > o[:, 0]) & (b["attention_mask"][r].numpy() == 1)
-            rel.append(np.clip(o - start, 0, len(t)))
-        return b.to(self._m.device), torch.from_numpy(mask).to(self._m.device), rel
-
-    def _logodds(self, m, inputs_embeds, enc):
-        lo = self._last(m, enc, inputs_embeds)
-        return lo[:, self.order[2]].logsumexp(-1) - lo[:, self.order[0]].logsumexp(-1)
 
     def generate(self, chats, max_new_tokens=256, batch_size=None):
         """Greedy completions of chats [(system or None, user)] with the tokenizer's chat template (`chat_kwargs`,
@@ -183,10 +170,8 @@ class ChronoGPT(DecoderLM):
     (manelalab/chrono-gpt-v1-YYYYMMDD, manelalab/chrono-gpt-instruct-v1-YYYYMMDD), trained only on text from before
     it. GPT-2 tokens; no attention mask, but attention is causal, so right padding leaves the real tokens' logits
     unchanged. It computes in bfloat16 by design, and in a batch a text's probabilities move by up to ~0.02 with the
-    other texts (measured; fixed-length padding only halves it), so the configured models use `batch_size: 1`. No
-    gradients through its code: no attributions. Instruct models need `format: chronogpt-instruct`; base models
-    work better with `format: fewshot`."""
-    gradients = False
+    other texts (measured; fixed-length padding only halves it), so the configured models use `batch_size: 1`.
+    Instruct models need `format: chronogpt-instruct`; base models work better with `format: fewshot`."""
     max_length = 1792
 
     def _load(self, dtype):
@@ -196,12 +181,15 @@ class ChronoGPT(DecoderLM):
         self._tok = AutoTokenizer.from_pretrained(self.spec.get("tokenizer", "gpt2"))
         self._m = load_chronogpt(self.spec["model"], self.spec.get("revision"))
         self.order = self.label_tokens(self._tok.encode, self._tok.decode)
+        self.context = self._context(self.max_length)
+        self.__dict__.pop("_room", None)
+
+    def _encode(self, text):
+        return self._tok.encode(text)
 
     def _last_logits(self, m, formatted):
         import torch
-        ids = [self._tok.encode(f) for f in formatted]
-        if max(map(len, ids)) > self.max_length:
-            raise ValueError(f"{self.name}: a prompt exceeds {self.max_length} tokens")
+        ids = [self._tok.encode(f)[-self.context:] for f in formatted]
         x = torch.full((len(ids), -(-max(map(len, ids)) // 16) * 16), self._tok.eos_token_id)   # MPS sdpa: pad to 16
         for r, s in enumerate(ids):
             x[r, :len(s)] = torch.tensor(s)

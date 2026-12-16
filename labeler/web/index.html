@@ -36,6 +36,11 @@
     <div id="legend"></div>
     <h3>Spans <span id="spancount" class="muted"></span></h3>
     <ol id="spans"></ol>
+    <div id="linkbox" class="small" hidden>
+      <label>firm named by the selected span (<kbd>T</kbd> cycles the tagged firms):
+        <input id="firm" list="firms" placeholder="factset_identifier, empty = none"></label>
+      <datalist id="firms"></datalist>
+    </div>
     <details id="help">
       <summary class="small">Keys</summary>
       <table class="keys small">
@@ -47,7 +52,7 @@
         <tr><td><kbd>⌫</kbd> / <kbd>Del</kbd></td><td>delete span (<kbd>Shift</kbd>: all)</td></tr>
         <tr><td><kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd></td><td>move span end by a word</td></tr>
         <tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd></td><td>move span start by a word</td></tr>
-        <tr><td><kbd>T</kbd></td><td>toggle target (the article's own firm)</td></tr>
+        <tr><td><kbd>T</kbd></td><td>cycle the firm the span names (tagged firms, none); or type one below the list</td></tr>
         <tr><td><kbd>A</kbd></td><td>apply span's label to all identical text</td></tr>
         <tr><td><kbd>⌘/Ctrl</kbd>+<kbd>Z</kbd>, +<kbd>Shift</kbd></td><td>undo, redo</td></tr>
         <tr><td><kbd>Enter</kbd></td><td>save &amp; next</td></tr>

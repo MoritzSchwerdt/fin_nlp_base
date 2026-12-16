@@ -1,10 +1,10 @@
-"""FinCF: entity counterfactuals for measuring what financial sentiment models read (README.md, docs/STUDY.md).
+"""FinCF: counterfactual firm swaps against lookahead bias in news sentiment (README.md, docs/STUDY.md).
 
     import fincf
     from fincf.interfaces import source, models
-    cfg = fincf.load_config()                         # config.yaml, or the file named by $FINCF_CONFIG
-    corpus = source(cfg, "corpus")                    # any data input by its role (fincf/interfaces)
-    finbert = models.get(cfg, "ProsusAI/finbert")     # any sentiment model by its name (config.yaml `models`)
+    cfg = fincf.load_config()                       # config.yaml, or the file named by $FINCF_CONFIG
+    news = source(cfg, "news")                      # any input by its role (fincf/interfaces)
+    finbert = models.get(cfg, "ProsusAI/finbert")   # any sentiment model by its name (config.yaml `models`)
 """
 import os
 from pathlib import Path
@@ -30,26 +30,22 @@ def device():
 
 
 def load_config(file=None):
-    """`file`, else $FINCF_CONFIG, else config.yaml. One config per dataset keeps corpora, labels and results apart."""
+    """`file`, else $FINCF_CONFIG, else config.yaml. One config per dataset keeps inputs and outputs apart."""
     cfg = yaml.safe_load(open(path(file or os.environ.get("FINCF_CONFIG") or "config.yaml")))
     cfg["paths"] = {k: path(v) for k, v in cfg["paths"].items()}
-    cfg["paths"]["results"].mkdir(parents=True, exist_ok=True)
     return cfg
 
 
 def free(*models):
-    """Release the given sentiment models, every cached NER / LM / encoder model and the GPU cache (between heavy
-    steps: a process keeps them all otherwise)."""
+    """Release the given models, the cached encoder and the GPU cache (between heavy steps)."""
     import gc
 
     import torch
 
-    from fincf import spans
     from fincf.interfaces import embeddings
     for m in models:
         m.unload()
-    for f in (spans._gliner, spans._spacy, embeddings._lm, embeddings._embedder):
-        f.cache_clear()
+    embeddings._embedder.cache_clear()
     gc.collect()
     if torch.cuda.is_available():
         torch.cuda.empty_cache()

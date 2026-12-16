@@ -3,13 +3,17 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 *.bin
-# results: reproducible from config, inputs and models (`python run.py experiments`, then `report`); discard with
-# `python run.py clean results --yes`. Recorded API answers (data/recorded) are inputs and stay versioned.
+# your licensed inputs (MRN, GLiNER proposals, entity lists, neighbourhoods, returns): never in git
+data/input/
+# stored results of the samples (python run.py clean --sample S --yes); recomputable from the inputs and models
+data/event_study/
+data/full/
+# smoke.csv, run manifest; the models' own memo (neutering generations)
 data/results/
-# recomputable: predictions, attributions, embeddings, fine-tuned models
 data/cache/
-# `python run.py prepare fnspid` (licence CC BY-NC 4.0, 0.2 GB)
+# left over from the earlier open-data studies
 data/external/fnspid_headlines.parquet
-# written by notebooks/00_datasets.ipynb
 data/demo/
 configs/
+# validated span labels (they contain MRN text)
+data/labels/

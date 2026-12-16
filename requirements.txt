@@ -1,5 +1,5 @@
 # Versions this code was run with are in requirements.lock.txt. On a CUDA machine install torch first from
-# https://download.pytorch.org/whl/<cuda tag> (README, "Running the full experiments on a CUDA GPU").
+# https://download.pytorch.org/whl/<cuda tag> (README, "Running it on the offline GPU").
 torch>=2.8
 transformers>=5.0
 accelerate>=1.0
@@ -16,12 +16,11 @@ pyyaml
 requests
 brotli>=1.2             # Hugging Face downloads through httpx2
 jinja2>=3.1.6           # chat templates of the zero-shot LLMs
-gliner>=0.2.30
-spacy>=3.8
-streamlit>=1.37
 matplotlib>=3.9
-nbformat>=5.10          # run.py experiments
+gliner>=0.2.30          # span proposals, fine-tuning on the validated labels (run.py finetune / propose)
+streamlit>=1.37         # the labeller (labeler/)
+spacy>=3.8              # optional proposal layer `spacy`
+nbformat>=5.10          # run.py explore / report
 nbclient>=0.8
 ipykernel>=6.28
-anthropic>=2.0          # optional: Claude through the API (protocol: api)
 pytest>=7.4

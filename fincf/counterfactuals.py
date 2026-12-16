@@ -1,213 +1,300 @@
-"""Counterfactual variants of validated documents (study 1) and controlled content probes.
+"""Treatments: the texts every sentiment model scores, per article and tagged (focal) firm.
 
-Variants of one document (entity = labels with role 'entity', content = role 'content'):
-  original      unchanged
-  mask          entity spans -> [LABEL]
-  mask_token    entity spans -> the encoder's own pretraining mask token (`counterfactuals.mask_token`, [MASK] for
-                BERT): the mask the model saw in pre-training, unlike [LABEL], which it splits into '[', 'or', '##g', ']'
-  generic       entity spans -> the label's generic phrase ('the company')
-  close         entity spans -> the entities of one other validated document (a real, co-occurring set:
-                company, city, country, person and date were seen together, so their relations stay plausible)
-  far           entity spans -> independent random draws from the lexicon, per label
-  content_mask  content spans -> [LABEL]                  (influence of FIN_TERM / FIN_VALUE)
-  content_swap  content spans -> random lexicon draws     (should change the sentiment; entity variants should not)
-  far_<L>       only the spans of label(s) L (e.g. far_PER, far_ORG+PER+LOC) -> random lexicon draws
-                (`counterfactuals.swap_labels`; which entity type moves the sentiment)
-Controlled content probes (`content_probes`, config `probes`) are separate: they replace the financial term and
-the reported change rate by a fixed grid, so the response can be compared with what the numbers mean financially.
-Every substitution is recorded (old, new, label, source document), so each variant can be audited.
+  original   the text as published
+  mask_*     spans -> entity neutering's typed placeholders (Company_1, ticker_1, name_1, location_1, date_1, metric_1,
+             number a), one number per distinct entity (config `treatments.masks`: the labels masked; `focal: true`
+             masks the focal firm's mentions only, the same spans its counterfactuals replace)
+  cf_*       the focal firm's entities of the listed labels -> a neighbour's (the firm's FF5 + momentum neighbourhood
+             at the article's date): one text per neighbour, by rank, until `k` qualify; a model's scores are averaged
+             over them (config `treatments.counterfactuals`)
+  en         entity neutering by an LLM (fincf.neutering; pipeline stage `neutering`)
+
+Which mentions are the focal firm's comes from its precomputed entity lists (`Entities`): an ORG span whose name key
+(lower case, legal form and punctuation dropped) is one of the firm's names, a RIC span that is one of its RICs, a
+PERS span that is one of its persons (or such a person's surname alone), a LOC span that is one of its places.
+Mentions of the firm's names and RICs that GLiNER missed are found by exact match ('Apple' or 'APPLE'; '<AAPL.O>',
+'AAPL.O', 'NASDAQ: AAPL') and added. Surfaces listed for more than `max_firms` firms ('Reuters', 'U.S.') identify no
+firm and are ignored.
+
+Substitutes, entity by entity (an entity's position in its list = its rank by mentions):
+  the firm's own name (every listed form with the key of its first name: 'Apple', 'Apple Inc') -> the neighbour's
+      own name, with a legal form where the mention has one and the neighbour has such a form
+  another listed organisation at position i (a subsidiary, a partner) -> the neighbour's organisation at position i;
+      unchanged if it has none
+  RIC i -> the neighbour's RIC i (else its first), in the mention's format ('<AAPL.O>' -> '<MSFT.O>')
+  person i -> the neighbour's person i, else a person listed for another firm (fixed per article and person); a
+      surname alone -> the substitute's surname
+  place i -> the neighbour's place i; unchanged if it has none
+Capitals stay capitals, a possessive stays possessive. A neighbour qualifies if it has a name (and a RIC where the
+article mentions the focal firm's RIC), is not tagged by the article, and the article names none of its names or
+RICs. Every edit is recorded: label, old, new, start, end (offsets in the original).
 """
+import hashlib
 import re
-from collections import defaultdict
+from collections import Counter
 
-import numpy as np
-import pandas as pd
+PLACEHOLDERS = {"ORG": "Company_{}", "RIC": "ticker_{}", "PERS": "name_{}", "LOC": "location_{}", "DATE": "date_{}",
+                "FIN_TERM": "metric_{}", "FIN_VALUE": "number {}"}
+LEGAL = re.compile(r"(?:[\s,]+(?:&\s*co|inc|incorporated|corp|corporation|co|cos|company|ltd|limited|plc|llc|l\.?p|n\.?v|"
+                   r"s\.?a|ag|se|holdings?|group|the)\.?)+\s*$", re.I)
+POSS = re.compile(r"(?:'s|’s|'|’)$")
+EXCHANGE = r"(?:NYSE|NASDAQ|Nasdaq|AMEX|NYSE American)\s?:\s?"
 
 
-def _role(cfg, s):
-    return cfg["labels"].get(s["label"], {}).get("role")
+def name_key(s):
+    """'The Apple Inc.' / "Apple's" -> 'apple'."""
+    s = POSS.sub("", str(s).strip().strip("<>()").strip())
+    s = LEGAL.sub("", re.sub(r"^the\s+", "", s, flags=re.I))
+    return re.sub(r"[^a-z0-9&]+", " ", s.lower()).strip()
 
 
-def _key(s, permid):
-    """Mentions with the same key get the same substitute; spans marked as the article's firm share its permid."""
-    return f"permid:{permid}" if s.get("target") and permid else s["text"]
+def ric_key(s):
+    """'<AAPL.O>' -> 'AAPL.O'."""
+    return re.sub(r"^\W+|\W+$", "", str(s).strip()).upper()
+
+
+def align_spans(text, spans, window=64):
+    """Spans checked against the article's text: a span whose offsets do not hold its `text` moves to the nearest
+    occurrence of it within `window` characters (offsets made on another version of the text), or is dropped; a
+    span without `text` takes it from the article; edges are trimmed of whitespace; of overlapping spans the longer
+    wins. Returns (spans, moved, dropped)."""
+    out, moved, dropped = [], 0, 0
+    for s in spans:
+        a, b, t = s["start"], s["end"], s.get("text")
+        if t is None or t != t or text[a:b] == t:
+            if not 0 <= a < b <= len(text):
+                dropped += 1
+                continue
+        else:
+            t = str(t).strip()
+            hits = [m.start() for m in re.finditer(re.escape(t), text[max(0, a - window):b + window + len(t)])] if t else []
+            if not hits:
+                dropped += 1
+                continue
+            a = min((h + max(0, a - window) for h in hits), key=lambda x: abs(x - a))
+            b, moved = a + len(t), moved + 1
+        while a < b and text[a].isspace():
+            a += 1
+        while b > a and text[b - 1].isspace():
+            b -= 1
+        if a < b:
+            out.append(dict(start=a, end=b, label=s["label"], text=text[a:b]))
+    return _dedupe(out), moved, dropped
+
+
+def _dedupe(spans):
+    keep = []
+    for s in sorted(spans, key=lambda s: (s["start"], -(s["end"] - s["start"]))):
+        if keep and s["start"] < keep[-1]["end"]:
+            if s["end"] - s["start"] > keep[-1]["end"] - keep[-1]["start"]:
+                keep[-1] = s
+            continue
+        keep.append(s)
+    return keep
 
 
 def _apply(text, spans, new):
-    """Edits keep their character span in the original (`old_span`) and in the new text (`new_span`)."""
-    edits, out, pos, shift = [], [], 0, 0
+    """Replace each span by new(span) (None: unchanged); edits: label, old, new, start, end (in the original)."""
+    edits, out, pos = [], [], 0
     for s in sorted(spans, key=lambda s: s["start"]):
         n = new(s)
-        if n is None or n == s["text"]:
+        if n is None or n == s["text"] or s["start"] < pos:
             continue
         out += [text[pos:s["start"]], n]
-        edits.append(dict(label=s["label"], old=s["text"], new=n, old_span=[s["start"], s["end"]],
-                          new_span=[s["start"] + shift, s["start"] + shift + len(n)]))
-        shift += len(n) - (s["end"] - s["start"])
+        edits.append(dict(label=s["label"], old=s["text"], new=n, start=s["start"], end=s["end"]))
         pos = s["end"]
     return "".join(out + [text[pos:]]), edits
 
 
-PLACEHOLDERS = {"ORG": "Company_{}", "RIC": "ticker_{}", "PER": "name_{}", "LOC": "location_{}", "DATE": "date_{}",
-                "FIN_TERM": "metric_{}", "FIN_VALUE": "number {}"}
-
-
-def placeholders(text, spans, labels):
-    """Entity neutering's masking, applied to the labelled spans only (study 6): every span of `labels` becomes a
-    typed, numbered placeholder as in its masking prompt (Company_1, ticker_1, name_1, location_1, date_1, metric_1,
-    number a; another label L: l_1), one number per distinct mention of a label. Returns (text, edits)."""
+def placeholders(text, spans):
+    """Every span -> its label's placeholder, numbered per distinct entity (`entity` field, else the name key) and
+    label: Company_1, Company_2, number a, number b ...; a possessive stays ("Company_1's"). Returns (text, edits)."""
     seen = {}
 
     def new(s):
-        key = (s["label"], s["text"].lower())
-        if key not in seen:
-            seen[key] = sum(lab == s["label"] for lab, _ in seen) + 1
-        n = seen[key]
-        return PLACEHOLDERS.get(s["label"], s["label"].lower() + "_{}").format(chr(96 + n) if s["label"] == "FIN_VALUE" else n)
-    return _apply(text, [s for s in spans if s["label"] in labels], new)
+        k = (s["label"], s.get("entity") or (ric_key(s["text"]) if s["label"] == "RIC" else name_key(s["text"])))
+        if k not in seen:
+            seen[k] = sum(lab == s["label"] for lab, _ in seen) + 1
+        n = seen[k]
+        poss = POSS.search(s["text"]).group(0) if s["label"] in ("ORG", "PERS") and POSS.search(s["text"]) else ""
+        return PLACEHOLDERS.get(s["label"], s["label"].lower() + "_{}").format(chr(96 + n) if s["label"] == "FIN_VALUE" and n <= 26 else n) + poss
+    return _apply(text, spans, new)
 
 
-def _generic(cfg, text, s):
-    g = cfg["labels"][s["label"]]["generic"]
-    return g[4:] if g.startswith("the ") and re.search(r"\b[Tt]he\s+$", text[:s["start"]]) else g
+class Entities:
+    """The firms' entity lists (interfaces.entities.EntityLists: index firm, lists org, ric, loc, pers), indexed for
+    linking mentions and drawing substitutes."""
+
+    def __init__(self, lists, max_firms=3):
+        self.L = lists
+        n = Counter()
+        for col, f in (("org", name_key), ("ric", ric_key), ("pers", name_key), ("loc", name_key)):
+            for xs in lists[col]:
+                n.update({(col, f(x)) for x in xs})
+        self.ambiguous = {k for k, c in n.items() if c > max_firms}
+        self.pool = sorted({(p, name_key(p)) for xs in lists.pers for p in xs if ("pers", name_key(p)) not in self.ambiguous})
+        self.by_permid = dict(zip(lists.permid, lists.index)) if "permid" in lists else {}
+        self._forms, self._rx = {}, {}
+
+    def resolve(self, firm, permid=None):
+        """The key of the firm's lists: its factset_identifier, else (a ticker that changed) the lists of its permid."""
+        return firm if firm in self.L.index else self.by_permid.get(str(permid), firm)
+
+    def has(self, firm):
+        return firm in self.L.index
+
+    def forms(self, firm):
+        """label -> [(surface, key, position)]: the firm's unambiguous entities (positions among its own kind; the
+        own-name forms of ORG share position 0)."""
+        if firm not in self._forms:
+            r, F = self.L.loc[firm], {}
+            for lab, col, f in (("ORG", "org", name_key), ("RIC", "ric", ric_key), ("PERS", "pers", name_key), ("LOC", "loc", name_key)):
+                xs = [(x, f(x)) for x in r[col] if len(f(x)) >= 2 and (col, f(x)) not in self.ambiguous]
+                if lab == "ORG":   # position 0: every form of the first name; then one position per other name key
+                    pos = {xs[0][1]: 0} if xs else {}
+                    for _, k in xs:
+                        pos.setdefault(k, len(pos))
+                    F[lab] = [(x, k, pos[k]) for x, k in xs]
+                else:
+                    F[lab] = [(x, k, i) for i, (x, k) in enumerate(xs)]
+            self._forms[firm] = F
+        return self._forms[firm]
+
+    def name(self, firm):
+        F = self.forms(firm) if self.has(firm) else {}
+        return F["ORG"][0][0] if F.get("ORG") else None
+
+    def ticker(self, firm):
+        F = self.forms(firm) if self.has(firm) else {}
+        return F["RIC"][0][0] if F.get("RIC") else None
+
+    def regex(self, firm):
+        """label -> pattern of exact mentions of the firm's names ('Apple', 'APPLE'), RICs ('<AAPL.O>', 'AAPL.O',
+        'NASDAQ: AAPL') and persons' full names."""
+        if firm not in self._rx:
+            F, alts = self.forms(firm), {"ORG": [], "RIC": [], "PERS": []}
+            for x, _, _ in sorted(F["ORG"], key=lambda f: -len(f[0])):
+                if len(x) >= 3:
+                    alts["ORG"] += [re.escape(x).replace(r"\ ", r"\s+"), re.escape(x.upper()).replace(r"\ ", r"\s+")]
+            for x, k, _ in F["RIC"]:
+                alts["RIC"] += [rf"<?{re.escape(k)}>?", EXCHANGE + re.escape(k.split(".")[0])]
+            for x, k, _ in sorted(F["PERS"], key=lambda f: -len(f[0])):
+                if " " in k:
+                    alts["PERS"].append(re.escape(x).replace(r"\ ", r"\s+"))
+            self._rx[firm] = {lab: re.compile(r"(?<![\w&.<])(?:" + "|".join(dict.fromkeys(a)) + r")(?![\w&])")
+                              for lab, a in alts.items() if a}
+        return self._rx[firm]
+
+    def focal(self, firm, text, spans):
+        """The focal firm's mentions: spans (with `entity` and position `idx`; `surname`, `added` where so) linked
+        through its lists, plus exact mentions of its names and RICs no linked span covers."""
+        if not self.has(firm):
+            return []
+        F = self.forms(firm)
+        idx = {lab: {k: i for _, k, i in F[lab]} for lab in F}
+        sur = {k.split()[-1]: i for _, k, i in F["PERS"] if " " in k}
+        out = []
+        for s in spans:
+            nk, rk, hit = name_key(s["text"]), ric_key(s["text"]), None
+            if s["label"] in ("ORG", "RIC"):
+                hit = ("ORG", idx["ORG"][nk]) if nk in idx["ORG"] else ("RIC", idx["RIC"][rk]) if rk in idx["RIC"] else None
+            elif s["label"] in ("PERS", "LOC") and nk in idx[s["label"]]:
+                hit = (s["label"], idx[s["label"]][nk])
+            elif s["label"] == "PERS" and nk in sur:
+                out.append(dict(s, entity=f"focal:PERS:{sur[nk]}", idx=sur[nk], surname=True))
+            if hit:
+                out.append(dict(s, label=hit[0], entity=f"focal:{hit[0]}:{hit[1]}", idx=hit[1]))
+        for lab, rx in self.regex(firm).items():
+            for m in rx.finditer(text):
+                if any(s["start"] < m.end() and m.start() < s["end"] for s in out):
+                    continue
+                t = m.group(0)
+                k = ric_key(t.split(":")[-1]) if lab == "RIC" else name_key(t)
+                i = idx[lab].get(k, 0)
+                out.append(dict(start=m.start(), end=m.end(), text=t, label=lab, entity=f"focal:{lab}:{i}", idx=i, added=True))
+        return sorted(out, key=lambda s: s["start"])
+
+    def qualifies(self, nb, text, tagged, need_ric):
+        if not self.has(nb) or nb in tagged:
+            return False
+        F = self.forms(nb)
+        if not F["ORG"] or (need_ric and not F["RIC"]):
+            return False
+        rx = self.regex(nb)
+        return not any(rx[lab].search(text) for lab in ("ORG", "RIC") if lab in rx)
+
+    def substitute(self, firm, nb, s, key=""):
+        """The neighbour's counterpart of the focal mention `s` (None: leave it)."""
+        F, G, lab, t = self.forms(firm), self.forms(nb), s["label"], s["text"]
+        poss = (POSS.search(t).group(0) if POSS.search(t) and lab in ("ORG", "PERS") else "")
+        core = t[:len(t) - len(poss)] if poss else t
+        if lab == "ORG":
+            cand = [x for x, _, i in G["ORG"] if i == s["idx"]]
+            if not cand:
+                return None
+            if s["idx"] == 0:   # the neighbour's own name, in the mention's form (with or without legal form)
+                legal = bool(LEGAL.search(core))
+                cand = [x for x in cand if bool(LEGAL.search(x)) == legal] or cand
+            new = cand[0]
+        elif lab == "RIC":
+            rics = [x for x, _, _ in G["RIC"]]
+            r = ric_key(rics[s["idx"]] if s["idx"] < len(rics) else rics[0])
+            old = ric_key(core.split(":")[-1]) if ":" in core else ric_key(core)
+            if ":" in core:                                    # NASDAQ: AAPL -> NASDAQ: MSFT
+                return core[:core.rindex(":") + 1] + core[core.rindex(":") + 1:].replace(old, r.split(".")[0])
+            return re.sub(re.escape(old), r, core, flags=re.I)
+        elif lab == "PERS":
+            pers = [x for x, _, _ in G["PERS"]]
+            if s["idx"] < len(pers):
+                new = pers[s["idx"]]
+            else:
+                if not self.pool:
+                    return None
+                mine, i = {k for _, k, _ in F["PERS"] + G["PERS"]}, int(hashlib.md5(f"{key}|{firm}|{nb}|{s['idx']}".encode()).hexdigest(), 16)
+                new = next((p for j in range(i, i + 50) for p, k in [self.pool[j % len(self.pool)]] if k not in mine), self.pool[i % len(self.pool)][0])
+            if s.get("surname"):
+                new = new.split()[-1]
+        elif lab == "LOC":
+            locs = [x for x, _, _ in G["LOC"]]
+            if s["idx"] >= len(locs):
+                return None
+            new = locs[s["idx"]]
+        else:
+            return None
+        if core.isupper() and len(core) > 3:
+            new = new.upper()
+        return new + poss
 
 
-def _far(spans, permid, pool, exclude, rng):
-    sub = {}
-    for s in spans:
-        k = _key(s, permid)
-        if k not in sub:
-            cand = [x for x in pool[s["label"]] if x not in exclude and x not in sub.values()]
-            sub[k] = cand[rng.integers(len(cand))] if cand else None
-    return lambda s: sub[_key(s, permid)]
-
-
-def _close(rec, spans, donors, rng):
-    """Map the k-th distinct entity of each label to the k-th distinct entity of that label in one donor document,
-    chosen at random among the donors that cover the most entities. Uncovered entities stay unchanged."""
-    need = defaultdict(list)
-    for s in spans:
-        k = _key(s, rec.get("permid"))
-        if k not in need[s["label"]]:
-            need[s["label"]].append(k)
-    best, cover = [], -1
-    for d in donors:
-        if d["id"] == rec["id"]:
-            continue
-        have = defaultdict(list)
-        for s in d["spans"]:
-            if s["label"] in need and s["text"] not in have[s["label"]]:
-                have[s["label"]].append(s["text"])
-        c = sum(min(len(have[lab]), len(ks)) for lab, ks in need.items())
-        if c > cover:
-            best, cover = [(d["id"], have)], c
-        elif c == cover:
-            best.append((d["id"], have))
-    if not best:  # no other validated document yet
-        return (lambda s: None), None
-    donor, have = best[rng.integers(len(best))]
-    sub = {k: (have[lab][j] if j < len(have[lab]) else None) for lab, ks in need.items() for j, k in enumerate(ks)}
-    return (lambda s: sub[_key(s, rec.get("permid"))]), donor
-
-
-def variants(rec, cfg, lex, donors, k, rng, gold="", only=None, rng_x=None):
-    """All variants of one record; `only` restricts them to the listed names. The `far_<L>` swaps draw from `rng_x`
-    (default `rng`), so adding swap labels to the config leaves the other variants' draws unchanged."""
-    text, permid, c = rec["text"], rec.get("permid"), cfg["counterfactuals"]
-    want = lambda name: only is None or name in only
-    ent = [s for s in rec["spans"] if _role(cfg, s) == "entity"]
-    con = [s for s in rec["spans"] if _role(cfg, s) == "content"]
-    pool = defaultdict(list)
-    for sur, v in lex.items():
-        pool[v["label"]].append(sur)
-    exclude = {s["text"] for s in rec["spans"]}
-    rows = [dict(variant="original", k=0, text=text, edits=[])]
-    for name, spans, new in (("mask", ent, lambda s: f"[{s['label']}]"),
-                             ("mask_token", ent, lambda s: c.get("mask_token", "[MASK]")),
-                             ("generic", ent, lambda s: _generic(cfg, text, s)),
-                             ("content_mask", con, lambda s: f"[{s['label']}]")):
-        if want(name):
-            t, e = _apply(text, spans, new)
-            rows.append(dict(variant=name, k=0, text=t, edits=e))
-    for j in range(1, k + 1):
-        if want("close"):
-            new, donor = _close(rec, ent, donors, rng)
-            t, e = _apply(text, ent, new)
-            rows.append(dict(variant="close", k=j, text=t, edits=[dict(x, donor=donor) for x in e]))
-        for name, spans in (("far", ent), ("content_swap", con)):
-            if want(name):
-                t, e = _apply(text, spans, _far(spans, permid, pool, exclude, rng))
-                rows.append(dict(variant=name, k=j, text=t, edits=e))
-    for labs in c.get("swap_labels", []):
-        name, spans = f"far_{labs}", [s for s in rec["spans"] if s["label"] in labs.split("+")]
-        for j in range(1, k + 1) if want(name) else ():
-            t, e = _apply(text, spans, _far(spans, permid, pool, exclude, rng_x or rng))
-            rows.append(dict(variant=name, k=j, text=t, edits=e))
-    return [dict(r, id=rec["id"], gold=gold) for r in rows]
-
-
-def generate(records, cfg, lex, gold=None, k=None, seed=None, only=None):
-    """gold: optional id -> sentiment label (kept out of the labelling records so annotators never see it).
-    only: variant names to generate (default all)."""
-    seed = cfg["counterfactuals"]["seed"] if seed is None else seed
-    rng, rng_x = np.random.default_rng(seed), np.random.default_rng([seed, 1])
-    k = cfg["counterfactuals"]["k"] if k is None else k
-    records, m = list(records), cfg["counterfactuals"]["max_donors"]
-    rows = []
-    for r in records:  # `close` searches a random subset of donors, so large sets stay fast
-        donors = records if len(records) <= m else [records[i] for i in rng.choice(len(records), m, replace=False)]
-        rows += variants(r, cfg, lex, donors, k, rng, (gold or {}).get(r["id"], ""), only, rng_x)
-    return pd.DataFrame(rows)
-
-
-# ---------- controlled content probes: is the response to the financial content financially meaningful?
-def _direction(text, p):
-    """+1 the text reports an increase, -1 a decrease, 0 neither or both (regexes `probes.increase` / `decrease`)."""
-    return int(bool(re.search(p["increase"], text, re.I))) - int(bool(re.search(p["decrease"], text, re.I)))
-
-
-def _case(new, old):
-    return new.upper() if old.isupper() and len(old) > 1 else new[:1].upper() + new[1:] if old[:1].isupper() else new
-
-
-def content_probes(records, cfg, gold=None):
-    """Two counterfactual grids over the financial content (config `probes`); everything else stays unchanged.
-
-    term   the document's first financial term (all its mentions) -> each probe term. Probe terms carry an a-priori
-           sign: + if an increase is good news for the firm (net sales), - if bad news (costs). direction = +1 / -1
-           when the sentence reports an increase / a decrease, 0 when neither or both.
-    value  the first reported change rate ('rose 5.2 %', '8 % growth': a percentage with a direction word within
-           the surrounding 45 / 25 characters) -> each of `probes.levels`, under the document's own term (term '')
-           and under each probe term (substituted for the nearest financial term). expect = the sign a financially
-           consistent model gives to a larger change: direction x term sign, or for the own term the sign of the
-           gold label (0 = no expectation).
-    Columns: id, gold, probe, term, term_sign, level, direction, expect, text."""
-    p = cfg["probes"]
-    terms = [(t, 1) for t in p["terms"]["positive"]] + [(t, -1) for t in p["terms"]["negative"]]
-    pct = re.compile(r"([-+]?)(\d+(?:[.,]\d+)?)(\s?(?:%|pct|percent|per cent))", re.I)
-    rows = []
-    for r in records:
-        text, g = r["text"], (gold or {}).get(r["id"], "")
-        base = dict(id=r["id"], gold=g)
-        tspans = [s for s in r["spans"] if s["label"] == p["term_label"]]
-        if tspans:
-            same = [s for s in tspans if s["text"].lower() == tspans[0]["text"].lower()]
-            d = _direction(text, p)
-            for t, sg in terms:
-                rows.append(dict(base, probe="term", term=t, term_sign=sg, level=np.nan, direction=d, expect=d * sg,
-                                 text=_apply(text, same, lambda s, t=t: _case(t, s["text"]))[0]))
-        for v in sorted((s for s in r["spans"] if s["label"] == p["value_label"]), key=lambda s: s["start"]):
-            m = pct.fullmatch(v["text"].strip())
-            d = _direction(text[max(0, v["start"] - 45):v["end"] + 25], p) if m else 0
-            if not d:
-                continue
-            near = min(tspans, key=lambda s: abs(s["start"] - v["start"]), default=None)
-            own = {"positive": 1, "negative": -1}.get(g, 0)
-            for t, sg in [("", 0)] + (terms if near else []):
-                for lv in p["levels"]:
-                    val = lambda s, lv=lv: m.group(1) + f"{lv:g}" + m.group(3)
-                    spans, new = ([v], val) if not t else ([v, near], lambda s, t=t, val=val: val(s) if s is v else _case(t, s["text"]))
-                    rows.append(dict(base, probe="value", term=t, term_sign=sg, level=lv, direction=d,
-                                     expect=d * sg if t else own, text=_apply(text, spans, new)[0]))
+def treat(text, spans, firm, neighbours, tagged, E, design, wanted, key=""):
+    """The treatment texts of one article for its focal `firm` (`wanted`: treatment names; `design`: config
+    `treatments`): dicts treatment, k, text, edits, neighbor. Every wanted counterfactual has at least one row: the
+    original text with neighbor None when the article never names the firm (nothing to replace) or no neighbour
+    qualifies (the identity stays; reported as such)."""
+    focal = E.focal(firm, text, spans)
+    rows = [dict(treatment="original", k=0, text=text, edits=[], neighbor=None)] if "original" in wanted else []
+    for name, m in design["masks"].items():
+        if name in wanted:
+            sp = [s for s in focal if s["label"] in m["labels"]] if m.get("focal") else \
+                _dedupe([s for s in focal if s["label"] in m["labels"]] + [s for s in spans if s["label"] in m["labels"]])
+            t, e = placeholders(text, sp)
+            rows.append(dict(treatment=name, k=0, text=t, edits=e, neighbor=None))
+    cfs = [n for n in design["counterfactuals"] if n in wanted]
+    if not cfs:
+        return rows
+    labels = {lab for n in cfs for lab in design["counterfactuals"][n]}
+    need_ric = any(s["label"] == "RIC" for s in focal if s["label"] in labels)
+    nbs = []
+    for nb in neighbours if focal else ():
+        if len(nbs) == design["k"]:
             break
-    return pd.DataFrame(rows)
+        if nb != firm and E.qualifies(nb, text, tagged, need_ric):
+            nbs.append(nb)
+    for name in cfs:
+        sp = [s for s in focal if s["label"] in design["counterfactuals"][name]]
+        for j, nb in enumerate(nbs, 1):
+            t, e = _apply(text, sp, lambda s, nb=nb: E.substitute(firm, nb, s, key))
+            rows.append(dict(treatment=name, k=j, text=t, edits=e, neighbor=nb))
+        if not nbs:
+            rows.append(dict(treatment=name, k=1, text=text, edits=[], neighbor=None))
+    return rows

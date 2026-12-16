@@ -1,65 +1,106 @@
-"""The data inputs: every configured source satisfies its interface's contract (run before a long experiment run; a
-source whose files are absent is skipped), and the adapters map their formats correctly."""
+"""The inputs: every configured input meets its contract (run first on the machine with the data: inputs absent here
+are skipped), and the readers map the formats of the real files correctly."""
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
 
-from fincf.interfaces import REGISTRY, source
-from fincf.interfaces.firms import CHARS
+from fincf import events as V
+from fincf.interfaces import source
 
 
-@pytest.mark.parametrize("role", ["corpus", "news", "firms", "characteristics", "returns", "factors", "countries"])
-def test_configured_source_meets_contract(cfg, role):
+@pytest.mark.parametrize("role", ["news", "proposals", "entities", "neighbors", "sectors", "returns", "factors"])
+def test_configured_input_meets_contract(cfg, role):
     src = source(cfg, role)
-    if not src.available():
-        pytest.skip(f"data.{role}: input not present on this machine")
-    if role == "returns":   # a few firms of the universe are enough
-        firms = source(cfg, "firms")
-        d = src.load(firms.load().permno.head(5).tolist() if firms.available() else None)
+    if src is None or not src.available():
+        pytest.skip(f"data.{role}: not present on this machine")
+    if role == "news":
+        b = next(src.batches(batch_size=1000))
+        assert set(src.COLUMNS) <= set(b.columns) and str(b.timestamp.dt.tz) == "UTC"
+        assert b.text.map(lambda t: isinstance(t, str)).mean() > 0.99
+    elif role == "proposals":
+        news = next(source(cfg, "news").batches(["article_id"], batch_size=200))
+        spans = src.load(ids=news.article_id.tolist())
+        assert all({"start", "end", "label"} <= set(s) for sp in spans.values() for s in sp)
+    elif role == "returns":
+        R = src.load("abnormal")
+        assert R.index.is_monotonic_increasing and R.abs().stack().median() < 0.2   # decimals, not percent
     else:
         d = src.load()
-    assert len(d) > 0
-    cols = set(d.columns) | {d.index.name}
-    assert set(src.COLUMNS) <= cols, set(src.COLUMNS) - cols
-    if role == "characteristics":
-        assert d[CHARS].stack().between(0, 1).all()
-    if role == "corpus":
-        assert d.id.is_unique and not d.id.str.contains("#").any() or d.doc.ne(d.id).any()
+        assert len(d) > 0
 
 
-def test_file_kind_renames_and_checks(cfg, tmp_path):
-    f = tmp_path / "ret.csv"
-    pd.DataFrame({"PERMNO": [1, 1, 2], "date": ["2020-01-02", "2020-01-03", "2020-01-02"], "RET_X": [0.01, -0.02, 0.0]}).to_csv(f, index=False)
-    cfg["data"]["returns"] = {"kind": "file", "path": str(f), "columns": {"permno": "PERMNO", "ret_excess": "RET_X"}}
-    d = source(cfg, "returns").load([1])
-    assert list(d.columns) == ["permno", "date", "ret_excess"] and len(d) == 2 and d.ret_excess.sum() == pytest.approx(-0.01)
-    cfg["data"]["returns"]["columns"] = {}
-    with pytest.raises(ValueError, match="ret_excess"):
-        source(cfg, "returns").load([1])
+def test_news_reader_renames_parses_and_filters(cfg, tmp_path):
+    f = tmp_path / "mrn.parquet"
+    pd.DataFrame({"article_id": [1, 2, 2], "factset_identifier": ["A-US", "A-US", "B-US"], "factset_identifier_count": [1, 2, 2],
+                  "ts": ["2020-03-02 22:30:00", "2020-03-03T01:00:00Z", "2020-03-03T01:00:00Z"],
+                  "text": ["x", "y", "y"]}).to_parquet(f)
+    cfg["data"]["news"] = {"path": str(f), "columns": {"timestamp": "ts"}}
+    news = source(cfg, "news")
+    d = news.load()
+    assert list(d.firm) == ["A-US", "A-US", "B-US"] and d.n_firms.tolist() == [1, 2, 2] and d.article_id.tolist() == ["1", "2", "2"]
+    assert str(d.timestamp.dt.tz) == "UTC" and d.timestamp.iloc[0] == pd.Timestamp("2020-03-02 22:30", tz="UTC")
+    assert len(news.load(ids=["2"])) == 2
 
 
-def test_mrn_adapter(cfg, tmp_path):
-    """First English takes only, one row per tagged RIC, ticker from the RIC, UTC -> US-Eastern calendar day."""
-    items = pd.DataFrame([
-        dict(firstCreated="2020-03-02T22:30:00.000Z", headline="Apple to buy a startup", subjects=["R:AAPL.O", "N2:US"], language="en", takeSequence=1),
-        dict(firstCreated="2020-03-02T22:31:00.000Z", headline="Apple to buy a startup - update", subjects=["R:AAPL.O"], language="en", takeSequence=2),
-        dict(firstCreated="2020-03-03T01:00:00.000Z", headline="IBM and Microsoft sign pact", subjects=["R:IBM.N", "R:MSFT.O"], language="en", takeSequence=1),
-        dict(firstCreated="2020-03-03T01:00:00.000Z", headline="Siemens wächst", subjects=["R:SIEGn.DE"], language="de", takeSequence=1)])
-    f = tmp_path / "mrn.jsonl"
-    items.to_json(f, orient="records", lines=True)
-    cfg["data"]["news"] = {"kind": "mrn", "path": str(f)}
-    d = source(cfg, "news").load()
-    assert sorted(d.firm) == ["AAPL", "IBM", "MSFT"] and ("news", "mrn") in REGISTRY
-    assert (d.date.dt.strftime("%Y-%m-%d") == ["2020-03-02", "2020-03-02", "2020-03-02"]).all()   # 01:00 UTC = 20:00 ET
+def test_proposals_later_file_wins_status_and_labels(cfg, tmp_path):
+    a, b = tmp_path / "prior.parquet", tmp_path / "now.parquet"
+    s1 = [dict(start=0, end=5, label="ORG", text="Apple")]
+    s2 = [dict(start=0, end=5, label="ORG", text="Apple"), dict(start=10, end=18, label="PER", text="Tim Cook", score=0.8)]
+    pd.DataFrame({"article_id": ["x", "y"], "spans": [json.dumps(s1), json.dumps(s1)], "proposal_status": ["ok", "ok"]}).to_parquet(a)
+    pd.DataFrame({"article_id": ["x", "y"], "spans": [s2, s2], "proposal_status": ["ok", "failed"]}).to_parquet(b)   # list of structs
+    cfg["data"]["proposals"] = {"paths": [str(a), str(b)], "status": ["ok"]}
+    p = source(cfg, "proposals").load()
+    assert [s["label"] for s in p["x"]] == ["ORG", "PERS"]   # later file, PER -> PERS
+    assert len(p["y"]) == 1                                  # its later row failed: the prior run's spans stay
 
 
-def test_returns_raw_with_rf_delisting_and_percent(cfg, tmp_path):
-    """Raw returns in percent with a risk-free rate and CRSP delisting returns become decimal excess returns."""
-    f = tmp_path / "crsp.csv"
-    pd.DataFrame({"PERMNO": [1, 1, 1], "DATE": ["2020-01-02", "2020-01-03", "2020-01-06"], "RET": ["1.0", "C", ""],
-                  "DLRET": ["", "", "-30.0"], "RF": ["0.01", "0.01", "0.01"]}).to_csv(f, index=False)
-    cfg["data"]["returns"] = {"kind": "file", "path": str(f), "unit": "percent",
-                              "columns": {"permno": "PERMNO", "date": "DATE", "ret": "RET", "dlret": "DLRET", "rf": "RF"}}
-    d = source(cfg, "returns").load([1], start="2020-01-01")
-    assert d.ret_excess.round(6).tolist()[0] == 0.0099 and np.isnan(d.ret_excess.iloc[1])
-    assert d.ret_excess.round(6).iloc[2] == -0.3001
+def test_entity_lists_formats_and_mention_order(cfg, tmp_path):
+    lists, long = tmp_path / "lists.parquet", tmp_path / "long.parquet"
+    pd.DataFrame({"factset_identifier": ["A-US", "B-US"], "org": ["Apple|Apple Inc", '["Beta"]'], "ric": [["AAPL.O"], []],
+                  "loc": [None, ["Berlin"]], "pers": [["Tim Cook", "Jeff Williams"], []]}).to_parquet(lists)
+    pd.DataFrame({"factset_identifier": ["A-US", "A-US", "C-US"], "label": ["PERS", "PERS", "ORG"],
+                  "entity": ["Jeff Williams", "Tim Cook", "Gamma"], "mentions": [50, 10, 3]}).to_parquet(long)
+    cfg["data"]["entities"] = {"path": str(lists), "mentions": str(long)}
+    d = source(cfg, "entities").load()
+    assert d.loc["A-US", "org"] == ["Apple", "Apple Inc"] and d.loc["B-US", "org"] == ["Beta"] and d.loc["A-US", "loc"] == []
+    assert d.loc["A-US", "pers"] == ["Jeff Williams", "Tim Cook"]   # ordered by mentions
+    cfg["data"]["entities"] = {"mentions": str(long)}
+    assert source(cfg, "entities").load().loc["C-US", "org"] == ["Gamma"]
+
+
+def test_neighbours_are_point_in_time(cfg, tmp_path):
+    f = tmp_path / "nb.parquet"
+    pd.DataFrame({"Date": ["2020-01-31"] * 2 + ["2020-02-29"] * 2, "Ticker": ["A"] * 4, "Neighbor": ["B", "C", "C", "B"],
+                  "rank": [1, 2, 1, 2]}).to_parquet(f)
+    cfg["data"]["neighbors"] = {"path": str(f)}
+    nb, nd = source(cfg, "neighbors").lookup(["A", "A", "A", "Z"], pd.to_datetime(["2020-01-15", "2020-02-10", "2020-03-02", "2020-03-02"]))
+    assert nb == [(), ("B", "C"), ("C", "B"), ()] and pd.Timestamp(nd[1]) == pd.Timestamp("2020-01-31")
+
+
+def test_wide_returns_index_or_date_column_and_percent(cfg, tmp_path):
+    a, b = tmp_path / "ab.parquet", tmp_path / "ex.parquet"
+    R = pd.DataFrame({"A-US": [1.0, np.nan, 2.0], "B-US": [0.5, 0.5, np.nan]}, index=pd.to_datetime(["2020-01-03", "2020-01-02", "2020-01-06"]))
+    R.rename_axis("date").to_parquet(a)
+    R.reset_index(names="Date").to_parquet(b, index=False)
+    cfg["data"]["returns"] = {"kind": "wide", "abnormal": str(a), "excess": str(b), "unit": "percent"}
+    src = source(cfg, "returns")
+    for w in ("abnormal", "excess"):
+        d = src.load(w)
+        assert d.index.is_monotonic_increasing and d.loc["2020-01-06", "A-US"] == pytest.approx(0.02)
+    assert list(src.load("abnormal", ["B-US"]).columns) == ["B-US"]
+
+
+def test_event_day_rules():
+    cal = pd.to_datetime(["2020-03-02", "2020-03-03", "2020-03-04", "2020-03-06", "2020-03-09"])   # 03-05: holiday
+    ts = pd.to_datetime(["2020-03-02 20:59", "2020-03-02 21:01", "2020-03-05 15:00", "2020-03-07 15:00", "2020-03-09 22:00"],
+                        utc=True)   # 15:59 / 16:01 New York; holiday; Saturday; after the last close
+    assert V.event_days(ts, cal).tolist() == [0, 1, 3, 4, 5]
+
+
+def test_event_windows_sum_and_need_every_day():
+    R = pd.DataFrame({"A": [0.01, 0.02, np.nan, 0.03], "B": [0.0, 0.01, 0.01, 0.01]}, index=pd.bdate_range("2020-01-01", periods=4))
+    W = V.windows(R, ["A", "A", "B", "C"], np.array([0, 1, 1, 0]), {"w": (0, 1), "pre": (-1, -1)})
+    assert W.w.iloc[0] == pytest.approx(0.03) and np.isnan(W.w.iloc[1]) and W.w.iloc[2] == pytest.approx(0.02) and np.isnan(W.w.iloc[3])
+    assert np.isnan(W.pre.iloc[0]) and W.pre.iloc[1] == pytest.approx(0.01)

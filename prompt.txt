@@ -1,0 +1,39 @@
+the current implementation does not suit the actual offline data.
+Additionally it is hard to adapt the data with precomputed results. The models should be enableable / stoppable if needed.
+make sure that all of the text is used (if the context window allows), such that best performance from the models.
+
+Remove mock open data and anthrophic api model references.
+
+i got MRN news as a .parquet
+columns: (date, permid, article_id, factset_identifier = ticker to permid, factset_identifier_count = if article_id mentions multiple tickers, timestamp UTC, title, body, text )
+
+i got gliner proposals for the news
+columns: (article_id, title, body, text, spans, title_spans, body_spans, proposal_status, proposal_model, threshold, words_per_chunk, overlap_words, run_id)
+
+i got prior gliner proposals for the news
+
+i got assigned that takes gliner proposals and computes starting by most news count per permid the likely entities of (permid, factset_identifier, label = ORG/PERS/LOC/FIN_TERM/FIN_VALUE, entity = string entity, mentions = amount)
+then aggregated into permid_entity_lists that has columns (permid, factset_identifier, org = list of ORG entities, ric = list of rics, loc = list of locations, pers = list of persons)
+
+i got FF5+Mom Based precalculated Neighborhoods as .parquet for close counterfactuals
+columns: (Date, Ticker = factset_identifier, Neighbor = factset_identifier, rank = how approx similar is 1-10 where 1 is most similar )
+
+
+Counterfactuals should then use those (if already precomputed & matched like in a folder / config) to compute the counterfactuals
+
+Excess / Abnormal Returns i have in a Wide dataframe .parquet with columns: (factset_identifiers), rows_index = Dates
+
+
+For the Experiments i first have an event_study data with a subsample & want to see if the Excess / Abnormal Return are predicted better by different methods. Make nice academic tables for a potential journal.
+
+Then once i am satisfied with the event_study i want to compute the full dataset (new path), if not already precomputed and run the Portfolio Sorts Difference.
+For this i want to add a "staleness" filter that checks that approx. cosine similarity (using chrono-bert or other) of per-factset_identifier news within a 14 days backward looking window arent > 0.9
+
+Since the computation will take a long time i want to make sure everything runs correctly first.
+I want first notebook that will do exploratory analysis just to make sure that is plausible / in the expected format.
+I only want to recompute things if they arent stored / computed already.
+Additionally Iterate on the Notebooks. Rather than computing a Sentiment Flip-Rate i want to compute the Jeffreys Divergence on the Sentiment Scores.
+I want a fair comparison of the counterfactual idea to really get a sense if this is a publishable addition.
+
+
+

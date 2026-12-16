@@ -1,4 +1,4 @@
-# `pip install -e .` makes the library (fincf/) importable from the notebooks, the labeller and your own scripts.
+# `pip install -e .` makes the library (fincf/) importable from the notebooks and your own scripts.
 # Dependencies: requirements.txt (lower bounds), requirements.lock.txt (the versions the results were produced with).
 [build-system]
 requires = ["setuptools>=64"]
@@ -6,8 +6,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fincf"
-version = "1.0.0"
-description = "Entity counterfactuals for measuring what financial sentiment models read"
+version = "2.0.0"
+description = "Counterfactual firm swaps against lookahead bias in news sentiment"
 requires-python = ">=3.11"
 
 [tool.setuptools.packages.find]

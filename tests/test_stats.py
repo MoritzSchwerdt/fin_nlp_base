@@ -1,94 +1,59 @@
 """The estimators of the results stage recover known quantities from simulated data."""
 import numpy as np
 import pandas as pd
+import pytest
 
-import fincf.stats as A
-from fincf.interfaces.models import CLASSES
-
-
-def simulate_priors(n_firms=400, n_hosts=40, host_noise=2.0, seed=0):
-    rng = np.random.default_rng(seed)
-    beta = rng.normal(size=n_firms)
-    E = beta[:, None] + rng.normal(scale=host_noise, size=(n_firms, n_hosts))
-    return beta, pd.DataFrame(E - E.mean(0), index=[f"f{i}" for i in range(n_firms)]), rng
+from fincf import portfolio as PF
+from fincf import stats
 
 
-def test_additivity_recovers_slope_and_explained_share():
-    beta, E, rng = simulate_priors()
-    labels, b, n = np.repeat(["negative", "neutral", "positive"], [14, 13, 13]), 0.5, 3000
-    half = A.host_halves(labels, seed=1)
-    o, s = rng.integers(len(beta), size=n), rng.integers(len(beta), size=n)
-    signal, gamma = b * (beta[s] - beta[o]), rng.normal(scale=0.5, size=n)
-    pairs = pd.DataFrame({"id": np.arange(n) // 2, "orig": E.index[o], "sub": E.index[s], "shift": signal + gamma})
-    r = A.additivity(pairs, E, labels, half, n=200)
-    truth = np.var(signal) / np.var(signal + gamma)            # 0.5 here
-    assert abs(r.loc["slope", "estimate"] - b) < 0.05
-    assert abs(r.loc["explained", "estimate"] - truth) < 0.06
-    assert r.loc["r2_naive", "estimate"] < r.loc["explained", "estimate"]   # host noise attenuates the naive R2
+def test_jeffreys_divergence_is_symmetric_and_registers_any_change():
+    p = np.array([[0.7, 0.2, 0.1], [0.4, 0.35, 0.25]])
+    q = np.array([[0.6, 0.3, 0.1], [0.35, 0.4, 0.25]])     # no class flips, yet the scores moved
+    assert np.allclose(stats.jeffreys(p, q), stats.jeffreys(q, p)) and (stats.jeffreys(p, q) > 0).all()
+    assert np.allclose(stats.jeffreys(p, p), 0)
+    kl = lambda a, b: (a * np.log(a / b)).sum(-1)
+    assert np.allclose(stats.jeffreys(p, q), kl(p, q) + kl(q, p))
 
 
-def test_correction_value_matches_theory():
+def test_day_bootstrap_slopes_match_ols_and_cover_the_truth():
     rng = np.random.default_rng(0)
-    n, K, b = 4000, 10, 1.0
-    beta_o, a, sd_g = rng.normal(size=n), rng.normal(size=n), 0.5
-    s0 = a + b * beta_o + rng.normal(scale=sd_g, size=n)
-    draws = a[:, None] + b * rng.normal(size=(n, K)) + rng.normal(scale=sd_g, size=(n, K))
-    # a perfect prior removes b * beta_o and leaves the interaction (variance sd_g^2) as the error
-    r = A.correction_value(s0, draws, beta_o, 0.0, reliability=1.0, slope=b, n=100)
-    assert abs(r.loc["mse_uncorrected", "estimate"] - (b ** 2 + sd_g ** 2)) < 0.1
-    assert abs(r.loc["mse_corrected", "estimate"] - sd_g ** 2) < 0.05
-    assert abs(r.loc["swaps_equivalent", "estimate"] - (b ** 2 + sd_g ** 2) / sd_g ** 2) < 0.6
+    day = np.repeat(np.arange(300), 5)
+    z = rng.normal(size=(1500, 2))
+    y = 2.0 * z[:, 0] + 0.5 * z[:, 1] + rng.normal(size=300)[day] + rng.normal(size=1500)
+    sl, boot = stats.day_slopes(z, y, day, n=400)
+    ols = [np.polyfit(z[:, j], y, 1)[0] for j in range(2)]
+    assert np.allclose(sl, ols)
+    lo, hi = np.percentile(boot[:, 0], [2.5, 97.5])
+    assert lo < 2.0 < hi and hi - lo < 0.5
 
 
-def test_swap_curve_error_falls_as_one_over_k():
-    rng = np.random.default_rng(0)
-    rows = []
-    for i in range(500):
-        p0 = rng.dirichlet([2, 2, 2])
-        rows.append(dict(id=i, variant="original", k=0, gold="neutral", **dict(zip(CLASSES, p0))))
-        for k in range(1, 11):
-            p = np.clip(p0 + rng.normal(scale=0.05, size=3), 1e-3, None)
-            rows.append(dict(id=i, variant="firm_near", k=k, gold="neutral", **dict(zip(CLASSES, p / p.sum()))))
-    c = A.swap_curve(pd.DataFrame(rows), "firm_near")
-    assert np.allclose(c.mse * c.index, c.mse.iloc[0])
-    assert c.agree_with_all.iloc[-1] == 1.0
+def test_two_way_clustered_ols_runs_and_is_wider_than_iid():
+    rng = np.random.default_rng(1)
+    day, firm = np.repeat(np.arange(200), 10), np.tile(np.arange(10), 200)
+    x = rng.normal(size=200)[day] + rng.normal(size=2000)
+    y = 0.3 * x + rng.normal(size=200)[day] + rng.normal(size=2000)
+    two = stats.ols(y, pd.DataFrame({"x": x}), [day, firm])
+    iid = stats.ols(y, pd.DataFrame({"x": x}))
+    assert abs(two.params["x"] - 0.3) < 0.1 and two.bse["x"] > iid.bse["x"]
 
 
-def test_scaling_fit_recovers_within_family_slope():
-    rng = np.random.default_rng(0)
-    params = pd.Series({"a1": 1e8, "a2": 1e9, "b1": 3e8, "b2": 3e9, "b3": 3e10})
-    family = pd.Series({"a1": "a", "a2": "a", "b1": "b", "b2": "b", "b3": "b"})
-    level = {"a": 1.0, "b": -2.0}
-    Y = pd.DataFrame({m: level[family[m]] + 0.3 * np.log10(p) + rng.normal(scale=0.1, size=300) for m, p in params.items()})
-    est, lo, hi = A.scaling_fit(Y, np.log10(params), family, n=200)
-    assert abs(est - 0.3) < 0.03 and lo < 0.3 < hi
+def test_long_short_and_performance_on_a_planted_signal():
+    rng = np.random.default_rng(2)
+    days = pd.bdate_range("2020-01-01", periods=400)
+    d = pd.DataFrame({"day": np.repeat(days, 30), "x": rng.normal(size=12000)})
+    d["ret"] = 0.002 * d.x + rng.normal(0, 0.02, len(d))
+    ls = PF.long_short(d.day, d.x, d.ret, q=0.2, min_firms=10)
+    perf = PF.performance(ls)
+    assert len(ls) == 400 and perf["t_mean"] > 3 and perf["sharpe"] > 2
+    est, lo, hi = PF.sharpe_diff(ls, ls * 0.5 + rng.normal(0, 0.01, len(ls)), n=200)
+    assert lo < est < hi
 
 
-def test_attribution_shares():
-    offs = np.array([[0, 5], [6, 10], [11, 15]])            # "Apple sold more"
-    res = [(offs, np.array([2.0, -1.0, 1.0]), 2.0, 0.0, 32)]
-    sh = A.attribution_shares(res, [[{"start": 0, "end": 5, "label": "ORG"}]], {"firm": {"ORG"}})
-    r = sh.iloc[0]
-    assert r.abs_share == 0.5 and np.isclose(r.token_share, 1 / 3) and r.signed_share == 1.0 and r.converged
-
-
-def test_firm_calibration_recovers_offsets_and_adjusts():
-    """Offsets equal each firm's additive log-odds effect; adjusting removes it, keeps P(neutral), and leaves texts
-    about unknown firms unchanged."""
-    from fincf.calibration import FirmCalibration
-    rng = np.random.default_rng(0)
-    effect = {"A": 0.8, "B": 0.0, "C": -0.8}
-    rows = []
-    for h in range(40):
-        base = rng.normal()
-        for f, e in effect.items():
-            lo = base + e
-            q = 0.7   # P(pos) + P(neg)
-            rows.append(dict(name=f, host=h, negative=q / (1 + np.exp(lo)), neutral=1 - q, positive=q / (1 + np.exp(-lo))))
-    cal = FirmCalibration.from_scores(pd.DataFrame(rows))
-    assert np.allclose(cal.offsets.values, [0.8, 0.0, -0.8], atol=1e-9) and cal.reliability > 0.99
-    p = np.array([[0.2, 0.3, 0.5], [0.2, 0.3, 0.5]])
-    q = cal.adjust(p, ["A", "unknown"])
-    assert np.allclose(q.sum(1), 1) and np.allclose(q[:, 1], 0.3) and np.allclose(q[1], p[1])
-    lo = lambda r: np.log(r[2] / r[0])
-    assert np.isclose(lo(q[0]), lo(p[0]) - 0.8, atol=1e-9)
+def test_cluster_bootstrap_interval_contains_the_mean():
+    rng = np.random.default_rng(3)
+    g = np.repeat(np.arange(100), 4)
+    x = rng.normal(1.0, 1.0, 100)[g] + rng.normal(0, 0.1, 400)
+    est, lo, hi = stats.cluster_boot(lambda i: x[i].mean(), g, n=300)
+    assert lo < est < hi and lo < 1.0 < hi
+    assert stats.rank_ic([1, 2, 3, 4], [10, 20, 30, 50]) == pytest.approx(1.0)
