@@ -18,3 +18,5 @@ data/demo/
 configs/
 # validated span labels (they contain MRN text)
 data/labels/
+# a notebook that failed under run.py explore / report, saved with its outputs (MRN text)
+notebooks/*.failed.ipynb

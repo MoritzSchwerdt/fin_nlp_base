@@ -66,6 +66,34 @@ def test_surface_of_many_firms_identifies_none():
     assert [s["text"] for s in E.focal("AAPL-US", text, [span(text, "Reuters", "ORG"), span(text, "Apple", "ORG")])] == ["Apple"]
 
 
+def test_leftovers_name_what_the_treatment_left_and_why():
+    E = C.Entities(LISTS.assign(org=[["Apple Inc", "Reuters"], *LISTS.org[1:]]), max_firms=3)   # no bare 'Apple' listed
+    text = "Apple Inc said Apple's CEO Tim Cook ate an apple. Cook expects AAPL to gain, Reuters reported."
+    rows = C.treat(text, [span(text, "Tim Cook", "PERS")], "AAPL-US", ("GOOGL-US",), {"AAPL-US"}, E, DESIGN, ["cf_entity"])
+    cf = rows[0]["text"]
+    assert cf.startswith("Alphabet Inc said Apple's CEO Sundar Pichai")
+    left = {h["text"]: h["reason"] for h in E.leftovers("AAPL-US", cf, ["ORG", "RIC", "PERS"])}
+    assert left == {"Apple": "name without its legal form", "Cook": "surname alone", "AAPL": "ticker without its exchange suffix"}
+    assert {h["text"] for h in E.leftovers("AAPL-US", text, ["ORG"])} == {"Apple Inc", "Apple"}   # not 'Reuters' (many firms), not 'apple'
+
+
+def test_short_forms_count_once_the_text_names_the_entity_in_full():
+    lists = LISTS.assign(org=[["Apple Inc", "Reuters"], ["Microsoft Corp", "Reuters"], *LISTS.org[2:]])   # no bare names listed
+    text = "Apple Inc said Apple's CEO Tim Cook ate an apple. Cook expects AAPL to gain, Reuters reported."
+    for short in (True, False):
+        E = C.Entities(lists, max_firms=3, short_forms=short)
+        cf = C.treat(text, [], "AAPL-US", ("GOOGL-US",), {"AAPL-US"}, E, DESIGN, ["cf_entity"])[0]["text"]
+        left = {h["text"] for h in E.leftovers("AAPL-US", cf, ["ORG", "PERS"])}
+        assert left == (set() if short else {"Apple", "Cook"}), (short, cf)
+    assert cf.startswith("Alphabet Inc said Apple's CEO Sundar Pichai")   # without short forms: 'Apple's' and 'Cook' stay
+    E = C.Entities(lists, max_firms=3, short_forms=True)
+    cf = C.treat(text, [], "AAPL-US", ("GOOGL-US",), {"AAPL-US"}, E, DESIGN, ["cf_entity"])[0]["text"]
+    assert cf == "Alphabet Inc said Alphabet's CEO Sundar Pichai ate an apple. Pichai expects AAPL to gain, Reuters reported."
+    assert not C.Entities(lists, short_forms=True).focal("AAPL-US", "Apple shares rose.", [])   # 'Apple' alone: GLiNER's to tag
+    assert C.Entities(lists).qualifies("MSFT-US", "Apple Inc and Microsoft agreed.", {"AAPL-US"}, False)
+    assert not E.qualifies("MSFT-US", "Apple Inc and Microsoft agreed.", {"AAPL-US"}, False)   # named by its short name
+
+
 def test_align_spans_moves_trims_and_drops():
     text = "Apple Inc said Tim Cook left."
     spans = [dict(start=1, end=6, label="ORG", text="Apple"), dict(start=14, end=23, label="PERS", text=" Tim Cook"),

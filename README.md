@@ -246,6 +246,10 @@ python run.py report --sample event_study --notebook 03_entity_matching   # held
   `FINCF_DEVICE=cpu pytest tests -q`.
 - **A notebook fails.** It is saved as `<name>.failed.ipynb` with the traceback; fix the problem and rerun
   `report`. Nothing is recomputed.
+- **Executed notebooks contain MRN text.** `explore` and `report` write them with their outputs into `notebooks/`;
+  `python run.py strip` clears the outputs before anything is committed.
+- **Everything else:** [docs/DEBUGGING.md](docs/DEBUGGING.md) maps symptoms to the files to read and change, and says
+  which stages to recompute after a fix.
 - **`explore` shows CHECKs.**
   - Labels without a mapping: add them under `data.proposals.labels`.
   - Spans dropped: the GLiNER offsets refer to another version of `text`.
@@ -273,7 +277,9 @@ neutered, log = neutering.neuter(HFDecoder(cfg["neutering"]["llm"], cfg), docs) 
 
 ```
 config.yaml        every choice: inputs, samples, treatments, models, tests, hardware
-run.py             explore | smoke | experiments | report | label | finetune | propose | download | clean
+run.py             explore | smoke | experiments | report | label | finetune | propose | download | clean | strip
+AGENTS.md          for a coding agent or a new developer: rules, commands, how to verify a change (then docs/ARCHITECTURE.md,
+                   docs/DEBUGGING.md)
 fincf/
   interfaces/      how data and models enter: news.py (MRN), entities.py (GLiNER proposals, entity lists,
                    neighbourhoods, sectors), returns.py (wide returns, factors), models/ (classifiers, zero-shot LLMs,
@@ -293,7 +299,8 @@ fincf/
 notebooks/         00_explore, 00_precomputed, 01_event_study, 02_portfolios, 03_entity_matching, 04_mechanisms, 05_calibration
 labeler/           the span and link labeller (Streamlit + plain HTML/CSS/JS)
 tests/             pytest; tests/synthetic.py writes inputs in your files' formats (for the tests; never for results)
-docs/              STUDY.md (design, hypotheses, decision rules); PAPER.md, draft.md (write-ups of the earlier studies)
+docs/              STUDY.md (design, hypotheses, decision rules); ARCHITECTURE.md (every file, the stages, what they store);
+                   DEBUGGING.md (symptom -> files to read and change); PAPER.md, draft.md (write-ups of the earlier studies)
 data/external/     Ken French daily factors
 ```
 

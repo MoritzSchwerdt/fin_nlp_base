@@ -27,6 +27,8 @@
     python run.py download                 every Hugging Face model the config names, at its pinned revision, into the
                                            Hugging Face cache (then copy it to the offline machine; HF_HUB_OFFLINE=1)
     python run.py clean --sample S [--quick] --yes    delete a sample's stored results
+    python run.py strip                    clear the outputs of notebooks/*.ipynb: explore and report write the executed
+                                           notebooks there, and their outputs contain MRN text (never commit them)
 
 run_manifest.json in data/results records, per step, the code version, library versions, device, arguments and time.
 """
@@ -92,11 +94,14 @@ def notebook(name, env):
 
 def download(cfg):
     """Snapshots of every Hugging Face repository the config names: all sentiment models (enabled or not), the
-    neutering and identification LLMs, the encoders of the staleness filter and the diagnostics."""
+    neutering and identification LLMs, the encoders of the staleness filter and the diagnostics, and the small models
+    of tests/test_models.py (pytest runs them first on the offline machine)."""
     from huggingface_hub import snapshot_download
+
+    from tests.test_models import SMALL
     specs = list(cfg["models"]) + [cfg["neutering"]["llm"], *cfg["identification"].get("llms", []),
                                    cfg["staleness"]["encoder"], cfg["diagnostics"]["encoder"], cfg["quick"]["neutering"]["llm"],
-                                   *cfg["quick"].get("identification", {}).get("llms", [])]
+                                   *cfg["quick"].get("identification", {}).get("llms", [])] + SMALL
     repos = dict.fromkeys((s["model"], s.get("revision")) for s in specs)
     if any(s.get("kind") == "chronogpt" for s in cfg["models"]):
         repos["gpt2", None] = None   # ChronoGPT's tokenizer
@@ -112,7 +117,7 @@ def download(cfg):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["explore", "smoke", "experiments", "report", "label", "finetune", "propose", "download", "clean"])
+    ap.add_argument("command", choices=["explore", "smoke", "experiments", "report", "label", "finetune", "propose", "download", "clean", "strip"])
     ap.add_argument("--sample", default="event_study")
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--stages", nargs="+", choices=STAGES)
@@ -166,6 +171,17 @@ def main():
         print(("deleting " if args.yes else "would delete ") + str(out) + ("" if args.yes else "  (add --yes)"))
         if args.yes and out.exists():
             shutil.rmtree(out)
+        return
+    elif args.command == "strip":
+        import nbformat
+        for f in sorted((fincf.ROOT / "notebooks").glob("*.ipynb")):
+            nb = nbformat.read(f, as_version=4)
+            for c in nb.cells:
+                if c.cell_type == "code":
+                    c.outputs, c.execution_count = [], None
+                c.metadata.pop("execution", None)   # run times
+            nbformat.write(nb, f)
+            print("cleared", f.name)
         return
     if args.command in ("explore", "experiments", "report", "finetune", "propose"):
         manifest(cfg, args, f"{args.command}/{args.sample}{'/quick' if args.quick else ''}", time.time() - t0)

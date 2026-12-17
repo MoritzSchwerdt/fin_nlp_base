@@ -143,7 +143,7 @@ class Sample:
 
     def entities(self):
         if not hasattr(self, "_E"):
-            self._E = C.Entities(self.source("entities").load(), self.T.get("max_firms", 3))
+            self._E = C.Entities(self.source("entities").load(), self.T.get("max_firms", 3), self.T.get("short_forms", False))
         return self._E
 
     def cost(self, **parts):

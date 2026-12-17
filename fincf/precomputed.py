@@ -84,7 +84,7 @@ def article_ids(P):
 
 def families(P):
     d = P["sentiment"]
-    return sorted(x.name for x in d.iterdir() if x.is_dir() and files(x)) if d.exists() else []
+    return sorted(x.name for x in d.iterdir() if x.is_dir() and next(x.rglob("*.parquet"), None)) if d.exists() else []   # one file suffices
 
 
 def info(P, family):

@@ -143,6 +143,8 @@ samples:
 treatments:
   k: 5                  # neighbours per counterfactual (ranks 1.. that qualify); a model's scores are averaged over them
   max_firms: 3          # a name / RIC / person / place listed for more firms than this identifies none ('Reuters')
+  short_forms: true     # once a text names an entity of the firm in full, its name without legal form ('Apple' of
+                        # 'Apple Inc') and a person's surname alone count too where GLiNER missed them
   masks:                # spans -> entity neutering's placeholders (Company_1, ticker_1, name_1, location_1, number a)
     mask_firm: {labels: [ORG, RIC], focal: true}     # the focal firm's names and RICs: the spans cf_firm replaces
     mask_entity: {labels: [ORG, RIC, PERS, LOC]}      # every organisation, ticker, person and place

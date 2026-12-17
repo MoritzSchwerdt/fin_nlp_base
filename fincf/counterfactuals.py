@@ -15,7 +15,8 @@ Which mentions are the focal firm's comes from its precomputed entity lists (`En
 PERS span that is one of its persons (or such a person's surname alone), a LOC span that is one of its places.
 Mentions of the firm's names and RICs that GLiNER missed are found by exact match ('Apple' or 'APPLE'; '<AAPL.O>',
 'AAPL.O', 'NASDAQ: AAPL') and added. Surfaces listed for more than `max_firms` firms ('Reuters', 'U.S.') identify no
-firm and are ignored.
+firm and are ignored. With `treatments.short_forms`, once the text names an entity of the firm in full, its name
+without legal form ('Apple' of 'Apple Inc') and a person's surname alone are found by exact match too.
 
 Substitutes, entity by entity (an entity's position in its list = its rank by mentions):
   the firm's own name (every listed form with the key of its first name: 'Apple', 'Apple Inc') -> the neighbour's
@@ -33,6 +34,8 @@ RICs. Every edit is recorded: label, old, new, start, end (offsets in the origin
 import hashlib
 import re
 from collections import Counter
+
+from fincf.interfaces.entities import LISTS
 
 PLACEHOLDERS = {"ORG": "Company_{}", "RIC": "ticker_{}", "PERS": "name_{}", "LOC": "location_{}", "DATE": "date_{}",
                 "FIN_TERM": "metric_{}", "FIN_VALUE": "number {}"}
@@ -126,8 +129,8 @@ class Entities:
     """The firms' entity lists (interfaces.entities.EntityLists: index firm, lists org, ric, loc, pers), indexed for
     linking mentions and drawing substitutes."""
 
-    def __init__(self, lists, max_firms=3):
-        self.L = lists
+    def __init__(self, lists, max_firms=3, short_forms=False):
+        self.L, self.short_forms = lists, short_forms
         n = Counter()
         for col, f in (("org", name_key), ("ric", ric_key), ("pers", name_key), ("loc", name_key)):
             for xs in lists[col]:
@@ -135,7 +138,7 @@ class Entities:
         self.ambiguous = {k for k, c in n.items() if c > max_firms}
         self.pool = sorted({(p, name_key(p)) for xs in lists.pers for p in xs if ("pers", name_key(p)) not in self.ambiguous})
         self.by_permid = dict(zip(lists.permid, lists.index)) if "permid" in lists else {}
-        self._forms, self._rx = {}, {}
+        self._forms, self._rx, self._left, self._short = {}, {}, {}, {}
 
     def resolve(self, firm, permid=None):
         """The key of the firm's lists: its factset_identifier, else (a ticker that changed) the lists of its permid."""
@@ -186,9 +189,26 @@ class Entities:
                               for lab, a in alts.items() if a}
         return self._rx[firm]
 
+    def short(self, firm):
+        """label -> [(pattern, position)]: the firm's names without their legal form ('Apple' of 'Apple Inc') and its
+        persons' surnames, as written or in capitals."""
+        if firm not in self._short:
+            F, out = self.forms(firm), {"ORG": [], "PERS": []}
+            listed = {x for x, _, _ in F["ORG"]}
+            for x, _, i in F["ORG"]:
+                c = LEGAL.sub("", re.sub(r"^the\s+", "", x, flags=re.I)).strip(" ,.")
+                if len(c) >= 3 and c not in listed:
+                    out["ORG"].append((c, i))
+            out["PERS"] = [(x.split()[-1], i) for x, k, i in F["PERS"] if " " in k and len(x.split()[-1]) >= 2]
+            alt = lambda c: "|".join(dict.fromkeys(re.escape(y).replace(r"\ ", r"\s+") for y in (c, c.upper())))
+            self._short[firm] = {lab: [(re.compile(r"(?<![\w&.<])(?:" + alt(c) + r")(?![\w&])"), i) for c, i in dict.fromkeys(v)]
+                                 for lab, v in out.items()}
+        return self._short[firm]
+
     def focal(self, firm, text, spans):
         """The focal firm's mentions: spans (with `entity` and position `idx`; `surname`, `added` where so) linked
-        through its lists, plus exact mentions of its names and RICs no linked span covers."""
+        through its lists, plus exact mentions of its names and RICs no linked span covers; with `short_forms`, once
+        the text names an entity of the firm in full, also its name without legal form and a person's surname alone."""
         if not self.has(firm):
             return []
         F = self.forms(firm)
@@ -213,7 +233,61 @@ class Entities:
                 k = ric_key(t.split(":")[-1]) if lab == "RIC" else name_key(t)
                 i = idx[lab].get(k, 0)
                 out.append(dict(start=m.start(), end=m.end(), text=t, label=lab, entity=f"focal:{lab}:{i}", idx=i, added=True))
+        if self.short_forms:
+            full = {lab: {s["idx"] for s in out if s["label"] == lab and not s.get("surname")} for lab in ("ORG", "PERS")}
+            for lab, pats in self.short(firm).items():
+                for rx, i in pats:
+                    for m in rx.finditer(text) if i in full[lab] else ():
+                        if not any(s["start"] < m.end() and m.start() < s["end"] for s in out):
+                            out.append(dict(start=m.start(), end=m.end(), text=m.group(0), label=lab, entity=f"focal:{lab}:{i}", idx=i,
+                                            added=True, **({"surname": True} if lab == "PERS" else {})))
         return sorted(out, key=lambda s: s["start"])
+
+    def leftovers(self, firm, text, labels=("ORG", "RIC", "PERS", "LOC")):
+        """What still names the firm in a treated `text`, searched more loosely than `focal` links mentions: every
+        listed form of `labels` in any capitalisation (lower case excluded), a name without its legal form, a ticker
+        without its exchange suffix, a person's surname alone, short forms too (forms listed for more than max_firms
+        firms identify none and are skipped). Returns [{start, end, text, label, reason}]: why `focal` did not catch
+        it, which says what would."""
+        if not self.has(firm):
+            return []
+        if (firm, tuple(labels)) not in self._left:
+            listed, derived = [], []   # (form, label, reason it is not matched exactly; None: it is)
+            for lab in labels:
+                col = LISTS[lab]
+                for x in self.L.at[firm, col]:
+                    x, k = x.strip(), ric_key(x) if lab == "RIC" else name_key(x)
+                    if (col, k) in self.ambiguous:
+                        continue
+                    why = "too short to match exactly" if len(k) < 2 or (lab == "ORG" and len(x) < 3) else None
+                    if lab == "RIC":
+                        listed.append((k, lab, why))
+                        derived.append((k.split(".")[0], lab, why or "ticker without its exchange suffix"))
+                    elif lab == "ORG":
+                        listed.append((x, lab, why))
+                        derived.append((LEGAL.sub("", re.sub(r"^the\s+", "", x, flags=re.I)).strip(" ,."), lab, why or "name without its legal form"))
+                    elif lab == "PERS":
+                        listed.append((x, lab, why or (None if " " in k else "one-word person name")))
+                        derived += [(x.split()[-1], lab, why or "surname alone")] if " " in k else []
+                    else:   # places are linked only through GLiNER's spans
+                        listed.append((x, lab, why or "a place GLiNER did not tag"))
+            forms = {}
+            for f, lab, why in listed + derived:   # a form listed as such keeps its own reason
+                if len(f) >= 2:
+                    forms.setdefault(" ".join(f.lower().split()), (f, lab, why))
+            alts = [re.escape(f).replace(r"\ ", r"\s+") for f, _, _ in sorted(forms.values(), key=lambda v: -len(v[0]))]
+            self._left[firm, tuple(labels)] = (re.compile(r"(?<![\w&.])(?:" + "|".join(alts) + r")(?![\w&])", re.I) if alts else None), forms
+        rx, forms = self._left[firm, tuple(labels)]
+        hits = []
+        for m in rx.finditer(text or "") if rx else ():
+            t = m.group(0)
+            if t[0].islower():
+                continue
+            f, lab, why = forms[" ".join(t.lower().split())]
+            reason = why or ("other capitalisation" if " ".join(t.split()) not in (f, f.upper()) else
+                             "left by the treatment: no counterpart in the substitute's lists, or inside a longer span")
+            hits.append(dict(start=m.start(), end=m.end(), text=t, label=lab, reason=reason))
+        return hits
 
     def qualifies(self, nb, text, tagged, need_ric):
         if not self.has(nb) or nb in tagged:
@@ -222,6 +296,8 @@ class Entities:
         if not F["ORG"] or (need_ric and not F["RIC"]):
             return False
         rx = self.regex(nb)
+        if self.short_forms and any(r.search(text) for r, _ in self.short(nb)["ORG"]):   # 'Microsoft' of 'Microsoft Corp'
+            return False
         return not any(rx[lab].search(text) for lab in ("ORG", "RIC") if lab in rx)
 
     def substitute(self, firm, nb, s, key=""):
